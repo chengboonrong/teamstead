@@ -166,7 +166,7 @@ impl Grant<'_> {
     async fn exchange(&self, code: &str, uri: &str, verifier: &str) -> Result<Value> {
         let action = "oauth_token_exchange";
         if let Some(approved) = self.service.settings.approval(&self.client)?
-            && !approved.redirect_uris.iter().any(|r| r == uri)
+            && !approved.approves(uri)
         {
             return Err(bad("invalid_grant", "Client callback is not approved."));
         }

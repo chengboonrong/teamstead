@@ -4,6 +4,8 @@ use std::{collections::HashMap, env, ffi::OsString, fmt, str::FromStr};
 
 pub const DEFAULT_ADMIN_URL: &str =
     "postgresql://hr_admin:hr_admin_dev_password@localhost:5439/hr_leave";
+/// The embedded MCP texts name this zone (`mcp::in_zone`).
+pub const DEFAULT_TIME_ZONE: &str = "Asia/Kuala_Lumpur";
 
 #[derive(Clone, PartialEq, Eq)]
 #[cfg_attr(test, derive(serde::Serialize))]
@@ -79,6 +81,26 @@ pub struct OAuthClient {
     pub redirect_uris: Vec<String>,
 }
 
+impl OAuthClient {
+    /// Whether this entry lists the callback. A loopback callback listed without a
+    /// port covers every port, because native apps pick a free one (RFC 8252, 7.3).
+    pub fn approves(&self, uri: &str) -> bool {
+        let listed = |uri: &str| self.redirect_uris.iter().any(|u| u == uri);
+        listed(uri)
+            || reqwest::Url::parse(uri).is_ok_and(|mut url| {
+                // Only the port may differ, so refuse a URI that the parser rewrote.
+                loopback(&url)
+                    && url.as_str() == uri
+                    && url.set_port(None).is_ok()
+                    && listed(url.as_str())
+            })
+    }
+}
+
+fn loopback(url: &reqwest::Url) -> bool {
+    url.scheme() == "http" && matches!(url.host_str(), Some("localhost" | "127.0.0.1" | "[::1]"))
+}
+
 fn oauth_clients(raw: &str) -> Option<HashMap<String, OAuthClient>> {
     let clients: Vec<OAuthClient> = serde_json::from_str(raw).ok()?;
     let mut registry = HashMap::new();
@@ -95,9 +117,7 @@ fn oauth_clients(raw: &str) -> Option<HashMap<String, OAuthClient>> {
         }
         for uri in &client.redirect_uris {
             let url = reqwest::Url::parse(uri).ok()?;
-            let loopback = url.scheme() == "http"
-                && matches!(url.host_str(), Some("localhost" | "127.0.0.1" | "[::1]"));
-            if !(url.scheme() == "https" || loopback)
+            if !(url.scheme() == "https" || loopback(&url))
                 || uri.contains('*')
                 || !url.username().is_empty()
                 || url.password().is_some()
@@ -113,6 +133,19 @@ fn oauth_clients(raw: &str) -> Option<HashMap<String, OAuthClient>> {
         }
     }
     (!registry.is_empty()).then_some(registry)
+}
+
+/// The shape of an IANA time zone name. The MCP texts are JSON, and no character
+/// allowed here needs escaping.
+fn time_zone(name: &str) -> bool {
+    name == "UTC"
+        || name.contains('/')
+            && name.split('/').all(|part| {
+                !part.is_empty()
+                    && part
+                        .bytes()
+                        .all(|b| b.is_ascii_alphanumeric() || b"+-_".contains(&b))
+            })
 }
 
 #[derive(Clone)]
@@ -153,6 +186,8 @@ pub struct Settings {
     pub oauth_clients: Option<HashMap<String, OAuthClient>>,
     #[cfg_attr(test, serde(skip))]
     pub trusted_ingress_ips: Vec<std::net::IpAddr>,
+    #[cfg_attr(test, serde(skip))]
+    pub time_zone: String,
     pub host: String,
     pub port: Integer,
 }
@@ -268,6 +303,10 @@ impl Settings {
                     })
                     .collect::<Result<_, _>>()?,
             },
+            time_zone: Some(value("time_zone", DEFAULT_TIME_ZONE)?)
+                .filter(|name| time_zone(name))
+                .ok_or("invalid TIME_ZONE")?
+                .into(),
             host: value("host", "0.0.0.0")?.into(),
             port: int("port", "8000")?,
         })
@@ -337,6 +376,72 @@ mod tests {
         ] {
             let result = Settings::from_vars([("TRUSTED_INGRESS_IPS".into(), invalid.into())]);
             assert_eq!(result.err().as_deref(), Some("invalid TRUSTED_INGRESS_IPS"));
+        }
+        Ok(())
+    }
+
+    #[test]
+    fn loopback_callback_without_a_port_covers_every_port() -> Result<(), &'static str> {
+        let clients = oauth_clients(
+            r#"[{"client_id":"cli","name":"CLI","redirect_uris":["https://client.test/cb",
+                "http://127.0.0.1/cb","http://localhost:7000/cb"]}]"#,
+        )
+        .ok_or("registry")?;
+        let client = clients.get("cli").ok_or("client")?;
+        for uri in [
+            "https://client.test/cb",
+            "http://127.0.0.1/cb",
+            "http://127.0.0.1:43117/cb",
+            "http://localhost:7000/cb",
+        ] {
+            assert!(client.approves(uri), "{uri}");
+        }
+        for uri in [
+            // Only a loopback entry without a port leaves the port open.
+            "http://localhost:7001/cb",
+            "http://localhost/cb",
+            "https://client.test:8443/cb",
+            // Everything else must match exactly.
+            "http://[::1]:43117/cb",
+            "https://127.0.0.1:43117/cb",
+            "http://127.0.0.1:43117/other",
+            "http://127.0.0.1:43117/cb?x=1",
+            "http://127.0.0.1:43117/cb;x=1",
+            "http://127.0.0.1:43117/cb#x",
+            "http://user@127.0.0.1:43117/cb",
+            // The browser and the check must agree on the host.
+            "http://127.0.0.1:43117@evil.example/cb",
+            "http://evil.example\\@127.0.0.1:43117/cb",
+            "http://127.1:43117/cb",
+            "http://127.0.0.1:43117/./cb",
+            "http://127.0.0.1:43117/c\tb",
+            "http://127.0.0.1:65536/cb",
+            "",
+        ] {
+            assert!(!client.approves(uri), "{uri}");
+        }
+        Ok(())
+    }
+
+    #[test]
+    fn time_zone_is_an_iana_name() -> Result<(), String> {
+        assert_eq!(Settings::from_vars([])?.time_zone, DEFAULT_TIME_ZONE);
+        for name in [
+            "UTC",
+            "Europe/London",
+            "America/Port-au-Prince",
+            "Etc/GMT-8",
+        ] {
+            let settings = Settings::from_vars([("TIME_ZONE".into(), name.into())])?;
+            assert_eq!(settings.time_zone, name);
+        }
+        for invalid in ["", "MYT", "Asia/", "/", "Asia/Kuala Lumpur", "Asia/\"KL\""] {
+            let result = Settings::from_vars([("TIME_ZONE".into(), invalid.into())]);
+            assert_eq!(
+                result.err().as_deref(),
+                Some("invalid TIME_ZONE"),
+                "{invalid}"
+            );
         }
         Ok(())
     }

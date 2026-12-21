@@ -242,7 +242,11 @@ async fn handle(State(state): State<Arc<Endpoint>>, request: Request) -> Respons
                 "Unsupported Media Type: Content-Type must be application/json",
             )
         } else {
-            mcp::post(&bytes, get("mcp-protocol-version").as_deref())
+            mcp::post(
+                &bytes,
+                get("mcp-protocol-version").as_deref(),
+                &state.settings.time_zone,
+            )
         }
     };
     let body = match reply {

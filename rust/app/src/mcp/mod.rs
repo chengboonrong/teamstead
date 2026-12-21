@@ -8,6 +8,7 @@ use crate::{
         json::{self, DecodeError, Decoded},
         text::repr,
     },
+    settings::DEFAULT_TIME_ZONE,
 };
 pub(crate) use auth::decode_access_token;
 use serde_json::{Value, json as object};
@@ -75,7 +76,19 @@ pub fn outcome(id: &str, name: &str, body: Result<String, DomainError>) -> Reply
     }
 }
 
-pub fn post(bytes: &[u8], protocol: Option<&str>) -> Reply {
+/// Puts the deployment's zone into an embedded text, which names the default zone.
+fn in_zone(text: &str, zone: &str) -> String {
+    let text = text.trim_end();
+    if zone == DEFAULT_TIME_ZONE {
+        return text.into();
+    }
+    // A fixed offset or abbreviation would be wrong for half the year in many zones.
+    text.replace("Asia/Kuala_Lumpur (UTC+8)", zone)
+        .replace(DEFAULT_TIME_ZONE, zone)
+        .replace("MYT", zone)
+}
+
+pub fn post(bytes: &[u8], protocol: Option<&str>, zone: &str) -> Reply {
     let msg = match json::loads(bytes, JSON_DEPTH) {
         Ok(v) => v,
         // ADR-024 exempts only the CPython parser's diagnostic.
@@ -174,10 +187,11 @@ pub fn post(bytes: &[u8], protocol: Option<&str>) -> Reply {
             {
                 return invalid();
             }
+            let init = in_zone(INIT, zone);
             if VERSIONS.contains(&version.as_str()) {
-                result(&INIT.trim_end().replacen(VERSIONS[3], &version, 1))
+                result(&init.replacen(VERSIONS[3], &version, 1))
             } else {
-                result(INIT.trim_end())
+                result(&init)
             }
         }
         "ping" => result("{}"),
@@ -201,7 +215,7 @@ pub fn post(bytes: &[u8], protocol: Option<&str>) -> Reply {
         "prompts/list" => result(r#"{"prompts":[]}"#),
         "resources/list" => result(r#"{"resources":[]}"#),
         "resources/templates/list" => result(r#"{"resourceTemplates":[]}"#),
-        "tools/list" => result(TOOLS.trim_end()),
+        "tools/list" => result(&in_zone(TOOLS, zone)),
         "tools/call" => {
             let Some(name) = text("name") else {
                 return invalid();
@@ -258,12 +272,29 @@ mod tests {
         let cases: Vec<Case> = serde_json::from_str(include_str!("depth.json"))?;
         for (prefix, suffix, n, status, body) in cases {
             let data = format!("{prefix}{}0{}{suffix}", "[".repeat(n), "]".repeat(n));
-            let got = match post(data.as_bytes(), None) {
+            let got = match post(data.as_bytes(), None, DEFAULT_TIME_ZONE) {
                 Reply::Event(s) => (200, s),
                 Reply::Http(code, s) => (code, s),
                 Reply::Invoke { .. } => (0, String::new()),
             };
             assert_eq!(got, (status, body), "{prefix} {n}");
+        }
+        Ok(())
+    }
+
+    #[test]
+    fn texts_name_the_deployment_zone() -> Result<(), &'static str> {
+        for request in [
+            r#"{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-11-25","capabilities":{},"clientInfo":{"name":"t","version":"1"}}}"#,
+            r#"{"jsonrpc":"2.0","id":1,"method":"tools/list"}"#,
+        ] {
+            let Reply::Event(body) = post(request.as_bytes(), None, "Europe/London") else {
+                return Err(request);
+            };
+            assert_eq!(body.matches("Europe/London").count(), 2, "{request}");
+            for stale in ["Kuala_Lumpur", "MYT", "UTC+8"] {
+                assert!(!body.contains(stale), "{request} {stale}");
+            }
         }
         Ok(())
     }
@@ -288,7 +319,7 @@ mod tests {
         assert_eq!(named, 2, "Python's server name in cases.json");
         for (msg, status, body) in cases {
             let body = body.replace(&python, &rust).replace(old, new);
-            let got = match post(&serde_json::to_vec(&msg)?, None) {
+            let got = match post(&serde_json::to_vec(&msg)?, None, DEFAULT_TIME_ZONE) {
                 Reply::Event(s) => (200, s),
                 Reply::Http(code, s) => (code, s),
                 Reply::Invoke { .. } => (0, String::new()),

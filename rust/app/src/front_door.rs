@@ -341,6 +341,7 @@ mod tests {
             let settings = Settings::from_vars([
                 ("TOKEN_ISSUER".into(), ORIGIN.into()),
                 ("TRUSTED_INGRESS_IPS".into(), ingress.into()),
+                ("TIME_ZONE".into(), "Europe/London".into()),
             ])?;
             let token = AccessToken::new(&settings)
                 .issue("emp-ingress", None, "mcp:employee", chrono::Utc::now())
@@ -386,7 +387,8 @@ mod tests {
             for request in [tools(), tools().header(header::ORIGIN, ORIGIN)] {
                 let reply = request.bearer_auth(&token).send().await?;
                 assert_eq!(reply.status(), 200);
-                assert!(reply.text().await?.contains("\"tools\""));
+                let body = reply.text().await?;
+                assert!(body.contains("\"tools\"") && body.contains("Europe/London"));
             }
             for (xff, expected) in [
                 ("2001:db8::9", expected),

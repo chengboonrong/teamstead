@@ -23,7 +23,7 @@ async fn google_callback_requires_bound_consent_before_code() -> Test {
     let (db, admin) = crate::db::seeded_test_pools().await?;
     sqlx::query(
         "INSERT INTO oauth_clients(client_id,redirect_uris,registration_type)
-                VALUES ('approved-test',ARRAY['https://recipient.test/cb'],'STATIC'),
+                VALUES ('approved-test',ARRAY['https://recipient.test/cb','http://127.0.0.1/cb'],'STATIC'),
                        ('unapproved-test',ARRAY['https://recipient.test/cb'],'DCR')",
     )
     .execute(&db)
@@ -47,7 +47,7 @@ async fn google_callback_requires_bound_consent_before_code() -> Test {
     .await?;
     let settings = Settings::from_vars([
         ("APP_PROFILE","production"),
-        ("OAUTH_CLIENTS",r#"[{"client_id":"approved-test","name":"Synthetic recipient","redirect_uris":["https://recipient.test/cb"]}]"#),
+        ("OAUTH_CLIENTS",r#"[{"client_id":"approved-test","name":"Synthetic recipient","redirect_uris":["https://recipient.test/cb","http://127.0.0.1/cb"]}]"#),
         ("APP_BASE_URL","https://hr.example.test"),
         ("SESSION_COOKIE_SECURE","true"),
         ("GOOGLE_CLIENT_ID","recording.apps.googleusercontent.com"),
@@ -74,7 +74,7 @@ async fn google_callback_requires_bound_consent_before_code() -> Test {
         )
         .fetch_one(&db)
     };
-    let mut auth_code = String::new();
+    let mut issued: Vec<(&str, String)> = Vec::new();
     let mut previous: Option<(String, String)> = None;
     for flow in [
         "unbound",
@@ -87,11 +87,21 @@ async fn google_callback_requires_bound_consent_before_code() -> Test {
         "reactivated",
         "switch",
         "allow",
+        "any-port",
     ] {
+        let allowed = matches!(flow, "allow" | "any-port");
+        // The registry lists the loopback callback without a port (ADR-154).
+        let uri = if flow == "any-port" {
+            "http://127.0.0.1:43117/cb"
+        } else {
+            "https://recipient.test/cb"
+        };
         let response = if flow.starts_with("sso") {
             http.get(format!("{app}/login?next=/admin")).send().await?
         } else {
-            http.get(&start).send().await?
+            http.get(start.replace("https://recipient.test/cb", uri))
+                .send()
+                .await?
         };
         assert_eq!(response.status(), 302);
         let cookie = response
@@ -156,16 +166,10 @@ async fn google_callback_requires_bound_consent_before_code() -> Test {
         assert_eq!(page.headers()["cache-control"], "no-store");
         assert_eq!(page.headers()["referrer-policy"], "same-origin");
         let html = page.text().await?;
-        for text in [
-            "Synthetic recipient",
-            "https://recipient.test/cb",
-            "Privacy",
-            "Allow",
-            "Deny",
-        ] {
+        for text in ["Synthetic recipient", uri, "Privacy", "Allow", "Deny"] {
             assert!(html.contains(text), "{text}");
         }
-        assert_eq!(codes().await?, 0);
+        assert_eq!(usize::try_from(codes().await?)?, issued.len());
         let csrf = html
             .split_once("name=\"csrf_token\" value=\"")
             .ok_or("missing csrf")?
@@ -223,6 +227,8 @@ async fn google_callback_requires_bound_consent_before_code() -> Test {
                     .execute(&db)
                     .await?;
                 "allow"
+            } else if allowed {
+                "allow"
             } else {
                 flow
             };
@@ -237,39 +243,36 @@ async fn google_callback_requires_bound_consent_before_code() -> Test {
             };
             let before = denials().await?;
             let result = consent(cookie, csrf, decision).await?;
-            assert_eq!(
-                denials().await?,
-                before + i64::from(flow != "allow"),
-                "{flow}"
-            );
+            assert_eq!(denials().await?, before + i64::from(!allowed), "{flow}");
             if flow == "suspended" {
                 sqlx::query("UPDATE employees SET status='ACTIVE' WHERE id='emp-alice'")
                     .execute(&db)
                     .await?;
             }
-            if flow == "allow" {
+            if allowed {
                 assert_eq!(result.status(), 303);
                 let location = result.headers()["location"].to_str()?;
-                auth_code = reqwest::Url::parse(location)?
+                let code = reqwest::Url::parse(location)?
                     .query_pairs()
                     .find(|(k, _)| k == "code")
                     .ok_or("code")?
                     .1
                     .into_owned();
                 assert!(
-                    location.starts_with("https://recipient.test/cb?code=")
+                    location.starts_with(&format!("{uri}?code="))
                         && location.ends_with("&state=client-state")
                 );
+                issued.push((uri, code));
             } else {
                 assert_eq!(result.status(), 403);
             }
             assert_eq!(consent(cookie, csrf, "allow").await?.status(), 403);
         }
-        assert_eq!(codes().await?, i64::from(flow == "allow"));
+        assert_eq!(usize::try_from(codes().await?)?, issued.len());
     }
     let grant: (String, String, String, String, String, String) = sqlx::query_as(
         "SELECT employee_id,redirect_uri,resource,scope,code_challenge,code_challenge_method
-         FROM oauth_authorization_codes WHERE client_id='approved-test'",
+         FROM oauth_authorization_codes WHERE client_id='approved-test' ORDER BY created_at",
     )
     .fetch_one(&db)
     .await?;
@@ -308,20 +311,28 @@ async fn google_callback_requires_bound_consent_before_code() -> Test {
             .status(),
         400
     );
-    let exchanged = http
-        .post(format!("{app}/token"))
-        .form(&[
-            ("client_id", "approved-test"),
-            ("grant_type", "authorization_code"),
-            ("code", auth_code.as_str()),
-            ("redirect_uri", "https://recipient.test/cb"),
-            (
-                "code_verifier",
-                "rec-verifier-0123456789-abcdefghijklmnopqrstuvwxyz",
-            ),
-        ])
-        .send()
-        .await?;
+    let exchange = |uri: &str, code: &str| {
+        http.post(format!("{app}/token"))
+            .form(&[
+                ("client_id", "approved-test"),
+                ("grant_type", "authorization_code"),
+                ("code", code),
+                ("redirect_uri", uri),
+                (
+                    "code_verifier",
+                    "rec-verifier-0123456789-abcdefghijklmnopqrstuvwxyz",
+                ),
+            ])
+            .send()
+    };
+    let [(https, code), (loopback, loopback_code)] = issued.as_slice() else {
+        return Err("expected one code per allowed flow".into());
+    };
+    // The exchange must repeat the port that authorization used.
+    let other_port = exchange("http://127.0.0.1:43118/cb", loopback_code).await?;
+    assert_eq!(other_port.status(), 400);
+    assert_eq!(exchange(loopback, loopback_code).await?.status(), 200);
+    let exchanged = exchange(https, code).await?;
     assert_eq!(exchanged.status(), 200);
     let tokens: serde_json::Value = serde_json::from_str(&exchanged.text().await?)?;
     let refresh = tokens["refresh_token"].as_str().ok_or("refresh")?;

@@ -155,7 +155,7 @@ impl Settings {
 
     pub(super) fn check_redirects(&self, id: &str, uris: &[String]) -> Result<()> {
         if let Some(client) = self.approval(id)?
-            && (uris.is_empty() || uris.iter().any(|uri| !client.redirect_uris.contains(uri)))
+            && (uris.is_empty() || uris.iter().any(|uri| !client.approves(uri)))
         {
             return Err(invalid_client("Client callback is not approved."));
         }

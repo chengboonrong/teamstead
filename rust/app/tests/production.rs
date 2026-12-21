@@ -21,6 +21,7 @@ fn production_server(database_url: &str) -> Command {
         ("APP_BASE_URL", "https://hr.example.test"),
         ("SESSION_COOKIE_SECURE", "true"),
         ("DEV_LOGIN_ENABLED", "false"),
+        ("TIME_ZONE", "Europe/London"),
         ("GOOGLE_WORKSPACE_DOMAIN", "example.test"),
         ("GOOGLE_CLIENT_ID", "client.apps.googleusercontent.com"),
         ("GOOGLE_CLIENT_SECRET", "synthetic-oauth-credential"),
@@ -46,6 +47,21 @@ fn retired_profile_is_unknown() -> io::Result<()> {
     assert_eq!(
         String::from_utf8_lossy(&output.stderr).trim(),
         r#"Error: "invalid production setting: APP_PROFILE""#
+    );
+    Ok(())
+}
+
+#[test]
+fn production_serve_requires_a_time_zone() -> io::Result<()> {
+    let url = format!("postgresql://hr_app:{DB_KEY}@127.0.0.1:1/teamstead");
+    let output = production_server(&url)
+        .env_remove("TIME_ZONE")
+        .arg("serve")
+        .output()?;
+    assert_eq!(output.status.code(), Some(1));
+    assert_eq!(
+        String::from_utf8_lossy(&output.stderr).trim(),
+        r#"Error: "invalid production setting: TIME_ZONE""#
     );
     Ok(())
 }

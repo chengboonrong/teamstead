@@ -35,8 +35,9 @@ Inject these values from a secret manager into the deployment shell. Keep keys, 
 | `TEAMSTEAD_IMAGE`, `PUBLIC_HOST` | Reviewed image reference and a lowercase public DNS name without scheme, port or path. Register `https://<host>/oauth/google/callback` with Google. |
 | `TLS_DIR` | Absolute path containing only `fullchain.pem` and `privkey.pem`. Renew externally, then test and reload nginx. |
 | `POSTGRES_PASSWORD`, `HR_APP_PASSWORD`, `TOKEN_SECRET` | Three independent random secrets, each generated from 32 bytes and encoded as 64 lowercase hex characters for safe interpolation. DB initialization runs only on an empty volume. Rotate DB roles and injected credentials together. |
+| `TIME_ZONE` | The organization's time zone as `UTC` or an IANA `Area/Location` name such as `Asia/Kuala_Lumpur`. AI clients use it to resolve relative dates such as "tomorrow". |
 | `GOOGLE_WORKSPACE_DOMAIN`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Lowercase corporate DNS domain and Workspace OIDC credentials. |
-| `OAUTH_CLIENTS` | Nonempty JSON array of IT-approved client IDs, recipient names and exact callbacks. See below. |
+| `OAUTH_CLIENTS` | Nonempty JSON array of IT-approved client IDs, recipient names and callbacks. See below. |
 | `DIRECTORY_KEY_FILE`, `GOOGLE_DIRECTORY_DELEGATED_ADMIN` | Absolute path to delegated service-account JSON and admin email. Grant Directory users read-only scope. Confirm the returned domain covers every active employee before starting hourly sync. |
 | `SMTP_HOST`, `SMTP_PORT` (default 587), `SMTP_USERNAME`, `SMTP_PASSWORD`, `SMTP_FROM_EMAIL` | Authenticated STARTTLS relay with a lowercase DNS name and verified sender. Test delivery to a controlled inbox. |
 
@@ -54,12 +55,14 @@ export OAUTH_CLIENTS='[{"client_id":"test-client","name":"Synthetic recipient","
 ```
 
 IT must supply the real IDs, recipient names and callback URLs. Enter each client
-ID once. Use exact canonical HTTPS URLs, or an exact HTTP loopback URL for a
-local client. Include any port and path. Wildcards and fragments are rejected.
+ID once. Use exact canonical HTTPS URLs, including any port and path, or an HTTP
+loopback URL for a local client. A loopback URL without a port accepts any port,
+because local clients listen on whichever port is free (RFC 8252). Wildcards and
+fragments are rejected.
 For a static client, provision its matching `oauth_clients` row and authentication
 method separately before testing. For a client ID metadata document, list the
-exact document URL as the ID. Every registered or cached callback must be in the
-registry. Production disables dynamic registration.
+exact document URL as the ID. The registry must cover every registered or cached
+callback. Production disables dynamic registration.
 
 After editing the registry, load the new environment and run
 `teamstead_compose up -d --force-recreate app`. Changing the recipient name or
@@ -76,22 +79,17 @@ server. Register every client in `OAUTH_CLIENTS` before users connect it.
 
 A client with a client ID metadata document uses the document's URL as its
 client ID. Register that URL with every `redirect_uris` entry the document
-lists, plus the exact callback the client sends, port included. Teamstead
-rejects the client if the document lists a callback that the registry entry
-lacks, or if the client sends one that the entry does not list exactly.
+lists. Teamstead rejects the client if the document lists a callback that the
+registry entry does not cover.
 
-**Claude Code** has a metadata document, but it picks a new callback port at
-each sign-in unless told otherwise. Choose one free local port for all users,
-such as 8765, and add this entry to `OAUTH_CLIENTS`:
+**Claude Code** has a metadata document. Add this entry to `OAUTH_CLIENTS`:
 
 ```json
-{"client_id":"https://claude.ai/oauth/claude-code-client-metadata","name":"Claude Code","redirect_uris":["http://localhost/callback","http://127.0.0.1/callback","http://localhost:8765/callback"]}
+{"client_id":"https://claude.ai/oauth/claude-code-client-metadata","name":"Claude Code","redirect_uris":["http://localhost/callback","http://127.0.0.1/callback"]}
 ```
 
-Each user runs `claude mcp add --transport http --callback-port 8765 teamstead https://<host>/mcp/employee`,
+Each user runs `claude mcp add --transport http teamstead https://<host>/mcp/employee`,
 then signs in with `claude mcp login teamstead`, or with `/mcp` in a session.
-A user whose port 8765 is taken needs another port added to the entry. Like any
-callback change, that makes every Claude Code user consent again.
 
 **Claude on the web, Desktop and mobile** connects from Anthropic's servers, so
 the host must be reachable from the internet on port 443. Its metadata document

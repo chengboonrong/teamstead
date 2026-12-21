@@ -47,6 +47,7 @@ services:
       <<: *db
       OAUTH_CLIENTS: ${OAUTH_CLIENTS:?approved client registry required}
       TRUSTED_INGRESS_IPS: ${NETWORK_GATEWAY_IP:-172.30.247.254}
+      TIME_ZONE: ${TIME_ZONE:?IANA time zone such as Asia/Kuala_Lumpur required}
       TOKEN_ISSUER: https://${PUBLIC_HOST:?public DNS name required}
       APP_BASE_URL: https://${PUBLIC_HOST:?required}
       TOKEN_SECRET: ${TOKEN_SECRET:?required}

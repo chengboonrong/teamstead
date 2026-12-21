@@ -8,7 +8,7 @@ work=$(mktemp -d)
 export COMPOSE_PROJECT_NAME="teamstead-b6-$(openssl rand -hex 8)"
 prefix="10.$((RANDOM % 256)).$((RANDOM % 256))"
 export NETWORK_SUBNET="$prefix.0/24" NETWORK_IP_RANGE="$prefix.0/25" NETWORK_GATEWAY_IP="$prefix.254"
-export PUBLIC_HOST=hr.example.test GOOGLE_WORKSPACE_DOMAIN=example.test
+export PUBLIC_HOST=hr.example.test GOOGLE_WORKSPACE_DOMAIN=example.test TIME_ZONE=Europe/London
 export TLS_DIR="$work/tls" DIRECTORY_KEY_FILE="$work/directory.json"
 export GOOGLE_DIRECTORY_DELEGATED_ADMIN=admin@example.test
 export OAUTH_CLIENTS='[{"client_id":"quota-client","name":"Synthetic recipient","redirect_uris":["https://client.example.test/cb"]}]'

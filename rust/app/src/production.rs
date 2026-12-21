@@ -130,6 +130,7 @@ pub fn settings(role: Role) -> Result<Option<Settings>, String> {
     }
 
     require(s.oauth_clients.is_some(), "OAUTH_CLIENTS")?;
+    require(keys.contains("TIME_ZONE"), "TIME_ZONE")?;
     require(s.session_cookie_secure, "SESSION_COOKIE_SECURE")?;
     require(
         !s.session_cookie_name.is_empty()

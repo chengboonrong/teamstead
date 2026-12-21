@@ -2759,3 +2759,45 @@ depart from the Python reference on purpose. No recorded case changes.
   the host again, so DNS could rebind it to a private address between the two. The client now
   connects only to the addresses that passed the check, and ignores `HTTPS_PROXY` and the other
   proxy variables, because a proxy would resolve the host itself. Redirects were already off.
+
+## ADR-154: Accept any port on a registered loopback callback
+Status: accepted (2026-12-22)
+
+The maintainer approved this on 2026-12-22. It replaces the ADR-123 rule that rejected a
+different callback even on loopback.
+
+Local clients such as Claude Code listen on a free port that changes at each sign-in. The
+registry compared the port too, so all users had to pin the same one, and listing another port
+made every user of that client consent again. RFC 8252, section 7.3, requires the authorization
+server to allow any port on a loopback callback.
+
+- A loopback callback listed in `OAUTH_CLIENTS` without a port covers every port. Everything
+  else must match exactly. The URI must also be in canonical form, so that the browser and the
+  check agree on its host. This refuses an explicit `:80`, because port 80 is the default. A
+  callback listed with a port still allows only that port.
+- The rule applies at authorization, after the Google callback, at code exchange and to the
+  callbacks in a client's metadata document. The exchange must repeat the port that
+  authorization used.
+- PKCE is still required, and the consent page still shows the whole callback, port included.
+
+No recorded case changes, because the replays run without a client registry. The development
+profile already accepted any port, as the Python reference does.
+
+## ADR-155: Make the time zone a deployment setting
+Status: accepted (2026-12-22)
+
+The maintainer approved this on 2026-12-22. The MCP instructions and tool descriptions told
+clients to resolve relative dates in `Asia/Kuala_Lumpur` (ADR-147), which is wrong for an
+organization elsewhere. No other part of the app depends on a local time zone. Timestamps are
+in UTC, and leave dates have no time.
+
+- `TIME_ZONE` takes `UTC` or an IANA `Area/Location` name. In the production profile `serve`
+  requires it, so that no deployment gets the default by accident. Without that profile it
+  defaults to `Asia/Kuala_Lumpur`.
+- For any other zone, the texts give its name in place of `Asia/Kuala_Lumpur (UTC+8)` and `MYT`.
+  They state no offset, because it can change during the year.
+- Startup checks the form of the name but not that the zone exists, because the app carries no
+  time zone data.
+
+No recorded case changes, because the default texts stay the same. An installation of
+v0.1.0-rc.1 must set `TIME_ZONE` when it upgrades.

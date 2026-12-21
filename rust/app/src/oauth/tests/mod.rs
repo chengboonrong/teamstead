@@ -177,6 +177,28 @@ async fn cimd_document_failures() -> Test {
     Ok(())
 }
 
+#[test]
+fn registry_entry_covers_the_callbacks_of_a_client() -> Test {
+    let mut s = settings()?;
+    let entry = crate::settings::OAuthClient {
+        client_id: "cli".into(),
+        name: "CLI".into(),
+        redirect_uris: vec!["http://127.0.0.1/cb".into()],
+    };
+    s.oauth_clients = Some([("cli".into(), entry)].into());
+    let covered = |uris: &[&str]| {
+        let uris: Vec<_> = uris.iter().map(|uri| uri.to_string()).collect();
+        s.check_redirects("cli", &uris).is_ok()
+    };
+    assert!(covered(&[
+        "http://127.0.0.1/cb",
+        "http://127.0.0.1:43117/cb"
+    ]));
+    assert!(!covered(&["http://127.0.0.1/cb", "http://localhost/cb"]));
+    assert!(!covered(&[]));
+    Ok(())
+}
+
 #[tokio::test]
 async fn production_rejects_unapproved_metadata_before_fetch() -> Test {
     let mut s = settings()?;

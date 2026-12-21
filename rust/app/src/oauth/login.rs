@@ -89,7 +89,7 @@ impl Service {
         let id = query.get("client_id").unwrap_or("");
         let uri = query.get("redirect_uri").unwrap_or("");
         if let Some(approved) = self.settings.approval(id)?
-            && !approved.redirect_uris.iter().any(|u| u == uri)
+            && !approved.approves(uri)
         {
             return Err(bad(
                 "invalid_redirect_uri",
@@ -312,9 +312,7 @@ impl Service {
             let client_id = login.client_id.clone().ok_or(Internal)?;
             let redirect = login.redirect_uri.clone().ok_or(Internal)?;
             let recipient = match self.settings.approval(&client_id)? {
-                Some(approved) if approved.redirect_uris.contains(&redirect) => {
-                    approved.name.clone()
-                }
+                Some(approved) if approved.approves(&redirect) => approved.name.clone(),
                 Some(_) => return Err(denied("Access denied.")),
                 None => client_id.clone(),
             };
