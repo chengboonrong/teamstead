@@ -109,7 +109,11 @@ def main() -> None:
         for code, entitled in ENTITLEMENTS.items()
     ]
     header = ["employee_id", "leave_type", "year", "entitled_days", "used_days"]
+    # HR admins cannot set their own balance, so HR2 imports HR1's rows.
+    own = [row for row in balances if row[0] == "demo-hr1"]
+    balances = [row for row in balances if row[0] != "demo-hr1"]
     write_csv(args.out / "balances.csv", header, balances)
+    write_csv(args.out / "balances-hr1.csv", header, own)
     broken = [row[:] for row in balances]
     broken[2][0] = "demo-unknown"  # physical line 4
     write_csv(args.out / "balances-error.csv", header, broken)

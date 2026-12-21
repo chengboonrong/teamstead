@@ -2760,6 +2760,20 @@ depart from the Python reference on purpose. No recorded case changes.
   connects only to the addresses that passed the check, and ignores `HTTPS_PROXY` and the other
   proxy variables, because a proxy would resolve the host itself. Redirects were already off.
 
+## ADR-153: HR admins cannot change their own leave balance
+Status: accepted (2026-12-22)
+
+The maintainer chose this on 2026-12-22, after an OpenHack source scan. An HR admin could set
+their own entitled or used days through the balance form or the CSV import, with no second
+person involved. HR already could not decide its own request, or correct or cancel its own
+approved leave.
+
+- Both paths now refuse the actor's own employee ID. One own row blocks the whole import at
+  review, like any other row error.
+- This departs from the Python reference on purpose. No recorded case changes.
+- A site needs a second HR admin to set the first one's balance. The
+  [first admin](../deploy/OPERATIONS.md#first-admin) steps already require a backup admin.
+
 ## ADR-154: Accept any port on a registered loopback callback
 Status: accepted (2026-12-22)
 

@@ -563,15 +563,22 @@ struct BalancePlan {
 /// B2 (ADR-124): plan one balance so it agrees with live leave. The caller holds the
 /// employee lock (ADR-118), so no request changes meanwhile. `used` is HR's total; None keeps
 /// the stored total (or the approved days for a new row). Holds are never set here: a new
-/// row starts with the pending days and an existing one keeps its own.
+/// row starts with the pending days and an existing one keeps its own. HR never plans its
+/// own balance (ADR-153).
 async fn plan_balance(
     tx: &mut PgConnection,
+    actor: &Actor,
     employee_id: &str,
     leave_type: &str,
     year: i32,
     entitled: Decimal,
     used: Option<Decimal>,
 ) -> Result<std::result::Result<BalancePlan, String>> {
+    if employee_id == actor.id {
+        return Ok(Err(
+            "HR admins cannot change their own leave balance. Ask another HR admin.".into(),
+        ));
+    }
     let (approved, pending): (Decimal, Decimal) = sqlx::query_as(
         "SELECT coalesce(sum(working_days) FILTER (WHERE status = 'APPROVED'), 0),
                 coalesce(sum(working_days) FILTER (WHERE status IN ('PENDING_DOCUMENT', 'PENDING_APPROVAL')), 0)
@@ -693,7 +700,7 @@ pub async fn upsert_leave_balance(
             return Err(Validation(format!("Unknown leave_type: {lt_code}")));
         }
         let year: i32 = year.parse().map_err(|_| DomainError::Database)?;
-        let plan = plan_balance(&mut tx, emp_id, &lt_code, year, entitled, used)
+        let plan = plan_balance(&mut tx, &actor, emp_id, &lt_code, year, entitled, used)
             .await?
             .map_err(Validation)?;
         let row = save_balance(&mut tx, emp_id, &lt_code, year, entitled, &plan).await?;

@@ -456,3 +456,59 @@ async fn csv_review_expires_while_waiting_for_balance() -> TestResult {
     assert_eq!(total, rust_decimal::Decimal::from(15));
     Ok(())
 }
+
+#[tokio::test]
+#[ignore = "needs a new, marked foundation_* database (rust/test-db.sh)"]
+async fn hr_cannot_change_its_own_balance() -> TestResult {
+    const OWN: &str = "HR admins cannot change their own leave balance. Ask another HR admin.";
+    let (db, admin) = crate::db::seeded_test_pools().await?;
+    let own = async || -> TestResult<Vec<String>> {
+        Ok(sqlx::query_scalar(
+            "SELECT b::text FROM leave_balances b WHERE employee_id='emp-hr' ORDER BY 1",
+        )
+        .fetch_all(&admin)
+        .await?)
+    };
+    let before = own().await?;
+    let set = service::upsert_leave_balance(
+        &db, "emp-hr", " emp-hr ", "ANNUAL", "2041", "30", None, None,
+    )
+    .await;
+    assert_eq!(set.err().ok_or("own balance saved")?.message(), OWN);
+
+    // One own row blocks the whole import at review, before a version is issued.
+    let csv = format!(
+        "employee_id,leave_type,year,entitled_days\n{EMP},ANNUAL,2041,18\nemp-hr,ANNUAL,2041,30\n"
+    );
+    let error = import(&db, &csv).await.err().ok_or("own row imported")?;
+    assert!(
+        error.contains(&format!("(no rows applied): Row 3: {OWN}")),
+        "{error}"
+    );
+    let applied: i64 = sqlx::query_scalar("SELECT count(*) FROM leave_balances WHERE year=2041")
+        .fetch_one(&admin)
+        .await?;
+    assert_eq!(applied, 0);
+    assert_eq!(own().await?, before);
+
+    // Another HR admin can set it.
+    sqlx::query(
+        "INSERT INTO employees (id, work_email, full_name, department, status, is_hr_admin)
+         VALUES ('emp-hr-2','hr2@acme.test','HR Two','HR','ACTIVE',true)",
+    )
+    .execute(&admin)
+    .await?;
+    let other = service::upsert_leave_balance(
+        &db, "emp-hr-2", "emp-hr", "ANNUAL", "2041", "30", None, None,
+    )
+    .await;
+    // Tests share the database.
+    sqlx::query("DELETE FROM leave_balances WHERE employee_id='emp-hr' AND year=2041")
+        .execute(&admin)
+        .await?;
+    sqlx::query("DELETE FROM employees WHERE id='emp-hr-2'")
+        .execute(&admin)
+        .await?;
+    assert!(other.is_ok());
+    Ok(())
+}

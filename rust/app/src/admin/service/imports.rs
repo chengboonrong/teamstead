@@ -147,7 +147,7 @@ pub async fn import_opening_balances_csv(
         let mut errors = Vec::new();
         for r in order {
             let result = plan_balance(
-                &mut tx, &r.employee_id, &r.leave_type, r.year, r.entitled_days, r.used_days,
+                &mut tx, &actor, &r.employee_id, &r.leave_type, r.year, r.entitled_days, r.used_days,
             ).await?;
             match result {
                 Ok(plan) => plans.push((r, plan)),

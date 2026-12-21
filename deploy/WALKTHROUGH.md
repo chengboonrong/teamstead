@@ -24,7 +24,7 @@ The operator (OPS) makes the kit on any machine with Python 3:
 python3 deploy/synthetic.py ~/walkthrough-kit --year 2027 --period 2027-01
 ```
 
-`--year` is the balance year and `--period` the payslip month. The kit's `dates.txt` lists six leave dates, D1 to D6, in that year, and the pay date. If a public holiday falls on one of them, make a new kit in another folder with `--start` set to a later Monday. OPS shares `dates.txt` with every tester, gives HR1 the two balance CSVs and the three ZIPs, gives EMP2 `medical-certificate.pdf` and gives payroll (PAY) both rosters. Rosters travel from PAY to OPS only, never through HR.
+`--year` is the balance year and `--period` the payslip month. The kit's `dates.txt` lists six leave dates, D1 to D6, in that year, and the pay date. If a public holiday falls on one of them, make a new kit in another folder with `--start` set to a later Monday. OPS shares `dates.txt` with every tester, gives HR1 `balances.csv`, `balances-error.csv` and the three ZIPs, gives both HR admins `balances-hr1.csv`, gives EMP2 `medical-certificate.pdf` and gives payroll (PAY) both rosters. Rosters travel from PAY to OPS only, never through HR.
 
 During provisioning, OPS creates HR1 once as the [first admin](OPERATIONS.md#first-admin) and [enrols](OPERATIONS.md#enrol-google-identities) HR1's Google identity. Once enrolled, every tester, HR1 included, connects Claude or ChatGPT as in [Connect to Teamstead](ONBOARDING.md). In chat, check each preview and confirm within ten minutes. Section 7 terminates MGR, which is permanent, and IDs are never reused. Run the sections in order and only once.
 
@@ -39,7 +39,9 @@ During provisioning, OPS creates HR1 once as the [first admin](OPERATIONS.md#fir
 | 1.5 | OPS | [Enrol](OPERATIONS.md#enrol-google-identities) the five new accounts. | `INSERT 0 1` for each. |
 | 1.6 | HR2, EMP1 | Sign in at `/admin`. | HR2 sees the dashboard. EMP1 is refused. |
 | 1.7 | HR1 | Under Balances, Review CSV with `balances-error.csv`. | Import blocked: `Row 4: unknown employee_id 'demo-unknown'`. No rows applied. |
-| 1.8 | HR1 | Review CSV with `balances.csv`. Choose the same file again and select Confirm import and replacements. | The review shows Total 30 · Matched 30 and every row New. Receipt: Balances saved: 30. |
+| 1.8 | HR1 | Review CSV with `balances.csv`. Choose the same file again and select Confirm import and replacements. | The review shows Total 25 · Matched 25 · Missing 1 (`demo-hr1`) and every row New. Receipt: Balances saved: 25. |
+| 1.9 | HR1 | Review CSV with `balances-hr1.csv`. | Import blocked: `Row 2: HR admins cannot change their own leave balance. Ask another HR admin.` and the same for rows 3 to 6. No rows applied. |
+| 1.10 | HR2 | Review CSV with `balances-hr1.csv`. Choose the same file again and select Confirm import and replacements. | The review shows Total 5 · Matched 5 · Missing 5 (the other accounts) and every row New. Receipt: Balances saved: 5. |
 
 ## 2. Publish payslips
 
