@@ -17,6 +17,7 @@ import random
 import re
 import secrets
 import shutil
+import signal
 import socket
 import subprocess
 import sys
@@ -786,6 +787,17 @@ class ManagedLocalStack:
             for _ in range(30):
                 try:
                     with psycopg.connect(self.admin_dsn, autocommit=True) as conn:
+                        # The marker is only as good as this check: a database that already
+                        # holds tables is not this run's new one, so never mark it.
+                        row = conn.execute(
+                            "SELECT count(*) FROM pg_catalog.pg_class c "
+                            "JOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace "
+                            "WHERE n.nspname !~ '^pg_' AND n.nspname <> 'information_schema'"
+                        ).fetchone()
+                        if not row or row[0]:
+                            raise RuntimeError(
+                                f"Refusing to mark the database on port {self.pg_port}: it is not new"
+                            )
                         conn.execute(f"COMMENT ON DATABASE hr_leave IS '{DISPOSABLE_MARKER}'")
                     last_err = None
                     break
@@ -830,6 +842,9 @@ class ManagedLocalStack:
             raise
 
     def __exit__(self, *_: Any) -> None:
+        # A repeated signal must not interrupt the teardown it started.
+        for sig in (signal.SIGTERM, signal.SIGHUP):
+            signal.signal(sig, signal.SIG_IGN)
         try:
             if self._server is not None:
                 self._server.terminate()
@@ -921,6 +936,9 @@ def load_variant(spec: str) -> tuple[str, dict[str, Any]]:
 
 
 def main() -> int:
+    # Closing the terminal or a plain kill must still tear the stack down.
+    for sig in (signal.SIGTERM, signal.SIGHUP):
+        signal.signal(sig, lambda signum, _frame: sys.exit(128 + signum))
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument(
         "--variants",

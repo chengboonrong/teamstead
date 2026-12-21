@@ -24,8 +24,9 @@ cargo build --locked --manifest-path rust/app/Cargo.toml
 .venv/bin/python evals/mcp/harness.py --variants pre-adr147 baseline --check-only
 ```
 
-The harness starts a disposable Postgres project, marks the database, and runs
-`teamstead migrate`, `seed`, and `serve`. A local proxy supplies a synthetic
+The harness starts a disposable Postgres project, refuses a database that
+already holds tables, marks the new one, and runs `teamstead migrate`, `seed`,
+and `serve`. A local proxy supplies a synthetic
 employee or manager token and applies the variant to `initialize` and
 `tools/list`. Tool calls go to the Rust server. The checks cover the nine-tool
 contract, character limits, proxy responses, and each scenario's setup. The

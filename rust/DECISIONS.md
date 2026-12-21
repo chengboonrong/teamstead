@@ -2716,3 +2716,31 @@ site. ADR-148 covers the new flags, environment variables and explicit failure p
 | `error-path` | partial | 265 | 0 |
 
 `app lift` accepts each family until its ledger fingerprint changes and requires fresh review.
+
+## ADR-150: Waive two more synthetic MCP harness obligations
+Status: accepted (2026-12-22)
+
+The maintainer approved this waiver on 2026-12-22. It extends ADR-148 for the same reason:
+`evals/mcp/harness.py` stays in Python outside the Teamstead service and has no Rust service
+cases to replay. The fixes for the PR #5 review add two error paths:
+
+- `error:evals/mcp/harness.py#ManagedLocalStack.__enter__:raise RuntimeError( f"Refusing to mark the database on port `:
+  the harness refuses to mark a database that already holds tables.
+- `error:evals/mcp/harness.py#main:sys.exit(128 + signum)`: SIGTERM or SIGHUP exits
+  through the stack teardown.
+
+`app lift` no longer blocks on these items or verifies their behavior. Run the
+[offline checks](../evals/mcp/README.md#offline-checks) to exercise the harness.
+
+## ADR-151: Re-attest error-path
+Status: accepted (2026-12-22)
+
+The maintainer approved this attestation on 2026-12-22. The family grew only through the two
+error paths that ADR-150 waives, from 265 to 267 listed obligations. Without them it has the
+265 obligations attested in ADR-149, and the service interfaces reviewed there are unchanged.
+
+| Family | State | Listed | Unlisted |
+|---|---|---:|---:|
+| `error-path` | partial | 267 | 0 |
+
+`app lift` accepts the family until its ledger fingerprint changes and requires fresh review.
