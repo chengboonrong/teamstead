@@ -68,7 +68,8 @@ jobs:
           for arch in amd64:x86_64 arm64:aarch64; do
             name=teamstead-$VERSION-${arch#*:}-unknown-linux-musl
             mkdir -p "stage/$name"
-            cp -R "out/linux_${arch%:*}/teamstead" LICENSE LICENSES THIRD_PARTY_NOTICES.md README.md "stage/$name/"
+            # The notices are the image's /licenses, so the archive and the image match.
+            cp -R "out/linux_${arch%:*}/teamstead" "out/linux_${arch%:*}/licenses/." README.md "stage/$name/"
             tar -C stage -czf "dist/$name.tar.gz" "$name"
           done
           cd dist

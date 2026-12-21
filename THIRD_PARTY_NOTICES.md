@@ -3,6 +3,8 @@
 Teamstead is licensed under [AGPL-3.0-only](LICENSE). The following source files
 and assets include material from other projects. The links below give the upstream
 versions and the full licence texts and copyright notices for that material.
+The binary and the container image also include the libraries under
+[Linked libraries](#linked-libraries).
 
 ## Form parsing
 
@@ -77,3 +79,26 @@ the type annotations on revision identifiers.
 
 `docs/architecture.html` uses the HTML and CSS template.
 Teamstead supplies the system layout, labels and connections.
+
+## Linked libraries
+
+The `teamstead` binary statically links Rust crates, the Rust standard library
+and musl libc. The release archives include these notices next to this file,
+and the container image has them under `/licenses`:
+
+- `CRATE_LICENSES.txt` gives the licence text for every crate that the binary is
+  built from.
+  The image build generates it from `rust/app/Cargo.lock` with
+  [cargo-about](https://github.com/EmbarkStudios/cargo-about), and fails on a
+  licence that `rust/about.toml` does not accept.
+- `RUST_LIBRARY_LICENSES.html` is the Rust toolchain's copyright notice for the
+  standard library.
+- [musl libc 1.2.5](https://musl.libc.org/) ([MIT](LICENSES/musl-1.2.5.txt)) is
+  the C library that the Rust toolchain bundles for its musl targets.
+
+The container image also contains the Mozilla CA certificate bundle at
+`/etc/ssl/certs/ca-certificates.crt`, unmodified from Alpine Linux's
+[ca-certificates-bundle](https://pkgs.alpinelinux.org/package/v3.24/main/x86_64/ca-certificates-bundle)
+package. The certificate data is under
+[MPL-2.0](https://www.mozilla.org/en-US/MPL/2.0/), and the package page links to
+its source.

@@ -92,7 +92,10 @@ listed in `rust/approved-changes.txt` with that ADR's number. Propose the
 change in an issue before you change a recorded case.
 
 A new dependency also needs approval before you add it (ADR-010 in
-[rust/DECISIONS.md](rust/DECISIONS.md)).
+[rust/DECISIONS.md](rust/DECISIONS.md)). The image build checks the licence of
+every crate in the binary against `rust/about.toml`. It fails on a licence that
+file does not accept, or when a licence file that it clarifies changes. Review
+the new licence before you update the file.
 
 ## Style
 
@@ -113,8 +116,8 @@ A version tag on main publishes a release.
 3. The [release workflow](.github/workflows/release.yml) checks that the tag is
    on main and matches the Cargo version. It pushes
    `ghcr.io/chengboonrong/teamstead:<version>` for linux/amd64 and linux/arm64.
-   It then creates a GitHub release with the static musl binaries for both,
-   `SHA256SUMS` and the image digest. A tag with a `-` suffix makes a
+   It then creates a GitHub release with the static musl binaries for both and
+   their licence notices, `SHA256SUMS` and the image digest. A tag with a `-` suffix makes a
    prerelease and does not move `latest`. Each tag publishes once: the workflow
    refuses a tag whose release already exists.
 

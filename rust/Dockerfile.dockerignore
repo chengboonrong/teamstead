@@ -4,3 +4,8 @@
 !rust/app/Cargo.lock
 !rust/app/src/
 !rust/app/migrations/
+!rust/about.toml
+!rust/about.hbs
+!LICENSE
+!LICENSES/
+!THIRD_PARTY_NOTICES.md

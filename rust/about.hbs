@@ -1,0 +1,23 @@
+Licences of the Rust crates in Teamstead
+========================================
+
+The teamstead binary is built from the Rust crates listed below. Their authors
+publish them under the licences that follow. cargo-about generated this file from
+rust/app/Cargo.lock when the binary was built.
+
+Crates under each licence:
+{{#each overview}}
+  {{{name}}}: {{count}}
+{{/each}}
+{{#each licenses}}
+
+--------------------------------------------------------------------------------
+{{{name}}}
+
+Used by:
+{{#each used_by}}
+  {{{crate.name}}} {{{crate.version}}}  {{{crate.repository}}}
+{{/each}}
+
+{{{text}}}
+{{/each}}
