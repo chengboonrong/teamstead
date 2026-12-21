@@ -1,0 +1,2 @@
+db
++audit_log,[..],[..]+00,MCP_TOOL,get_leave_balance,emp-alice,alice@acme.test,127.0.0.1,emp-alice:1,OK

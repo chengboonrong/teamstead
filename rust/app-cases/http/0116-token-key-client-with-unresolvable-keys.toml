@@ -1,0 +1,16 @@
+[request]
+method = "POST"
+path = "/token"
+body = "grant_type=authorization_code&code=rec-code-nope&redirect_uri=https%3A%2F%2Fkeys.example.invalid%2Fcb&code_verifier=rec-verifier-0123456789-abcdefghijklmnopqrstuvwxyz&client_id=https%3A%2F%2Fkeys.example.invalid%2Foauth%2Fclient.json&client_assertion_type=urn%3Aietf%3Aparams%3Aoauth%3Aclient-assertion-type%3Ajwt-bearer&client_assertion=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJodHRwczovL2tleXMuZXhhbXBsZS5pbnZhbGlkL29hdXRoL2NsaWVudC5qc29uIiwic3ViIjoiaHR0cHM6Ly9rZXlzLmV4YW1wbGUuaW52YWxpZC9vYXV0aC9jbGllbnQuanNvbiIsImF1ZCI6Imh0dHA6Ly9oci5leGFtcGxlLnRlc3QvdG9rZW4iLCJleHAiOjQxMDI0NDQ4MDB9.YBoyT2zcRtL7OL2OckyLhMWlnhtRJHrUi5srR9XNc8Q"
+
+[request.headers]
+content-type = "application/x-www-form-urlencoded"
+
+[response]
+status = 400
+optional_headers = []
+
+[response.headers]
+cache-control = "no-store"
+content-type = "application/json"
+pragma = "no-cache"

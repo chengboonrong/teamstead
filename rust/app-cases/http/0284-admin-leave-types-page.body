@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Leave Types — HR Admin</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 1100px; margin: 24px auto; padding: 0 16px; }
+    table { border-collapse: collapse; width: 100%; margin: 12px 0; }
+    th, td { border: 1px solid #ddd; padding: 6px 8px; text-align: left; font-size: 14px; }
+    th { background: #f5f5f5; }
+    form.inline { display: inline; }
+    .card { border: 1px solid #ddd; padding: 12px; margin: 12px 0; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Leave Types</h1>
+    <p>Signed in as Daniel Lim (hr.admin@acme.test)</p>
+    <nav style="margin-bottom:16px"><a href="/admin">Dashboard</a> | <a href="/admin/employees">Employees</a> | <a href="/admin/leave-types">Leave Types</a> | <a href="/admin/balances">Balances &amp; CSV</a> | <a href="/admin/holidays">Holidays</a> | <a href="/admin/leave-requests">Leave Requests</a> | <a href="/admin/payslips">Payslips Zip</a> | <a href="/admin/audit">Audit Log</a></nav>
+  </header>
+  
+        <div class="card">
+          <h2>Create or Update Leave Type</h2>
+          <form method="post" action="/admin/leave-types">
+            <input type="hidden" name="csrf_token" value="12f2a8f75f6c47bd8089d58d568f2bf651aeb2b779785a2c393de67c379f5972" />
+            <input name="code" placeholder="CODE" required />
+            <input name="display_name" placeholder="Display Name" required />
+            <input name="chat_label" placeholder="Chat Label (e.g. Leave)" required />
+            <label><input type="checkbox" name="requires_document" value="true" /> Requires Document</label>
+            <button type="submit">Save</button>
+          </form>
+        </div>
+        <table>
+          <thead><tr><th>Code</th><th>Display Name</th><th>Chat Label</th><th>Requires Doc</th></tr></thead>
+          <tbody><tr><td>ANNUAL</td><td>Annual Leave</td><td>Leave</td><td>No</td></tr><tr><td>COMPASSIONATE</td><td>Compassionate Leave</td><td>Leave</td><td>Yes</td></tr><tr><td>HOSPITALISATION</td><td>Hospitalisation Leave</td><td>Leave</td><td>Yes</td></tr><tr><td>SICK</td><td>Sick Leave</td><td>Leave</td><td>Yes</td></tr><tr><td>STUDY</td><td>Study Leave</td><td>Leave</td><td>No</td></tr><tr><td>UNPAID</td><td>Unpaid Leave</td><td>Leave</td><td>No</td></tr></tbody>
+        </table>
+        
+</body>
+</html>

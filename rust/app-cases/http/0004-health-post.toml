@@ -1,0 +1,12 @@
+[request]
+method = "POST"
+path = "/health"
+
+[response]
+status = 405
+literal = ["header allow"]
+optional_headers = []
+
+[response.headers]
+allow = "[..]"
+content-type = "text/plain; charset=utf-8"

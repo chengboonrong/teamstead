@@ -1,0 +1,14 @@
+[request]
+method = "POST"
+path = "/dev/h%C3%A9llo%20w%C3%B6rld"
+body = "employee_id=emp-nobody"
+
+[request.headers]
+content-type = "application/x-www-form-urlencoded"
+
+[response]
+status = 404
+optional_headers = []
+
+[response.headers]
+content-type = "text/plain; charset=utf-8"

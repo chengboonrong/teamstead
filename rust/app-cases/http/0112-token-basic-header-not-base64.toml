@@ -1,0 +1,17 @@
+[request]
+method = "POST"
+path = "/token"
+body = "grant_type=authorization_code&code=rec-code-basic&redirect_uri=https%3A%2F%2Fclient.example.test%2Fcb&code_verifier=rec-verifier-0123456789-abcdefghijklmnopqrstuvwxyz"
+
+[request.headers]
+authorization = "Basic %%%"
+content-type = "application/x-www-form-urlencoded"
+
+[response]
+status = 401
+optional_headers = []
+
+[response.headers]
+cache-control = "no-store"
+content-type = "application/json"
+pragma = "no-cache"

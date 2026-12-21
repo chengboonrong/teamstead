@@ -1,0 +1,10 @@
+{"users": [
+  {"primaryEmail": "ceo@acme.test"},
+  {"primaryEmail": "HR.Admin@acme.test"},
+  {"primaryEmail": "priya.nair@acme.test", "aliases": ["mgr.a@acme.test"]},
+  {"primaryEmail": "mgr.b@acme.test", "suspended": false},
+  {"primaryEmail": "alice@acme.test", "archived": false},
+  {"primaryEmail": " bob@acme.test "},
+  {"primaryEmail": "carol@acme.test"},
+  {"primaryEmail": "sam@acme.test"}
+]}

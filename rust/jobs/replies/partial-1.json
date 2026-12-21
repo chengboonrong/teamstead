@@ -1,0 +1,6 @@
+{"users": [
+  {"primaryEmail": "ceo@acme.test"},
+  {"primaryEmail": "hr.admin@acme.test"},
+  {"primaryEmail": "mgr.a@acme.test"},
+  {"primaryEmail": "mgr.b@acme.test"}
+], "nextPageToken": "rec-partial-2"}

@@ -1,0 +1,14 @@
+[request]
+method = "POST"
+path = "/dev/%F0%9F%91%A8%E2%80%8D%F0%9F%91%A9%E2%80%8D%F0%9F%91%A7%20family"
+body = '{"state": "rec-state-mcp", "employee_id": "emp-alice"}'
+
+[request.headers]
+content-type = "application/json"
+
+[response]
+status = 404
+optional_headers = []
+
+[response.headers]
+content-type = "text/plain; charset=utf-8"

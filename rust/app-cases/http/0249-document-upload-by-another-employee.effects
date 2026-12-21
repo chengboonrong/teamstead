@@ -1,0 +1,4 @@
+db
++audit_log,[..],[..]+00,WEB_ROUTE,upload_leave_document,emp-bob,bob@acme.test,127.0.0.1,5eed0000-0000-8000-8000-00000000010e,FORBIDDEN
+-browser_sessions,f8b780c66d760d8978a1ff0c4672f05d3a945391bb1805dc4e71a6e4b5496968,emp-bob,[..]+00,,[..]+00,[..]+00
++browser_sessions,f8b780c66d760d8978a1ff0c4672f05d3a945391bb1805dc4e71a6e4b5496968,emp-bob,[..]+00,,[..]+00,[..]+00

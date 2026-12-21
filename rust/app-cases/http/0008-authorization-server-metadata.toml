@@ -1,0 +1,10 @@
+[request]
+method = "GET"
+path = "/.well-known/oauth-authorization-server"
+
+[response]
+status = 200
+optional_headers = []
+
+[response.headers]
+content-type = "application/json"

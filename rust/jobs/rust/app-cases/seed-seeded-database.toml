@@ -1,0 +1,4 @@
+bin.name = "app"
+args = ["seed"]
+status.code = 0
+fs.sandbox = true

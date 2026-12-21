@@ -1,0 +1,4 @@
+db
++audit_log,[..],[..]+00,SYSTEM,oauth_token_refresh,emp-bob,,127.0.0.1,rec-public-client,FORBIDDEN
+-oauth_refresh_tokens,b59ed0d9ad34a803e3ecc7b6b0b7e515684058a5a8e5e33dec111db40a06bb55,5eed0000-0000-8000-8000-000000000303,emp-bob,rec-public-client,mcp:employee,[..]+00,,,,[..]+00
++oauth_refresh_tokens,b59ed0d9ad34a803e3ecc7b6b0b7e515684058a5a8e5e33dec111db40a06bb55,5eed0000-0000-8000-8000-000000000303,emp-bob,rec-public-client,mcp:employee,[..]+00,,[..]+00,,[..]+00

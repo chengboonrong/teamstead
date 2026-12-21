@@ -1,0 +1,17 @@
+[request]
+method = "GET"
+path = "/payslips/2026-11"
+
+[request.headers]
+accept = "text/html"
+
+[response]
+status = 302
+optional_headers = []
+
+[response.headers]
+cache-control = "no-store"
+location = "/login?next=/payslips/2026-11"
+pragma = "no-cache"
+referrer-policy = "same-origin"
+x-content-type-options = "nosniff"

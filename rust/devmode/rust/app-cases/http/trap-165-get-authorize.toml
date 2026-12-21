@@ -1,0 +1,12 @@
+[request]
+method = "GET"
+path = "/authorize?client_id=%F0%9F%91%8D%F0%9F%8F%BD%20thumbs&redirect_uri=http%3A%2F%2F127.0.0.1%3A41000%2Fcallback&response_type=code&code_challenge=13QMMIJtH9CDpRlj-SUHoYAaIEVxRWBOdnaTwlvDJVY&code_challenge_method=S256&state=client-state-2"
+
+[response]
+status = 401
+optional_headers = []
+
+[response.headers]
+cache-control = "no-store"
+content-type = "application/json"
+pragma = "no-cache"

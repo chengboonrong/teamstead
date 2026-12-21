@@ -1,0 +1,8 @@
+http POST http://oauth2.googleapis.test/token
+content-type: application/x-www-form-urlencoded
+
+code=rec-google-code&client_id=recording.apps.googleusercontent.com&client_secret=recording-only-google-client-secret&redirect_uri=http%3A%2F%2Fhr.example.test%2Foauth%2Fgoogle%2Fcallback&grant_type=authorization_code
+http GET http://www.googleapis.test/oauth2/v3/certs
+db
++audit_log,[..],[..]+00,WEB_ROUTE,google_oidc_callback,,,127.0.0.1,,FORBIDDEN
+-oauth_login_states,1c0354d706f44e37f9bb9bf8379253422f8fd283b7a202b2868c3bbe1ddf721d,rec-nonce-other,BROWSER_SSO,,,,,,"",,/,[..]+00,[..]+00

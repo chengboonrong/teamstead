@@ -1,0 +1,2 @@
+db
++audit_log,[..],[..]+00,MCP_TOOL,list_payslips,emp-bob,bob@acme.test,127.0.0.1,emp-bob:2026,OK

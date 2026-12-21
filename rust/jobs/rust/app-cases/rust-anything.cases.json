@@ -1,0 +1,53 @@
+{
+  "schema": "rust-anything-cases/1",
+  "cases": {
+    "reconcile-all-active": {
+      "digest": "b35e3a4953e47dc136f2a93496c69f4cdf652a82d6e3b0082fc78d01aa8da06a",
+      "wild": []
+    },
+    "reconcile-directory-error": {
+      "digest": "011bfedc85f44ca8caa0b94ab77c7b3dd8722c3676f041471dde8bd0c03a7a39",
+      "wild": []
+    },
+    "reconcile-empty-directory": {
+      "digest": "9dfa67256acda19fff68d757c62523dbc51f66429c14a13e4134a7866e12f22c",
+      "wild": []
+    },
+    "reconcile-interval-not-a-number": {
+      "digest": "130ea4cf593072f272c5011176a1708f51c5d177c97cc17180a59c7f423fbc8c",
+      "wild": []
+    },
+    "reconcile-token-rejected": {
+      "digest": "c5de6490fe9887c9a3ae0e84e4ed6085eca7eda09b637def647a52441d5b0c15",
+      "wild": []
+    },
+    "reconcile-token-without-access-token": {
+      "digest": "88735d501baeb079ecdca35a55c5912da1576e6fc7c613d593b45753e446b6bc",
+      "wild": []
+    },
+    "reconcile-unknown-option": {
+      "digest": "415b94c7cf8ddb1bb7adc973315fbb6ebca138844366a30510442580be2fb66e",
+      "wild": []
+    },
+    "reconcile-with-interval": {
+      "digest": "4a61b4e085cdbcba4777ca647ef5c97cd927b863ffed8f91a2f789a62d3f2f40",
+      "wild": []
+    },
+    "reconcile-without-delegated-admin": {
+      "digest": "4af2dcee4fcaff65a096369573ce7d74995b30a58f7513740db02cfa6109e04d",
+      "wild": []
+    },
+    "reconcile-without-service-account": {
+      "digest": "49264705bc81244361bdd5e7cbdf9c9cd4804692270f24be0310ccab93a1d762",
+      "wild": []
+    },
+    "seed-empty-database": {
+      "digest": "a9d4b9be94256c6a7e5ca6e7a70f79902f4273e4590f0915dd42a5aa3bc0fc7c",
+      "wild": []
+    },
+    "seed-seeded-database": {
+      "digest": "52e5eb6f6d8053d2a30cd7451a33c0e099c4fe42b46efedb77c7b5a33d11f1d1",
+      "wild": []
+    }
+  }
+}

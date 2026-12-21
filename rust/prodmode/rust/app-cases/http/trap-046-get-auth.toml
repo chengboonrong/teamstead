@@ -1,0 +1,13 @@
+[request]
+method = "GET"
+path = "/auth/%E6%97%A5%E6%9C%AC%E8%AA%9E"
+
+[request.headers]
+cookie = "hr_session=rec-session-logout"
+
+[response]
+status = 404
+optional_headers = []
+
+[response.headers]
+content-type = "text/plain; charset=utf-8"

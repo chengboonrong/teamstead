@@ -1,0 +1,20 @@
+[request]
+method = "POST"
+path = "/admin/leave-types"
+body = "csrf_token=12f2a8f75f6c47bd8089d58d568f2bf651aeb2b779785a2c393de67c379f5972&code=STUDY&display_name=Study+Leave&chat_label=Leave"
+
+[request.headers]
+content-type = "application/x-www-form-urlencoded"
+cookie = "hr_session=rec-session-hr"
+
+[response]
+status = 303
+literal = ["effects"]
+optional_headers = []
+
+[response.headers]
+cache-control = "no-store"
+location = "/admin/leave-types"
+pragma = "no-cache"
+referrer-policy = "same-origin"
+x-content-type-options = "nosniff"

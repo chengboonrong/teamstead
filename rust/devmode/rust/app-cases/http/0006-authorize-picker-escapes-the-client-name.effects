@@ -1,0 +1,3 @@
+db
++audit_log,[..],[..]+00,WEB_ROUTE,oauth_authorize_start,,,127.0.0.1,,OK
++oauth_login_states,[..],MCP_OAUTH,rec-dev-client,https://client.example.test/cb?tenant=acme,client-state-2,13QMMIJtH9CDpRlj-SUHoYAaIEVxRWBOdnaTwlvDJVY,S256,mcp:employee,http://hr.example.test/mcp/employee,,[..]+00,[..]+00

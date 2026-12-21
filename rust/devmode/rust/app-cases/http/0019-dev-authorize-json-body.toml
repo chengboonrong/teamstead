@@ -1,0 +1,16 @@
+[request]
+method = "POST"
+path = "/dev/authorize"
+body = '{"state": "rec-state-mcp", "employee_id": "emp-alice"}'
+
+[request.headers]
+content-type = "application/json"
+
+[response]
+status = 400
+optional_headers = []
+
+[response.headers]
+cache-control = "no-store"
+content-type = "application/json"
+pragma = "no-cache"

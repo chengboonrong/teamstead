@@ -1,0 +1,17 @@
+[request]
+method = "POST"
+path = "/dev/authorize"
+body = "state=rec-dev-expired&employee_id=emp-alice"
+
+[request.headers]
+content-type = "application/x-www-form-urlencoded"
+
+[response]
+status = 400
+literal = ["effects"]
+optional_headers = []
+
+[response.headers]
+cache-control = "no-store"
+content-type = "application/json"
+pragma = "no-cache"

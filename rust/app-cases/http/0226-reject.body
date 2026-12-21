@@ -1,0 +1,3 @@
+event: message
+data: {"jsonrpc":"2.0","id":1,"result":{"content":[{"type":"text","text":"{\"request_id\":\"5eed0000-0000-8000-8000-000000000102\",\"employee_name\":\"Alice Chong\",\"leave_type\":\"Leave\",\"start_date\":\"2026-01-19\",\"end_date\":\"2026-01-19\",\"working_days\":\"1.0\",\"status\":\"REJECTED\",\"decision_note\":\"Busy week\"}"}],"structuredContent":{"request_id":"5eed0000-0000-8000-8000-000000000102","employee_name":"Alice Chong","leave_type":"Leave","start_date":"2026-01-19","end_date":"2026-01-19","working_days":"1.0","status":"REJECTED","decision_note":"Busy week"},"isError":false}}
+

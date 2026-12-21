@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Employees — HR Admin</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 1100px; margin: 24px auto; padding: 0 16px; }
+    table { border-collapse: collapse; width: 100%; margin: 12px 0; }
+    th, td { border: 1px solid #ddd; padding: 6px 8px; text-align: left; font-size: 14px; }
+    th { background: #f5f5f5; }
+    form.inline { display: inline; }
+    .card { border: 1px solid #ddd; padding: 12px; margin: 12px 0; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Employees</h1>
+    <p>Signed in as Daniel Lim (hr.admin@acme.test)</p>
+    <nav style="margin-bottom:16px"><a href="/admin">Dashboard</a> | <a href="/admin/employees">Employees</a> | <a href="/admin/leave-types">Leave Types</a> | <a href="/admin/balances">Balances &amp; CSV</a> | <a href="/admin/holidays">Holidays</a> | <a href="/admin/leave-requests">Leave Requests</a> | <a href="/admin/payslips">Payslips Zip</a> | <a href="/admin/audit">Audit Log</a></nav>
+  </header>
+  
+        <div class="card">
+          <h2>Create Employee</h2>
+          <form method="post" action="/admin/employees">
+            <input type="hidden" name="csrf_token" value="12f2a8f75f6c47bd8089d58d568f2bf651aeb2b779785a2c393de67c379f5972" />
+            <input name="employee_id" placeholder="emp-id" required />
+            <input type="email" name="work_email" placeholder="email@acme.test" required />
+            <input name="full_name" placeholder="Full Name" required />
+            <input name="department" placeholder="Department" required />
+            <input name="reporting_manager_id" placeholder="manager id (optional)" />
+            <button name="action" value="create">Create employee</button>
+          </form>
+        </div>
+        <table>
+          <thead><tr><th>ID</th><th>Name</th><th>Email</th><th>Department</th><th>Status</th><th>Manager</th><th>HR Admin</th><th>Actions</th></tr></thead>
+          <tbody><tr><td>emp-alice</td><td>Alice Chong</td><td>alice@acme.test</td><td>Engineering</td><td>ACTIVE</td><td>emp-mgr-a</td><td>No</td><td><details><summary>Manage emp-alice</summary>
+<form method="post"><input type="hidden" name="csrf_token" value="12f2a8f75f6c47bd8089d58d568f2bf651aeb2b779785a2c393de67c379f5972"><input type="hidden" name="employee_id" value="emp-alice">
+<label>Name <input name="full_name" value="Alice Chong" required></label>
+<label>Department <input name="department" value="Engineering" required></label>
+<label>Manager ID <input name="reporting_manager_id" value="emp-mgr-a"></label>
+<button name="action" value="profile">Save profile</button></form>
+<form method="post"><input type="hidden" name="csrf_token" value="12f2a8f75f6c47bd8089d58d568f2bf651aeb2b779785a2c393de67c379f5972"><input type="hidden" name="employee_id" value="emp-alice"><button name="action" value="grant">Grant HR access</button></form>
+<form method="post"><input type="hidden" name="csrf_token" value="12f2a8f75f6c47bd8089d58d568f2bf651aeb2b779785a2c393de67c379f5972"><input type="hidden" name="employee_id" value="emp-alice"><label>New status <select name="status" required><option value="">Choose status</option><option>ACTIVE</option><option>SUSPENDED</option><option>TERMINATED</option></select></label>
+<button name="action" value="status">Change status</button> Termination is permanent.</form>
+<form method="post"><input type="hidden" name="csrf_token" value="12f2a8f75f6c47bd8089d58d568f2bf651aeb2b779785a2c393de67c379f5972"><input type="hidden" name="employee_id" value="emp-alice"><label>IT-verified email <input type="email" name="work_email" required></label>
+<button name="action" value="rebind">Change email and revoke credentials</button></form></details></td></tr><tr><td>emp-bob</td><td>Bob Ismail</td><td>bob@acme.test</td><td>Engineering</td><td>ACTIVE</td><td>emp-mgr-a</td><td>No</td><td><details><summary>Manage emp-bob</summary>
+<form method="post"><input type="hidden" name="csrf_token" value="12f2a8f75f6c47bd8089d58d568f2bf651aeb2b779785a2c393de67c379f5972"><input type="hidden" name="employee_id" value="emp-bob">
+<label>Name <input name="full_name" value="Bob Ismail" required></label>
+<label>Department <input name="department" value="Engineering" required></label>
+<label>Manager ID <input name="reporting_manager_id" value="emp-mgr-a"></label>
+<button name="action" value="profile">Save profile</button></form>
+<form method="post"><input type="hidden" name="csrf_token" value="12f2a8f75f6c47bd8089d58d568f2bf651aeb2b779785a2c393de67c379f5972"><input type="hidden" name="employee_id" value="emp-bob"><button name="action" value="grant">Grant HR access</button></form>
+<form method="post"><input type="hidden" name="csrf_token" value="12f2a8f75f6c47bd8089d58d568f2bf651aeb2b779785a2c393de67c379f5972"><input type="hidden" name="employee_id" value="emp-bob"><label>New status <select name="status" required><option value="">Choose status</option><option>ACTIVE</option><option>SUSPENDED</option><option>TERMINATED</option></select></label>
+<button name="action" value="status">Change status</button> Termination is permanent.</form>
+<form method="post"><input type="hidden" name="csrf_token" value="12f2a8f75f6c47bd8089d58d568f2bf651aeb2b779785a2c393de67c379f5972"><input type="hidden" name="employee_id" value="emp-bob"><label>IT-verified email <input type="email" name="work_email" required></label>
+<button name="action" value="rebind">Change email and revoke credentials</button></form></details></td></tr><tr><td>emp-carol</td><td>Carol Wong</td><td>carol@acme.test</td><td>Design</td><td>ACTIVE</td><td>emp-mgr-b</td><td>No</td><td><details><summary>Manage emp-carol</summary>
+<form method="post"><input type="hidden" name="csrf_token" value="12f2a8f75f6c47bd8089d58d568f2bf651aeb2b779785a2c393de67c379f5972"><input type="hidden" name="employee_id" value="emp-carol">
+<label>Name <input name="full_name" value="Carol Wong" required></label>
+<label>Department <input name="department" value="Design" required></label>
+<label>Manager ID <input name="reporting_manager_id" value="emp-mgr-b"></label>
+<button name="action" value="profile">Save profile</button></form>
+<form method="post"><input type="hidden" name="csrf_token" value="12f2a8f75f6c47bd8089d58d568f2bf651aeb2b779785a2c393de67c379f5972"><input type="hidden" name="employee_id" value="emp-carol"><button name="action" value="grant">Grant HR access</button></form>
+<form method="post"><input type="hidden" name="csrf_token" value="12f2a8f75f6c47bd8089d58d568f2bf651aeb2b779785a2c393de67c379f5972"><input type="hidden" name="employee_id" value="emp-carol"><label>New status <select name="status" required><option value="">Choose status</option><option>ACTIVE</option><option>SUSPENDED</option><option>TERMINATED</option></select></label>
+<button name="action" value="status">Change status</button> Termination is permanent.</form>
+<form method="post"><input type="hidden" name="csrf_token" value="12f2a8f75f6c47bd8089d58d568f2bf651aeb2b779785a2c393de67c379f5972"><input type="hidden" name="employee_id" value="emp-carol"><label>IT-verified email <input type="email" name="work_email" required></label>
+<button name="action" value="rebind">Change email and revoke credentials</button></form></details></td></tr><tr><td>emp-ceo</td><td>Amina Rahman</td><td>ceo@acme.test</td><td>Executive</td><td>ACTIVE</td><td></td><td>No</td><td><details><summary>Manage emp-ceo</summary>
+<form method="post"><input type="hidden" name="csrf_token" value="12f2a8f75f6c47bd8089d58d568f2bf651aeb2b779785a2c393de67c379f5972"><input type="hidden" name="employee_id" value="emp-ceo">
+<label>Name <input name="full_name" value="Amina Rahman" required></label>
+<label>Department <input name="department" value="Executive" required></label>
+<label>Manager ID <input name="reporting_manager_id" value=""></label>
+<button name="action" value="profile">Save profile</button></form>
+<form method="post"><input type="hidden" name="csrf_token" value="12f2a8f75f6c47bd8089d58d568f2bf651aeb2b779785a2c393de67c379f5972"><input type="hidden" name="employee_id" value="emp-ceo"><button name="action" value="grant">Grant HR access</button></form>
+<form method="post"><input type="hidden" name="csrf_token" value="12f2a8f75f6c47bd8089d58d568f2bf651aeb2b779785a2c393de67c379f5972"><input type="hidden" name="employee_id" value="emp-ceo"><label>New status <select name="status" required><option value="">Choose status</option><option>ACTIVE</option><option>SUSPENDED</option><option>TERMINATED</option></select></label>
+<button name="action" value="status">Change status</button> Termination is permanent.</form>
+<form method="post"><input type="hidden" name="csrf_token" value="12f2a8f75f6c47bd8089d58d568f2bf651aeb2b779785a2c393de67c379f5972"><input type="hidden" name="employee_id" value="emp-ceo"><label>IT-verified email <input type="email" name="work_email" required></label>
+<button name="action" value="rebind">Change email and revoke credentials</button></form></details></td></tr><tr><td>emp-dina</td><td>Dína Rahim</td><td>dina@acme.test</td><td>Finance</td><td>ACTIVE</td><td>emp-mgr-b</td><td>No</td><td><details><summary>Manage emp-dina</summary>
+<form method="post"><input type="hidden" name="csrf_token" value="12f2a8f75f6c47bd8089d58d568f2bf651aeb2b779785a2c393de67c379f5972"><input type="hidden" name="employee_id" value="emp-dina">
+<label>Name <input name="full_name" value="Dína Rahim" required></label>
+<label>Department <input name="department" value="Finance" required></label>
+<label>Manager ID <input name="reporting_manager_id" value="emp-mgr-b"></label>
+<button name="action" value="profile">Save profile</button></form>
+<form method="post"><input type="hidden" name="csrf_token" value="12f2a8f75f6c47bd8089d58d568f2bf651aeb2b779785a2c393de67c379f5972"><input type="hidden" name="employee_id" value="emp-dina"><button name="action" value="grant">Grant HR access</button></form>
+<form method="post"><input type="hidden" name="csrf_token" value="12f2a8f75f6c47bd8089d58d568f2bf651aeb2b779785a2c393de67c379f5972"><input type="hidden" name="employee_id" value="emp-dina"><label>New status <select name="status" required><option value="">Choose status</option><option>ACTIVE</option><option>SUSPENDED</option><option>TERMINATED</option></select></label>
+<button name="action" value="status">Change status</button> Termination is permanent.</form>
+<form method="post"><input type="hidden" name="csrf_token" value="12f2a8f75f6c47bd8089d58d568f2bf651aeb2b779785a2c393de67c379f5972"><input type="hidden" name="employee_id" value="emp-dina"><label>IT-verified email <input type="email" name="work_email" required></label>
+<button name="action" value="rebind">Change email and revoke credentials</button></form></details></td></tr><tr><td>emp-eli</td><td>Eli O&#x27;Neil &lt;Ops&gt;</td><td>eli@acme.test</td><td>Finance</td><td>ACTIVE</td><td></td><td>Yes</td><td><details><summary>Manage emp-eli</summary>
+<form method="post"><input type="hidden" name="csrf_token" value="12f2a8f75f6c47bd8089d58d568f2bf651aeb2b779785a2c393de67c379f5972"><input type="hidden" name="employee_id" value="emp-eli">
+<label>Name <input name="full_name" value="Eli O&#x27;Neil &lt;Ops&gt;" required></label>
+<label>Department <input name="department" value="Finance" required></label>
+<label>Manager ID <input name="reporting_manager_id" value=""></label>
+<button name="action" value="profile">Save profile</button></form>
+<form method="post"><input type="hidden" name="csrf_token" value="12f2a8f75f6c47bd8089d58d568f2bf651aeb2b779785a2c393de67c379f5972"><input type="hidden" name="employee_id" value="emp-eli"><button name="action" value="revoke">Revoke HR access</button></form>
+<form method="post"><input type="hidden" name="csrf_token" value="12f2a8f75f6c47bd8089d58d568f2bf651aeb2b779785a2c393de67c379f5972"><input type="hidden" name="employee_id" value="emp-eli"><label>New status <select name="status" required><option value="">Choose status</option><option>ACTIVE</option><option>SUSPENDED</option><option>TERMINATED</option></select></label>
+<button name="action" value="status">Change status</button> Termination is permanent.</form>
+<form method="post"><input type="hidden" name="csrf_token" value="12f2a8f75f6c47bd8089d58d568f2bf651aeb2b779785a2c393de67c379f5972"><input type="hidden" name="employee_id" value="emp-eli"><label>IT-verified email <input type="email" name="work_email" required></label>
+<button name="action" value="rebind">Change email and revoke credentials</button></form></details></td></tr><tr><td>emp-hr</td><td>Daniel Lim</td><td>hr.admin@acme.test</td><td>People Ops</td><td>ACTIVE</td><td>emp-ceo</td><td>Yes</td><td><details><summary>Manage emp-hr</summary>
+<form method="post"><input type="hidden" name="csrf_token" value="12f2a8f75f6c47bd8089d58d568f2bf651aeb2b779785a2c393de67c379f5972"><input type="hidden" name="employee_id" value="emp-hr">
+<label>Name <input name="full_name" value="Daniel Lim" required></label>
+<label>Department <input name="department" value="People Ops" required></label>
+<label>Manager ID <input name="reporting_manager_id" value="emp-ceo"></label>
+<button name="action" value="profile">Save profile</button></form>
+<form method="post"><input type="hidden" name="csrf_token" value="12f2a8f75f6c47bd8089d58d568f2bf651aeb2b779785a2c393de67c379f5972"><input type="hidden" name="employee_id" value="emp-hr"><button name="action" value="revoke">Revoke HR access</button></form>
+<form method="post"><input type="hidden" name="csrf_token" value="12f2a8f75f6c47bd8089d58d568f2bf651aeb2b779785a2c393de67c379f5972"><input type="hidden" name="employee_id" value="emp-hr"><label>New status <select name="status" required><option value="">Choose status</option><option>ACTIVE</option><option>SUSPENDED</option><option>TERMINATED</option></select></label>
+<button name="action" value="status">Change status</button> Termination is permanent.</form>
+<form method="post"><input type="hidden" name="csrf_token" value="12f2a8f75f6c47bd8089d58d568f2bf651aeb2b779785a2c393de67c379f5972"><input type="hidden" name="employee_id" value="emp-hr"><label>IT-verified email <input type="email" name="work_email" required></label>
+<button name="action" value="rebind">Change email and revoke credentials</button></form></details></td></tr><tr><td>emp-mgr-a</td><td>Priya Nair</td><td>mgr.a@acme.test</td><td>Engineering</td><td>ACTIVE</td><td>emp-ceo</td><td>No</td><td><details><summary>Manage emp-mgr-a</summary>
+<form method="post"><input type="hidden" name="csrf_token" value="12f2a8f75f6c47bd8089d58d568f2bf651aeb2b779785a2c393de67c379f5972"><input type="hidden" name="employee_id" value="emp-mgr-a">
+<label>Name <input name="full_name" value="Priya Nair" required></label>
+<label>Department <input name="department" value="Engineering" required></label>
+<label>Manager ID <input name="reporting_manager_id" value="emp-ceo"></label>
+<button name="action" value="profile">Save profile</button></form>
+<form method="post"><input type="hidden" name="csrf_token" value="12f2a8f75f6c47bd8089d58d568f2bf651aeb2b779785a2c393de67c379f5972"><input type="hidden" name="employee_id" value="emp-mgr-a"><button name="action" value="grant">Grant HR access</button></form>
+<form method="post"><input type="hidden" name="csrf_token" value="12f2a8f75f6c47bd8089d58d568f2bf651aeb2b779785a2c393de67c379f5972"><input type="hidden" name="employee_id" value="emp-mgr-a"><label>New status <select name="status" required><option value="">Choose status</option><option>ACTIVE</option><option>SUSPENDED</option><option>TERMINATED</option></select></label>
+<button name="action" value="status">Change status</button> Termination is permanent.</form>
+<form method="post"><input type="hidden" name="csrf_token" value="12f2a8f75f6c47bd8089d58d568f2bf651aeb2b779785a2c393de67c379f5972"><input type="hidden" name="employee_id" value="emp-mgr-a"><label>IT-verified email <input type="email" name="work_email" required></label>
+<button name="action" value="rebind">Change email and revoke credentials</button></form></details></td></tr><tr><td>emp-mgr-b</td><td>Kenji Tan</td><td>mgr.b@acme.test</td><td>Design</td><td>ACTIVE</td><td>emp-ceo</td><td>No</td><td><details><summary>Manage emp-mgr-b</summary>
+<form method="post"><input type="hidden" name="csrf_token" value="12f2a8f75f6c47bd8089d58d568f2bf651aeb2b779785a2c393de67c379f5972"><input type="hidden" name="employee_id" value="emp-mgr-b">
+<label>Name <input name="full_name" value="Kenji Tan" required></label>
+<label>Department <input name="department" value="Design" required></label>
+<label>Manager ID <input name="reporting_manager_id" value="emp-ceo"></label>
+<button name="action" value="profile">Save profile</button></form>
+<form method="post"><input type="hidden" name="csrf_token" value="12f2a8f75f6c47bd8089d58d568f2bf651aeb2b779785a2c393de67c379f5972"><input type="hidden" name="employee_id" value="emp-mgr-b"><button name="action" value="grant">Grant HR access</button></form>
+<form method="post"><input type="hidden" name="csrf_token" value="12f2a8f75f6c47bd8089d58d568f2bf651aeb2b779785a2c393de67c379f5972"><input type="hidden" name="employee_id" value="emp-mgr-b"><label>New status <select name="status" required><option value="">Choose status</option><option>ACTIVE</option><option>SUSPENDED</option><option>TERMINATED</option></select></label>
+<button name="action" value="status">Change status</button> Termination is permanent.</form>
+<form method="post"><input type="hidden" name="csrf_token" value="12f2a8f75f6c47bd8089d58d568f2bf651aeb2b779785a2c393de67c379f5972"><input type="hidden" name="employee_id" value="emp-mgr-b"><label>IT-verified email <input type="email" name="work_email" required></label>
+<button name="action" value="rebind">Change email and revoke credentials</button></form></details></td></tr><tr><td>emp-sam</td><td>Sam Lee</td><td>sam@acme.test</td><td>Engineering</td><td>SUSPENDED</td><td>emp-mgr-a</td><td>No</td><td><details><summary>Manage emp-sam</summary>
+<form method="post"><input type="hidden" name="csrf_token" value="12f2a8f75f6c47bd8089d58d568f2bf651aeb2b779785a2c393de67c379f5972"><input type="hidden" name="employee_id" value="emp-sam">
+<label>Name <input name="full_name" value="Sam Lee" required></label>
+<label>Department <input name="department" value="Engineering" required></label>
+<label>Manager ID <input name="reporting_manager_id" value="emp-mgr-a"></label>
+<button name="action" value="profile">Save profile</button></form>
+<form method="post"><input type="hidden" name="csrf_token" value="12f2a8f75f6c47bd8089d58d568f2bf651aeb2b779785a2c393de67c379f5972"><input type="hidden" name="employee_id" value="emp-sam"><button name="action" value="grant">Grant HR access</button></form>
+<form method="post"><input type="hidden" name="csrf_token" value="12f2a8f75f6c47bd8089d58d568f2bf651aeb2b779785a2c393de67c379f5972"><input type="hidden" name="employee_id" value="emp-sam"><label>New status <select name="status" required><option value="">Choose status</option><option>ACTIVE</option><option>SUSPENDED</option><option>TERMINATED</option></select></label>
+<button name="action" value="status">Change status</button> Termination is permanent.</form>
+<form method="post"><input type="hidden" name="csrf_token" value="12f2a8f75f6c47bd8089d58d568f2bf651aeb2b779785a2c393de67c379f5972"><input type="hidden" name="employee_id" value="emp-sam"><label>IT-verified email <input type="email" name="work_email" required></label>
+<button name="action" value="rebind">Change email and revoke credentials</button></form></details></td></tr><tr><td>emp-tess</td><td>Tess Ong</td><td>tess@acme.test</td><td>Design</td><td>TERMINATED</td><td>emp-mgr-b</td><td>No</td><td>Retired</td></tr></tbody>
+        </table>
+        
+</body>
+</html>

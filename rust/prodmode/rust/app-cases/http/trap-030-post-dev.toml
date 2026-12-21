@@ -1,0 +1,19 @@
+[request]
+method = "POST"
+path = "/dev/login"
+body = """
+naïve café 👍🏽
+second line
+"""
+
+[request.headers]
+content-type = "application/x-www-form-urlencoded"
+
+[response]
+status = 403
+optional_headers = []
+
+[response.headers]
+cache-control = "no-store"
+content-type = "application/json"
+pragma = "no-cache"

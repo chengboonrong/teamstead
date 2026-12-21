@@ -1,0 +1,9 @@
+db
++audit_log,[..],[..]+00,HR_ADMIN,admin_import_balances_csv,emp-hr,hr.admin@acme.test,127.0.0.1,rows:2,OK
+-browser_sessions,160d64a7022bcb95b81679f4de5625d2e64b401dd38d098c70acf83492b26060,emp-hr,[..]+00,,[..]+00,[..]+00
++browser_sessions,160d64a7022bcb95b81679f4de5625d2e64b401dd38d098c70acf83492b26060,emp-hr,[..]+00,,[..]+00,[..]+00
++leave_balances,emp-alice,ANNUAL,2027,20.5,1.5,0.0
++leave_balances,emp-bob,ANNUAL,2027,18.0,0.0,0.0
+-import_reviews,5eed0000-0000-8000-8000-000000000901,emp-hr,\xade2fd57f693c3d06ec526954bfef45d943571066c67ec717bb97ff167a7081b,[..]+00
++audit_batch_members,[..],emp-alice,ANNUAL:2027
++audit_batch_members,[..],emp-bob,ANNUAL:2027

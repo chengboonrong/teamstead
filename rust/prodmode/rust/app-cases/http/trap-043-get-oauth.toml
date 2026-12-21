@@ -1,0 +1,13 @@
+[request]
+method = "GET"
+path = "/oauth/google/callback?state=h%C3%A9llo%20w%C3%B6rld&code=rec-google-code"
+
+[response]
+status = 400
+literal = ["effects"]
+optional_headers = []
+
+[response.headers]
+cache-control = "no-store"
+content-type = "application/json"
+pragma = "no-cache"

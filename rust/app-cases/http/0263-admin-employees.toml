@@ -1,0 +1,19 @@
+[request]
+method = "GET"
+path = "/admin/employees"
+
+[request.headers]
+accept = "application/json"
+cookie = "hr_session=rec-session-hr"
+
+[response]
+status = 200
+literal = ["body", "effects"]
+optional_headers = []
+
+[response.headers]
+cache-control = "no-store"
+content-type = "application/json"
+pragma = "no-cache"
+referrer-policy = "same-origin"
+x-content-type-options = "nosniff"

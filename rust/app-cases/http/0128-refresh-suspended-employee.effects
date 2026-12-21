@@ -1,0 +1,4 @@
+db
++audit_log,[..],[..]+00,SYSTEM,oauth_token_refresh,emp-sam,sam@acme.test,127.0.0.1,rec-public-client,FORBIDDEN
+-oauth_refresh_tokens,942fe348f0d7db5303840284e719477d9caf0f01ccb8fad896c9d323748e61d4,5eed0000-0000-8000-8000-000000000304,emp-sam,rec-public-client,mcp:employee,[..]+00,,,,[..]+00
++oauth_refresh_tokens,942fe348f0d7db5303840284e719477d9caf0f01ccb8fad896c9d323748e61d4,5eed0000-0000-8000-8000-000000000304,emp-sam,rec-public-client,mcp:employee,[..]+00,,[..]+00,,[..]+00

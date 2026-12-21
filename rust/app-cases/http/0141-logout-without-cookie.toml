@@ -1,0 +1,14 @@
+[request]
+method = "POST"
+path = "/logout"
+
+[response]
+status = 200
+literal = ["header set-cookie"]
+optional_headers = []
+
+[response.headers]
+cache-control = "no-store"
+content-type = "application/json"
+pragma = "no-cache"
+set-cookie = 'hr_session=""; expires=[..]; Max-Age=0; Path=/; SameSite=lax'

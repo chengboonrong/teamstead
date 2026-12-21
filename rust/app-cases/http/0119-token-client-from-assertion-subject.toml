@@ -1,0 +1,17 @@
+[request]
+method = "POST"
+path = "/token"
+body = "grant_type=authorization_code&code=rec-code-nope&redirect_uri=http%3A%2F%2F127.0.0.1%3A33418%2Fcallback&code_verifier=rec-verifier-0123456789-abcdefghijklmnopqrstuvwxyz&client_assertion_type=urn%3Aietf%3Aparams%3Aoauth%3Aclient-assertion-type%3Ajwt-bearer&client_assertion=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJyZWMtcHVibGljLWNsaWVudCIsInN1YiI6InJlYy1wdWJsaWMtY2xpZW50IiwiYXVkIjoiaHR0cDovL2hyLmV4YW1wbGUudGVzdC90b2tlbiIsImV4cCI6NDEwMjQ0NDgwMH0.p__D6S0CtEHsydWp-jN56DNaTqAjLDDqUDm2XfO-1lU"
+
+[request.headers]
+content-type = "application/x-www-form-urlencoded"
+
+[response]
+status = 400
+literal = ["effects"]
+optional_headers = []
+
+[response.headers]
+cache-control = "no-store"
+content-type = "application/json"
+pragma = "no-cache"

@@ -1,0 +1,331 @@
+{
+ "pages": [
+  {
+   "item": {
+    "request_id": "5eed0000-0000-8000-8000-000000000103",
+    "leave_type": "Sick Leave",
+    "start_date": "2026-01-26",
+    "end_date": "2026-01-27",
+    "half_day": false,
+    "working_days": "2.0",
+    "status": "PENDING_DOCUMENT",
+    "document_status": "MISSING",
+    "reason": "Flu",
+    "decision_note": null,
+    "created_at": "2026-01-20T09:30:00Z"
+   },
+   "csrf": "tok<&>\"'",
+   "message": null,
+   "html": "<!doctype html>\n<html lang=\"en\">\n<head>\n  <meta charset=\"utf-8\" />\n  <title>Leave Document Upload</title>\n</head>\n<body>\n  <h1>Leave Supporting Document</h1>\n  \n  <dl>\n    <dt>Leave type</dt><dd>Sick Leave</dd>\n    <dt>Dates</dt><dd>2026-01-26 to 2026-01-27 (2.0 working days)</dd>\n    <dt>Status</dt><dd>PENDING_DOCUMENT</dd>\n    <dt>Document status</dt><dd>MISSING</dd>\n  </dl>\n  \n        <form method=\"post\" action=\"/leave/5eed0000-0000-8000-8000-000000000103/document\" enctype=\"multipart/form-data\">\n          <input type=\"hidden\" name=\"csrf_token\" value=\"tok&lt;&amp;&gt;&quot;&#x27;\" />\n          <label for=\"file\">Supporting document (PDF, PNG, or JPEG, max 10 MB):</label><br />\n          <input id=\"file\" name=\"file\" type=\"file\" accept=\".pdf,.png,.jpg,.jpeg,application/pdf,image/png,image/jpeg\" required /><br /><br />\n          <button type=\"submit\">Upload document</button>\n        </form>\n        \n</body>\n</html>",
+   "json": "{\"request_id\":\"5eed0000-0000-8000-8000-000000000103\",\"leave_type\":\"Sick Leave\",\"start_date\":\"2026-01-26\",\"end_date\":\"2026-01-27\",\"half_day\":false,\"working_days\":\"2.0\",\"status\":\"PENDING_DOCUMENT\",\"document_status\":\"MISSING\",\"reason\":\"Flu\",\"decision_note\":null,\"created_at\":\"2026-01-20T09:30:00Z\"}"
+  },
+  {
+   "item": {
+    "request_id": "5eed0000-0000-8000-8000-000000000103",
+    "leave_type": "Sick Leave",
+    "start_date": "2026-01-26",
+    "end_date": "2026-01-27",
+    "half_day": false,
+    "working_days": "2.0",
+    "status": "PENDING_DOCUMENT",
+    "document_status": "MISSING",
+    "reason": "Flu",
+    "decision_note": null,
+    "created_at": "2026-01-20T09:30:00Z"
+   },
+   "csrf": null,
+   "message": null,
+   "html": "<!doctype html>\n<html lang=\"en\">\n<head>\n  <meta charset=\"utf-8\" />\n  <title>Leave Document Upload</title>\n</head>\n<body>\n  <h1>Leave Supporting Document</h1>\n  \n  <dl>\n    <dt>Leave type</dt><dd>Sick Leave</dd>\n    <dt>Dates</dt><dd>2026-01-26 to 2026-01-27 (2.0 working days)</dd>\n    <dt>Status</dt><dd>PENDING_DOCUMENT</dd>\n    <dt>Document status</dt><dd>MISSING</dd>\n  </dl>\n  <p>No document upload is currently required for this request.</p>\n</body>\n</html>",
+   "json": "{\"request_id\":\"5eed0000-0000-8000-8000-000000000103\",\"leave_type\":\"Sick Leave\",\"start_date\":\"2026-01-26\",\"end_date\":\"2026-01-27\",\"half_day\":false,\"working_days\":\"2.0\",\"status\":\"PENDING_DOCUMENT\",\"document_status\":\"MISSING\",\"reason\":\"Flu\",\"decision_note\":null,\"created_at\":\"2026-01-20T09:30:00Z\"}"
+  },
+  {
+   "item": {
+    "request_id": "5eed0000-0000-8000-8000-000000000103",
+    "leave_type": "Sick Leave",
+    "start_date": "2026-01-26",
+    "end_date": "2026-01-27",
+    "half_day": false,
+    "working_days": "2.0",
+    "status": "PENDING_DOCUMENT",
+    "document_status": "MISSING",
+    "reason": "Flu",
+    "decision_note": null,
+    "created_at": "2026-01-20T09:30:00Z"
+   },
+   "csrf": "",
+   "message": null,
+   "html": "<!doctype html>\n<html lang=\"en\">\n<head>\n  <meta charset=\"utf-8\" />\n  <title>Leave Document Upload</title>\n</head>\n<body>\n  <h1>Leave Supporting Document</h1>\n  \n  <dl>\n    <dt>Leave type</dt><dd>Sick Leave</dd>\n    <dt>Dates</dt><dd>2026-01-26 to 2026-01-27 (2.0 working days)</dd>\n    <dt>Status</dt><dd>PENDING_DOCUMENT</dd>\n    <dt>Document status</dt><dd>MISSING</dd>\n  </dl>\n  <p>No document upload is currently required for this request.</p>\n</body>\n</html>",
+   "json": "{\"request_id\":\"5eed0000-0000-8000-8000-000000000103\",\"leave_type\":\"Sick Leave\",\"start_date\":\"2026-01-26\",\"end_date\":\"2026-01-27\",\"half_day\":false,\"working_days\":\"2.0\",\"status\":\"PENDING_DOCUMENT\",\"document_status\":\"MISSING\",\"reason\":\"Flu\",\"decision_note\":null,\"created_at\":\"2026-01-20T09:30:00Z\"}"
+  },
+  {
+   "item": {
+    "request_id": "5eed0000-0000-8000-8000-000000000103",
+    "leave_type": "Sick Leave",
+    "start_date": "2026-01-26",
+    "end_date": "2026-01-27",
+    "half_day": false,
+    "working_days": "2.0",
+    "status": "PENDING_APPROVAL",
+    "document_status": "RECEIVED",
+    "reason": "Flu",
+    "decision_note": null,
+    "created_at": "2026-01-20T09:30:00Z"
+   },
+   "csrf": "abc",
+   "message": null,
+   "html": "<!doctype html>\n<html lang=\"en\">\n<head>\n  <meta charset=\"utf-8\" />\n  <title>Leave Document Upload</title>\n</head>\n<body>\n  <h1>Leave Supporting Document</h1>\n  \n  <dl>\n    <dt>Leave type</dt><dd>Sick Leave</dd>\n    <dt>Dates</dt><dd>2026-01-26 to 2026-01-27 (2.0 working days)</dd>\n    <dt>Status</dt><dd>PENDING_APPROVAL</dd>\n    <dt>Document status</dt><dd>RECEIVED</dd>\n  </dl>\n  <p>No document upload is currently required for this request.</p>\n</body>\n</html>",
+   "json": "{\"request_id\":\"5eed0000-0000-8000-8000-000000000103\",\"leave_type\":\"Sick Leave\",\"start_date\":\"2026-01-26\",\"end_date\":\"2026-01-27\",\"half_day\":false,\"working_days\":\"2.0\",\"status\":\"PENDING_APPROVAL\",\"document_status\":\"RECEIVED\",\"reason\":\"Flu\",\"decision_note\":null,\"created_at\":\"2026-01-20T09:30:00Z\"}"
+  },
+  {
+   "item": {
+    "request_id": "5eed0000-0000-8000-8000-000000000103",
+    "leave_type": "Sick Leave",
+    "start_date": "2026-01-26",
+    "end_date": "2026-01-27",
+    "half_day": true,
+    "working_days": "0.5",
+    "status": "APPROVED",
+    "document_status": null,
+    "reason": "Flu",
+    "decision_note": null,
+    "created_at": "2026-01-20T09:30:00Z"
+   },
+   "csrf": null,
+   "message": "Document uploaded. Your leave request is now pending manager approval.",
+   "html": "<!doctype html>\n<html lang=\"en\">\n<head>\n  <meta charset=\"utf-8\" />\n  <title>Leave Document Upload</title>\n</head>\n<body>\n  <h1>Leave Supporting Document</h1>\n  <p><strong>Document uploaded. Your leave request is now pending manager approval.</strong></p>\n  <dl>\n    <dt>Leave type</dt><dd>Sick Leave</dd>\n    <dt>Dates</dt><dd>2026-01-26 to 2026-01-27 (0.5 working days)</dd>\n    <dt>Status</dt><dd>APPROVED</dd>\n    <dt>Document status</dt><dd>NONE</dd>\n  </dl>\n  <p>No document upload is currently required for this request.</p>\n</body>\n</html>",
+   "json": "{\"request_id\":\"5eed0000-0000-8000-8000-000000000103\",\"leave_type\":\"Sick Leave\",\"start_date\":\"2026-01-26\",\"end_date\":\"2026-01-27\",\"half_day\":true,\"working_days\":\"0.5\",\"status\":\"APPROVED\",\"document_status\":null,\"reason\":\"Flu\",\"decision_note\":null,\"created_at\":\"2026-01-20T09:30:00Z\"}"
+  },
+  {
+   "item": {
+    "request_id": "5eed0000-0000-8000-8000-000000000103",
+    "leave_type": "<b>Comp & \"Leave\"</b> 日本",
+    "start_date": "2026-01-26",
+    "end_date": "2026-01-27",
+    "half_day": false,
+    "working_days": "2.0",
+    "status": "PENDING_DOCUMENT",
+    "document_status": "MISSING",
+    "reason": "Flu",
+    "decision_note": null,
+    "created_at": "2026-01-20T09:30:00Z"
+   },
+   "csrf": "x",
+   "message": "<msg> & 'q'",
+   "html": "<!doctype html>\n<html lang=\"en\">\n<head>\n  <meta charset=\"utf-8\" />\n  <title>Leave Document Upload</title>\n</head>\n<body>\n  <h1>Leave Supporting Document</h1>\n  <p><strong>&lt;msg&gt; &amp; &#x27;q&#x27;</strong></p>\n  <dl>\n    <dt>Leave type</dt><dd>&lt;b&gt;Comp &amp; &quot;Leave&quot;&lt;/b&gt; 日本</dd>\n    <dt>Dates</dt><dd>2026-01-26 to 2026-01-27 (2.0 working days)</dd>\n    <dt>Status</dt><dd>PENDING_DOCUMENT</dd>\n    <dt>Document status</dt><dd>MISSING</dd>\n  </dl>\n  \n        <form method=\"post\" action=\"/leave/5eed0000-0000-8000-8000-000000000103/document\" enctype=\"multipart/form-data\">\n          <input type=\"hidden\" name=\"csrf_token\" value=\"x\" />\n          <label for=\"file\">Supporting document (PDF, PNG, or JPEG, max 10 MB):</label><br />\n          <input id=\"file\" name=\"file\" type=\"file\" accept=\".pdf,.png,.jpg,.jpeg,application/pdf,image/png,image/jpeg\" required /><br /><br />\n          <button type=\"submit\">Upload document</button>\n        </form>\n        \n</body>\n</html>",
+   "json": "{\"request_id\":\"5eed0000-0000-8000-8000-000000000103\",\"leave_type\":\"<b>Comp & \\\"Leave\\\"</b> 日本\",\"start_date\":\"2026-01-26\",\"end_date\":\"2026-01-27\",\"half_day\":false,\"working_days\":\"2.0\",\"status\":\"PENDING_DOCUMENT\",\"document_status\":\"MISSING\",\"reason\":\"Flu\",\"decision_note\":null,\"created_at\":\"2026-01-20T09:30:00Z\"}"
+  },
+  {
+   "item": {
+    "request_id": "5eed0000-0000-8000-8000-000000000103",
+    "leave_type": "Sick Leave",
+    "start_date": "2026-01-26",
+    "end_date": "2026-01-27",
+    "half_day": false,
+    "working_days": "2.0",
+    "status": "PENDING_DOCUMENT",
+    "document_status": "MISSING",
+    "reason": "Flu",
+    "decision_note": null,
+    "created_at": "2026-01-20T09:30:00Z"
+   },
+   "csrf": "abc",
+   "message": "",
+   "html": "<!doctype html>\n<html lang=\"en\">\n<head>\n  <meta charset=\"utf-8\" />\n  <title>Leave Document Upload</title>\n</head>\n<body>\n  <h1>Leave Supporting Document</h1>\n  \n  <dl>\n    <dt>Leave type</dt><dd>Sick Leave</dd>\n    <dt>Dates</dt><dd>2026-01-26 to 2026-01-27 (2.0 working days)</dd>\n    <dt>Status</dt><dd>PENDING_DOCUMENT</dd>\n    <dt>Document status</dt><dd>MISSING</dd>\n  </dl>\n  \n        <form method=\"post\" action=\"/leave/5eed0000-0000-8000-8000-000000000103/document\" enctype=\"multipart/form-data\">\n          <input type=\"hidden\" name=\"csrf_token\" value=\"abc\" />\n          <label for=\"file\">Supporting document (PDF, PNG, or JPEG, max 10 MB):</label><br />\n          <input id=\"file\" name=\"file\" type=\"file\" accept=\".pdf,.png,.jpg,.jpeg,application/pdf,image/png,image/jpeg\" required /><br /><br />\n          <button type=\"submit\">Upload document</button>\n        </form>\n        \n</body>\n</html>",
+   "json": "{\"request_id\":\"5eed0000-0000-8000-8000-000000000103\",\"leave_type\":\"Sick Leave\",\"start_date\":\"2026-01-26\",\"end_date\":\"2026-01-27\",\"half_day\":false,\"working_days\":\"2.0\",\"status\":\"PENDING_DOCUMENT\",\"document_status\":\"MISSING\",\"reason\":\"Flu\",\"decision_note\":null,\"created_at\":\"2026-01-20T09:30:00Z\"}"
+  }
+ ],
+ "csrf": [
+  [
+   "rec-token-secret",
+   "rec-session-alice",
+   "5eed0000-0000-8000-8000-000000000103",
+   "d0fbb7ae3c5a18a1ac29d1021009770b198d5b97d9fc9f0e1ead824270b78b53"
+  ],
+  [
+   "rec-token-secret",
+   "rec-session-alice",
+   "5EED0000-0000-8000-8000-00000000010E",
+   "4672f440fd86419e5cdd2dfb53f8a6129e78649d6d0a0cba9b879a64ea8a8e10"
+  ],
+  [
+   "sécret",
+   "cookie ü",
+   "héllo wörld",
+   "e7fa1e3c7c4d0458d1d1bdc4217016fc3f31d2c93485826ef90da0fceb0b835b"
+  ],
+  [
+   "",
+   "",
+   "",
+   "c74a7f0e3acf82914ba8cd278e1f3f5bf898523ec89c72d66ca67ef3dd76311f"
+  ]
+ ],
+ "safe": [
+  [
+   "2026-11",
+   "2026-11"
+  ],
+  [
+   "héllo wörld",
+   "h_llo_w_rld"
+  ],
+  [
+   "a/b\\c\"d",
+   "a_b_c_d"
+  ],
+  [
+   "👍🏽 thumbs",
+   "___thumbs"
+  ],
+  [
+   "é",
+   "e_"
+  ],
+  [
+   "A.b_c-9",
+   "A.b_c-9"
+  ]
+ ],
+ "redirects": [
+  [
+   "/payslips/2026-11",
+   "/login?next=/payslips/2026-11"
+  ],
+  [
+   "/payslips/héllo wörld",
+   "/login?next=/payslips/h%C3%A9llo%20w%C3%B6rld"
+  ],
+  [
+   "/leave/👍🏽 x/document",
+   "/login?next=/leave/%F0%9F%91%8D%F0%9F%8F%BD%20x/document"
+  ],
+  [
+   "/payslips/a?b#c%d&e+f",
+   "/login?next=/payslips/a%253Fb%2523c%25d%26e%2Bf"
+  ],
+  [
+   "/payslips/~!'()*",
+   "/login?next=/payslips/~%21%27%28%29%2A"
+  ],
+  [
+   "/payslips/a\\b\tc\r\nd",
+   "/login?next=/payslips/a%255Cbcd"
+  ]
+ ],
+ "wants_html": [
+  [
+   null,
+   false
+  ],
+  [
+   "",
+   false
+  ],
+  [
+   "text/html",
+   true
+  ],
+  [
+   "TEXT/HTML,application/json",
+   true
+  ],
+  [
+   "application/json",
+   false
+  ],
+  [
+   "text/htm",
+   false
+  ],
+  [
+   "x-text/html+y",
+   true
+  ]
+ ],
+ "storage": [
+  [
+   "payslips/2026-11/emp.pdf",
+   "ok:%PDF-1.4 in"
+  ],
+  [
+   "payslips//2026-11/./emp.pdf",
+   "ok:%PDF-1.4 in"
+  ],
+  [
+   "payslips/2026-11/../2026-11/emp.pdf",
+   "ok:%PDF-1.4 in"
+  ],
+  [
+   "payslips/missing.pdf",
+   "not_found"
+  ],
+  [
+   "payslips",
+   "not_found"
+  ],
+  [
+   "../outside/secret.pdf",
+   "invalid"
+  ],
+  [
+   "/etc/passwd",
+   "invalid"
+  ],
+  [
+   "\\x",
+   "invalid"
+  ],
+  [
+   "",
+   "invalid"
+  ],
+  [
+   "a\u0000b",
+   "invalid"
+  ],
+  [
+   ".",
+   "invalid"
+  ],
+  [
+   "payslips/..",
+   "invalid"
+  ],
+  [
+   "link-out/secret.pdf",
+   "invalid"
+  ],
+  [
+   "link-in/2026-11/emp.pdf",
+   "ok:%PDF-1.4 in"
+  ],
+  [
+   "link-rel/2026-11/emp.pdf",
+   "ok:%PDF-1.4 in"
+  ],
+  [
+   "link-rel/../outside/secret.pdf",
+   "not_found"
+  ],
+  [
+   "dangling",
+   "not_found"
+  ],
+  [
+   "dangling/x",
+   "not_found"
+  ],
+  [
+   "payslips/2026-11/emp.pdf/x",
+   "not_found"
+  ],
+  [
+   "日本/x.pdf",
+   "not_found"
+  ],
+  [
+   "loop-a/x",
+   "error"
+  ]
+ ]
+}

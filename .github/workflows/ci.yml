@@ -1,0 +1,193 @@
+name: CI
+
+on:
+  workflow_dispatch:
+    inputs:
+      runner:
+        description: Override the repository runner for both jobs
+        required: false
+        type: choice
+        options:
+          - default
+          - ubuntu-latest
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  RUST_ANYTHING_VERSION: "6.3.0"
+
+jobs:
+  test:
+    # Only the private repository may select a self-hosted runner.
+    runs-on: &runner ${{ github.event.repository.private && inputs.runner != 'ubuntu-latest' && vars.CI_RUNNER || 'ubuntu-latest' }}
+    timeout-minutes: ${{ github.event_name == 'workflow_dispatch' && 90 || 15 }}
+    env:
+      # Own compose project and port: on a developer machine, CI must never touch the
+      # local dev database, because the tests truncate every table.
+      HR_ALLOW_TEST_TRUNCATE: "1"
+      COMPOSE_PROJECT_NAME: hr-leave-mcp-ci-${{ github.run_id }}-${{ github.run_attempt }}
+      POSTGRES_PORT: "55439"
+      ADMIN_DATABASE_URL: postgresql://hr_admin:hr_admin_dev_password@localhost:55439/hr_leave
+      DATABASE_URL: postgresql://hr_app:hr_app_dev_password@localhost:55439/hr_leave
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # lychee 0.24.2, offline: relative links and #anchors only, so an
+      # external site that is down cannot fail CI.
+      - name: Check documentation links
+        run: >-
+          docker run --rm -v "$PWD:/input:ro" -w /input
+          lycheeverse/lychee@sha256:eaff3e0a13603c9a701accfcc84f44158bb77bf36ecfa4622b626056c3463892
+          --offline --include-fragments --no-progress
+          README.md CONTRIBUTING.md SECURITY.md THIRD_PARTY_NOTICES.md
+          'deploy/*.md' docs/architecture.html rust/recording/README.md
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: "3.12"
+          enable-cache: false
+      # Same Postgres and hr_app role as local dev (docker/postgres/init-roles.sh).
+      - name: Start and mark disposable test Postgres
+        run: |
+          docker compose up -d --wait postgres
+          docker compose exec -T postgres psql -X -v ON_ERROR_STOP=1 -U hr_admin -d hr_leave \
+            -c "COMMENT ON DATABASE hr_leave IS 'hr-leave-disposable-test'"
+      # --locked fails if uv.lock is out of date with pyproject.toml.
+      - name: Install dependencies
+        run: uv sync --locked
+      - name: Run tests
+        run: uv run --frozen pytest -q
+      # The Rust job always replays. The Python job needs Rust only for manual drift.
+      - &mac-path
+        name: Add Rust and psql to PATH
+        if: runner.os == 'macOS'
+        run: |
+          echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+          echo "/opt/homebrew/opt/postgresql@17/bin" >> "$GITHUB_PATH"
+      - &ubuntu-tools
+        name: Install Rust and recording tools
+        if: &linux-rust runner.os == 'Linux' && (github.job == 'rust' || github.event_name == 'workflow_dispatch')
+        run: |
+          rustup toolchain install --no-self-update
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends postgresql-client gnupg jq openssl perl
+          # Keep debug symbols and incremental builds out of the hosted runner cache.
+          echo "CARGO_PROFILE_DEV_DEBUG=0" >> "$GITHUB_ENV"
+          echo "CARGO_INCREMENTAL=0" >> "$GITHUB_ENV"
+      - &cargo-cache
+        name: Cache Cargo dependencies and builds
+        if: *linux-rust
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cargo/registry/cache
+            ~/.cargo/registry/index
+            rust/app/target
+          key: cargo-${{ runner.os }}-${{ runner.arch }}-${{ github.job }}-${{ hashFiles('rust-toolchain.toml', 'rust/app/Cargo.lock') }}
+      - &replay-cache
+        name: Cache rust-anything
+        id: replay-cache
+        if: *linux-rust
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cargo/bin/rust-anything
+          key: rust-anything-${{ runner.os }}-${{ runner.arch }}-${{ env.RUST_ANYTHING_VERSION }}
+      - &install-replay
+        name: Install rust-anything
+        if: steps.replay-cache.outcome == 'success' && steps.replay-cache.outputs.cache-hit != 'true'
+        run: cargo install rust-anything --locked --version "=$RUST_ANYTHING_VERSION"
+      - name: Check Python and Rust against the recordings with rust-anything app drift
+        if: github.event_name == 'workflow_dispatch'
+        run: |
+          cargo build --locked --manifest-path rust/app/Cargo.toml
+          RECORDING_POSTGRES_PORT="$POSTGRES_PORT" sh rust/replay.sh drift
+      - name: Stop Postgres
+        if: always()
+        run: docker compose down -v
+
+  rust:
+    runs-on: *runner
+    timeout-minutes: 90
+    env:
+      # A self-hosted runner runs one job at a time, so both jobs can use the CI port.
+      HR_ALLOW_TEST_TRUNCATE: "1"
+      RECORDING_POSTGRES_PORT: "55439"
+      COMPOSE_PROJECT_NAME: hr-leave-mcp-rust-ci-${{ github.run_id }}-${{ github.run_attempt }}
+      POSTGRES_PORT: "55439"
+      ADMIN_DATABASE_URL: postgresql://hr_admin:hr_admin_dev_password@localhost:55439/hr_leave
+      DATABASE_URL: postgresql://hr_app:hr_app_dev_password@localhost:55439/hr_leave
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up Python for the recovery test
+        if: runner.os == 'Linux'
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: "3.12"
+          activate-environment: true
+          enable-cache: false
+      - *mac-path
+      - *ubuntu-tools
+      - *cargo-cache
+      - *replay-cache
+      - *install-replay
+      - name: Check formatting
+        working-directory: rust/app
+        run: cargo fmt --check
+      - name: Lint
+        working-directory: rust/app
+        run: cargo clippy --locked --all-targets -- -D warnings
+      - name: Lint with recording isolation
+        working-directory: rust/app
+        run: cargo clippy --locked --all-targets --features recording-isolation -- -D warnings
+      - name: Run Rust tests
+        working-directory: rust/app
+        run: cargo test --locked
+      - name: Build the standalone binary
+        working-directory: rust/app
+        run: cargo build --locked
+      - name: Check unmarked and opted-out databases in an isolated project
+        working-directory: rust/app
+        run: cargo test --locked --features recording-isolation --test recording
+      - name: Start and mark disposable Rust test Postgres
+        run: |
+          docker compose up -d --wait postgres
+          docker compose exec -T postgres psql -X -v ON_ERROR_STOP=1 -U hr_admin -d hr_leave \
+            -c "COMMENT ON DATABASE hr_leave IS 'hr-leave-disposable-test'"
+          sh rust/recording/db.sh check
+      - name: Run ignored Rust database tests on a fresh foundation database
+        run: sh rust/test-db.sh
+      - name: Check server startup and migrations on an empty database
+        run: |
+          test "$(psql "$ADMIN_DATABASE_URL" -XAtc "SELECT to_regclass('alembic_version') IS NULL")" = t
+          HOST=127.0.0.1 PORT=55438 STORAGE_LOCAL_DIR="$RUNNER_TEMP/storage" rust/app/target/debug/teamstead serve &
+          server=$!
+          trap 'kill -TERM "$server" 2>/dev/null || true' EXIT
+          curl --fail --silent --show-error --retry 10 --retry-connrefused --retry-delay 1 http://127.0.0.1:55438/health
+          kill -TERM "$server"
+          status=0
+          wait "$server" || status=$?
+          trap - EXIT
+          test "$status" = 143
+          test "$(psql "$ADMIN_DATABASE_URL" -XAtc 'SELECT version_num FROM alembic_version')" = 0010_audit_batch_members
+      - name: Replay server, dev mode, production settings and jobs
+        run: sh rust/replay.sh
+      - name: Stop Postgres
+        if: always()
+        run: docker compose down -v
+      - name: Select a multi-platform builder
+        if: runner.os == 'Linux'
+        run: docker buildx create --driver docker-container --use
+      - name: Build and verify both static musl images
+        run: |
+          docker buildx build -f rust/Dockerfile --platform linux/arm64,linux/amd64 \
+            --progress plain --provenance=false --output type=cacheonly .

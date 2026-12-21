@@ -1,0 +1,14 @@
+[request]
+method = "GET"
+path = "/admin/"
+
+[request.headers]
+accept = "application/json"
+cookie = "hr_session=rec-session-hr"
+
+[response]
+status = 307
+optional_headers = []
+
+[response.headers]
+location = "http://127.0.0.1:[..]/admin"

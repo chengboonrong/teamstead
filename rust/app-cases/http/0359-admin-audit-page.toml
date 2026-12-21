@@ -1,0 +1,19 @@
+[request]
+method = "GET"
+path = "/admin/audit?limit=5"
+
+[request.headers]
+accept = "text/html"
+cookie = "hr_session=rec-session-hr"
+
+[response]
+status = 200
+literal = ["body", "effects"]
+optional_headers = []
+
+[response.headers]
+cache-control = "no-store"
+content-type = "text/html; charset=utf-8"
+pragma = "no-cache"
+referrer-policy = "same-origin"
+x-content-type-options = "nosniff"

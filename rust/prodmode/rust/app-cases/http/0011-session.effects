@@ -1,0 +1,4 @@
+db
++audit_log,[..],[..]+00,WEB_ROUTE,session_info,emp-alice,alice@acme.test,127.0.0.1,,OK
+-browser_sessions,bf49413943ce4aa17a0f3d4b859d34e1021d021a98acd67e9e0a6503f7f17596,emp-alice,[..]+00,,[..]+00,[..]+00
++browser_sessions,bf49413943ce4aa17a0f3d4b859d34e1021d021a98acd67e9e0a6503f7f17596,emp-alice,[..]+00,,[..]+00,[..]+00

@@ -1,0 +1,408 @@
+{
+  "metadata_errors": [
+    [
+      302,
+      "",
+      0,
+      [
+        400,
+        "invalid_client",
+        "Client metadata document returned HTTP 302."
+      ]
+    ],
+    [
+      200,
+      "x",
+      65537,
+      [
+        400,
+        "invalid_client",
+        "Client metadata document exceeds size limit."
+      ]
+    ],
+    [
+      200,
+      "bad",
+      3,
+      [
+        400,
+        "invalid_client",
+        "Client metadata document is not valid JSON."
+      ]
+    ],
+    [
+      200,
+      "[]",
+      2,
+      [
+        400,
+        "invalid_client",
+        "Client metadata document must be a JSON object."
+      ]
+    ],
+    [
+      200,
+      "{}",
+      2,
+      [
+        401,
+        "invalid_client",
+        "CIMD metadata client_id does not match the document URL."
+      ]
+    ],
+    [
+      200,
+      "{\"client_id\": \"https://8.8.8.8/metadata.json\"}",
+      46,
+      [
+        401,
+        "invalid_client",
+        "CIMD metadata must contain a non-empty redirect_uris list."
+      ]
+    ],
+    [
+      200,
+      "{\"client_id\": \"https://8.8.8.8/metadata.json\", \"redirect_uris\": [\"https://client.test/callback\"], \"client_name\": \"Test \\u26a1\", \"jwks_uri\": \"http://keys.test\", \"token_endpoint_auth_method\": \"private_key_jwt\", \"token_endpoint_auth_signing_alg\": \"RS256\", \"grant_types\": [\"other\"], \"ignored\": true}",
+      295,
+      [
+        401,
+        "invalid_client",
+        "CIMD private_key_jwt clients must provide an https jwks_uri."
+      ]
+    ],
+    [
+      200,
+      "{\"client_id\": \"https://8.8.8.8/metadata.json\", \"redirect_uris\": [\"https://client.test/callback\"], \"client_name\": \"Test \\u26a1\", \"jwks_uri\": \"https://8.8.8.8/keys\", \"token_endpoint_auth_method\": \"client_secret_post\", \"token_endpoint_auth_signing_alg\": \"RS256\", \"grant_types\": [\"other\"], \"ignored\": true}",
+      302,
+      [
+        401,
+        "invalid_client",
+        "CIMD clients must use token_endpoint_auth_method 'none' or 'private_key_jwt'."
+      ]
+    ]
+  ],
+  "gate": [
+    [
+      false,
+      "",
+      false,
+      false
+    ],
+    [
+      false,
+      "",
+      true,
+      false
+    ],
+    [
+      false,
+      "id",
+      false,
+      false
+    ],
+    [
+      false,
+      "id",
+      true,
+      false
+    ],
+    [
+      true,
+      "",
+      false,
+      true
+    ],
+    [
+      true,
+      "",
+      true,
+      false
+    ],
+    [
+      true,
+      "id",
+      false,
+      false
+    ],
+    [
+      true,
+      "id",
+      true,
+      false
+    ]
+  ],
+  "tokens": [
+    [
+      "",
+      null,
+      {
+        "sub": "emp-é",
+        "iss": "https://issuer.test",
+        "aud": "https://issuer.test/mcp/employee",
+        "scope": "read write",
+        "iat": 1700000000,
+        "exp": 1700000927
+      }
+    ],
+    [
+      "https://hr.test/portal//",
+      "client/東京",
+      {
+        "sub": "emp-é",
+        "iss": "https://hr.test/portal",
+        "aud": "https://hr.test/portal/mcp/employee",
+        "scope": "read write",
+        "iat": 1700000000,
+        "exp": 1700000927,
+        "client_id": "client/東京"
+      }
+    ]
+  ],
+  "google": [
+    [
+      "eyJhbGciOiJSUzI1NiIsImtpZCI6IlJTMjU2IiwidHlwIjoiSldUIn0.eyJzdWIiOiJzdWIiLCJpc3MiOiJhY2NvdW50cy5nb29nbGUuY29tIiwiYXVkIjoiZ29vZ2xlLWlkIiwiZXhwIjo0MTAyNDQ0ODAwLCJlbWFpbCI6IiAgVVNFUkBXT1JLLlRFU1QgIiwibm9uY2UiOiJub25jZSIsImVtYWlsX3ZlcmlmaWVkIjp0cnVlLCJoZCI6IndvcmsudGVzdCJ9.JFoBJJpm3xjgFDQl37Wm-eO8Ekx4C2YvT8DT-x43PtMEnpr4Y_GtDFSkEObgo360JnenZG4yP7HCO0UtjItQJeIrjE6yVTLSfuLiT0j_GEgx4Vymvm0GRbOAOdrdwUkjl2F4b_m8E4_M2eYLZFvUUf3vBOxD7wUgeVxBDXqQ3GDObOlz1opokyKBp_q4wq4Mhcbw8WsQPeDD1SMtLtu3ryTQ3oXoaM4fM0ZWJFwqMZ0PWvn5MrWiQmBv6OTVmBDJUqoy_hO7LYwncNgIFSnpetRaak_WDT0b36nQozeq5laUTBVDRryuGg4o1LTj_xBHEm8Jm3coix_5Z_bai39FIw",
+      "user@work.test"
+    ],
+    [
+      "eyJhbGciOiJSUzI1NiIsImtpZCI6IlJTMjU2IiwidHlwIjoiSldUIn0.eyJzdWIiOiJzdWIiLCJpc3MiOiJhY2NvdW50cy5nb29nbGUuY29tIiwiYXVkIjoiZ29vZ2xlLWlkIiwiZXhwIjo0MTAyNDQ0ODAwLCJlbWFpbCI6IiAgVVNFUkBXT1JLLlRFU1QgIiwibm9uY2UiOiJub25jZSIsImVtYWlsX3ZlcmlmaWVkIjpmYWxzZSwiaGQiOiJ3b3JrLnRlc3QifQ.DPIiCqV94NyXLjbQvFpz8wBGcF-vIDlLHx085wZvIZ68DrWHUH-R6p5Ogp5T_2wTHcURKOPjTdewCQftjoFGLKeeGdEJymT6iZvXjiAFz6RNzlyYQye0ZN3e0oL6YUkbUS2_6ynpBIJHcds2qr1TLfiXiHX_MVlulblu-JH1pEKrDrNiR5Xz8Ua7b8MM007MvEBtzfHRD4rMoDjZzjpCbc_DtX2tg5c8eVrkU8AF_vp_3IFPEY2xuw9SR07DbssdtZfklhIAknMM_3nIRbOr58jHKGF00wgpWs99sK9t-8cPCc_4xAiXiMqs23xbW6QKEU5h7wX7SzU9gffgTjbCoQ",
+      [
+        403,
+        "access_denied",
+        "Google email is not verified."
+      ]
+    ],
+    [
+      "eyJhbGciOiJSUzI1NiIsImtpZCI6IlJTMjU2IiwidHlwIjoiSldUIn0.eyJzdWIiOiJzdWIiLCJpc3MiOiJhY2NvdW50cy5nb29nbGUuY29tIiwiYXVkIjoiZ29vZ2xlLWlkIiwiZXhwIjo0MTAyNDQ0ODAwLCJlbWFpbCI6IiAgVVNFUkBXT1JLLlRFU1QgIiwibm9uY2UiOiJub25jZSIsImVtYWlsX3ZlcmlmaWVkIjoxLCJoZCI6IndvcmsudGVzdCJ9.cmg6ADyo12jjFY7d-T2DqHj1F03gHI1JaAYq0Uz2ZsL2LoD4UkhzX8jc1k7mG7bZcQgimuBXQrPLmxAIkEWrNbjKzeIU4MuKww2MCsHQb0-Fx2QWLwWy0NEBI5klzkW7pJsXpzpXkANfuC61LT5XflgqXQSk4miBdG663IB12ZFAtqYdoNjRMTGXIZdMge73UqP11R7TEDdl_Jq1EBhmhxJgtsEtGNeUzC-OHNPnRFbYWvu-trtw1dTNiTxUj2C6teAmVrmcnfKA2cX_so5sklTfs-mfk_jFEWWoZRqpoW-fJ2sw2adkV02utca0xew4nxjrHM9vH1Tsi1-P6BpllA",
+      [
+        403,
+        "access_denied",
+        "Google email is not verified."
+      ]
+    ],
+    [
+      "eyJhbGciOiJSUzI1NiIsImtpZCI6IlJTMjU2IiwidHlwIjoiSldUIn0.eyJzdWIiOiJzdWIiLCJpc3MiOiJhY2NvdW50cy5nb29nbGUuY29tIiwiYXVkIjoiZ29vZ2xlLWlkIiwiZXhwIjo0MTAyNDQ0ODAwLCJlbWFpbCI6IiAgVVNFUkBXT1JLLlRFU1QgIiwibm9uY2UiOiJub25jZSIsImVtYWlsX3ZlcmlmaWVkIjp0cnVlLCJoZCI6Indyb25nIn0.NpcE7_NfZUBTz749KE4Z_5XlsY-y7zR0aaRtLHKgjIwkaACpjslu_B_EWbBwgsv-SY2hF7j7jMgKOFAh8xHztiotxkvNcXX4NvvDjCu8PBppnmoB92w7UgoB2H0LYPMlw-AgXb2ue5Kik9927w3uGGAViG1-Figw4vEyCxMuHuFkzgKBzdzyEhFOM-9L6oSMVAk8xh8Hu7PjLjoHPFy7ZQh93wz89Clkl6V5lx0c3n_PFieWqfmax_9L6s5co_ViBK1CeEu9vcCluEy0PuFmhjKrjrWBi504DUJHNICMatZ_ZtBULmd3Vo6CDPVwG-vo-UG-RZO07zAhIkpHXwxLgA",
+      [
+        403,
+        "access_denied",
+        "Account does not belong to the required Google Workspace domain."
+      ]
+    ],
+    [
+      "eyJhbGciOiJSUzI1NiIsImtpZCI6IlJTMjU2IiwidHlwIjoiSldUIn0.eyJzdWIiOiJzdWIiLCJpc3MiOiJ3cm9uZyIsImF1ZCI6Imdvb2dsZS1pZCIsImV4cCI6NDEwMjQ0NDgwMCwiZW1haWwiOiIgIFVTRVJAV09SSy5URVNUICIsIm5vbmNlIjoibm9uY2UiLCJlbWFpbF92ZXJpZmllZCI6dHJ1ZSwiaGQiOiJ3b3JrLnRlc3QifQ.FIEryiUiP84-jGPsA6ub6WTOEqBqg4cPHLFSlS0YRsHRhOsJP6mdRs7eqscFgGX1Ozj3taI1_8ESiXn6HRVPm7D3GMU9skAQae4gboXGuOHCS5X99JJO4xACi7FQJfPZ3VdLR7HRR2Ejpv5RySJwWSgTW_WjgWjlIlWco_KhJcwtNgKI49BY1U17nB44_eiFsvRxVRHdmGLu-_y4_2WQhk9PfztyxqQfy6YeZlai3k6HlqhS7zPUyuzc_7JrM2IM3r6FPnPAS2JO84mbCCwyPKTnnsXQuyDX2XEpQ2Ddeww6oiHsxJtvxgof-9-nJUSav0xG_ZhPovU01K1s6Zpakg",
+      [
+        401,
+        "access_denied",
+        "Invalid Google token issuer."
+      ]
+    ],
+    [
+      "eyJhbGciOiJSUzI1NiIsImtpZCI6IlJTMjU2IiwidHlwIjoiSldUIn0.eyJzdWIiOiJzdWIiLCJpc3MiOiJhY2NvdW50cy5nb29nbGUuY29tIiwiYXVkIjoiZ29vZ2xlLWlkIiwiZXhwIjo0MTAyNDQ0ODAwLCJlbWFpbCI6IiAgVVNFUkBXT1JLLlRFU1QgIiwibm9uY2UiOiJ3cm9uZyIsImVtYWlsX3ZlcmlmaWVkIjp0cnVlLCJoZCI6IndvcmsudGVzdCJ9.Qx3i39d0ONrfe-2z1-F68-czyQB6Lbh3Z5cvnKle6TZqeFI6lhhY7FubDcfH_ZkKgsHu2SSvui-NUNpB4NRZAPFdvc7OgBFO2pSl5zmqPTW14d4sA6a6o1THvkTRAE9xox3nHVTIQVOc8k09yq9bSXoKdYkqIvf5l8lDFsI_ZPh28xZ9fleaEn0iLdjA2OHYqrirr3lgWCQE9gO3Fx6bz46BPZqMcInj0CSYjhIVZuOZgvXe5LR4fyViHFoLHGbqnOK2VFxC3JgQIj289IAClYW7TppzM_PdQH0AkqfkSt3t61LDCsXw1OjvoSldMMwBkoTzlh3qMksUvu0KBJODpQ",
+      [
+        401,
+        "access_denied",
+        "Google OIDC nonce mismatch."
+      ]
+    ],
+    [
+      "eyJhbGciOiJSUzI1NiIsImtpZCI6IlJTMjU2IiwidHlwIjoiSldUIn0.eyJzdWIiOiJzdWIiLCJpc3MiOiJhY2NvdW50cy5nb29nbGUuY29tIiwiYXVkIjoid3JvbmciLCJleHAiOjQxMDI0NDQ4MDAsImVtYWlsIjoiICBVU0VSQFdPUksuVEVTVCAiLCJub25jZSI6Im5vbmNlIiwiZW1haWxfdmVyaWZpZWQiOnRydWUsImhkIjoid29yay50ZXN0In0.WvZs8vhemG0GYtq3HRAUpE2ajshxIsn-VdM76d1FzfZUu9XklNStKJ8BttkC4JqszIPfkWOmYKI-gov8wDCuYoD0MC3L9Qkts3UQqo08p1YFsW7z_zYghMoA0OyX91KOXSXuZfXWrtucPizQyZZpKQT-Tu6_cZvMaGN9_HE9kD6zqsb3BwCV_qn6IcjmbM4s_tIoW0l-Psa71AWpn-H_EsWR9RYKgp-VmuHq076_rsSlCbeJ_IDRQSuX3vBp2eFHz-kaJVyW_SqDq6kKNyUgOC9vFxloFsHIVS4aMPVonmKrU2hYPlPTTgBDBqyxAtYRCvF9RnlOtGqIvEk3nlKb6w",
+      [
+        401,
+        "access_denied",
+        "Google ID token verification failed."
+      ]
+    ],
+    [
+      "eyJhbGciOiJSUzI1NiIsImtpZCI6IlJTMjU2IiwidHlwIjoiSldUIn0.eyJzdWIiOiJzdWIiLCJpc3MiOiJhY2NvdW50cy5nb29nbGUuY29tIiwiYXVkIjoiZ29vZ2xlLWlkIiwiZXhwIjo0MTAyNDQ0ODAwLCJlbWFpbCI6IiAgVVNFUkBXT1JLLlRFU1QgIiwibm9uY2UiOiJub25jZSIsImVtYWlsX3ZlcmlmaWVkIjp0cnVlLCJoZCI6IndvcmsudGVzdCIsImlhdCI6NDEwMjQ0NDgwMH0.bAoFtndaicA9V0ewZknIrHZkfNOsfDyUPR-PealtjGBIq2X8tbYPyXBJDWYaK4etpYxkCgX9ewLRyowLKeYrI4iSJUuRCSC7x7xyCdXRPUFdYxIjfuMPd50EpxygRUWgX0-y5WLZhoEDuRcyOD0s2ZMHiHaJBn4S5oOj9oZ0vkGrDVb4wqm28vYO-xlMUeW-wM4abYioCE9qZ1R-Xnpi44LqFhh-Zm0f4ZhZ8LWnQlUlGJcTcngXJKEz-1lUUEPvoxGhPWXv1NG45n_lUpmkwhVcECmpttAwwIGbF8F3TCp_T8mp1DeuGu25qg3GlbdUEeZzylHW6-7VYY-NT2XTuw",
+      [
+        401,
+        "access_denied",
+        "Google ID token verification failed."
+      ]
+    ],
+    [
+      "eyJhbGciOiJSUzI1NiIsImtpZCI6IlJTMjU2IiwidHlwIjoiSldUIn0.eyJzdWIiOiJzdWIiLCJpc3MiOiJhY2NvdW50cy5nb29nbGUuY29tIiwiYXVkIjoiZ29vZ2xlLWlkIiwiZXhwIjoxLCJlbWFpbCI6IiAgVVNFUkBXT1JLLlRFU1QgIiwibm9uY2UiOiJub25jZSIsImVtYWlsX3ZlcmlmaWVkIjp0cnVlLCJoZCI6IndvcmsudGVzdCJ9.FYn-yNw2lBNo2OJWwvjUBcjftJTSB2XCZZ4xDumR21TNASuW75LQmrmwyMEvXbK__B_19aOEymL7rNUTZ1bjsWlbcGh8BtP-zqIyOBwtxEZZUHZIp83Kpshjk_VenU9-8Idhh5piBp3YoSAy_PhFke7tuBTvnY8evjz9OxcfEq0ZvLDKatLOk5STF-OLlnWAApiQJdUOxVntt7hbfhlSryD1eJ6hBC4KPwUcunCHx7bEZFKI12vvrzsZp2pa7djvecLOJedLOOrmg64atCOERo7DH0THmtePgpHFLUXCWJStMFO-iZgSPUzBR2KEj66ADjrnV4Qie2mVddNfEdZRfQ",
+      [
+        401,
+        "access_denied",
+        "Google ID token verification failed."
+      ]
+    ],
+    [
+      "eyJhbGciOiJSUzI1NiIsImtpZCI6IlJTMjU2IiwidHlwIjoiSldUIn0.eyJzdWIiOiJzdWIiLCJpc3MiOiJhY2NvdW50cy5nb29nbGUuY29tIiwiYXVkIjoiZ29vZ2xlLWlkIiwiZXhwIjo0MTAyNDQ0ODAwLCJlbWFpbCI6IiAgVVNFUkBXT1JLLlRFU1QgIiwibm9uY2UiOiJub25jZSIsImVtYWlsX3ZlcmlmaWVkIjp0cnVlLCJoZCI6IndvcmsudGVzdCJ9.AFoBJJpm3xjgFDQl37Wm-eO8Ekx4C2YvT8DT-x43PtMEnpr4Y_GtDFSkEObgo360JnenZG4yP7HCO0UtjItQJeIrjE6yVTLSfuLiT0j_GEgx4Vymvm0GRbOAOdrdwUkjl2F4b_m8E4_M2eYLZFvUUf3vBOxD7wUgeVxBDXqQ3GDObOlz1opokyKBp_q4wq4Mhcbw8WsQPeDD1SMtLtu3ryTQ3oXoaM4fM0ZWJFwqMZ0PWvn5MrWiQmBv6OTVmBDJUqoy_hO7LYwncNgIFSnpetRaak_WDT0b36nQozeq5laUTBVDRryuGg4o1LTj_xBHEm8Jm3coix_5Z_bai39FIw",
+      [
+        401,
+        "access_denied",
+        "Google ID token verification failed."
+      ]
+    ]
+  ],
+  "assertions": [
+    [
+      "eyJhbGciOiJSUzI1NiIsImtpZCI6IlJTMjU2IiwidHlwIjoiSldUIn0.eyJzdWIiOiJodHRwczovLzguOC44LjgvbWV0YWRhdGEuanNvbiIsImlzcyI6Imh0dHBzOi8vOC44LjguOC9tZXRhZGF0YS5qc29uIiwiYXVkIjoiaHR0cHM6Ly9pc3N1ZXIudGVzdCIsImV4cCI6NDEwMjQ0NDgwMH0.rvr7H9zu8PUWW1rtXMIlryi6gm3UMcZfFgDYnoOYYTzl1cdCH1ELC-uZeG3Y4Hr8aaC1bq3K7FRJRPGVoGQznTKjW-ubVhSZE5Cx_5oTYb1iieexJZdmnMJiogJ_twF3z-q5cxI2GeebqcYxMFuZRbECu0qLc2pIYSqTVGs2x8TMdIQFF60MuXGQKd5ZCVpwlbG1kfC8EEz98msWEnJ5yy-x6d-sL3Ofg2L0yxIGXk5Xffdc1cWpKpt9KnPaQdIoHt6EAW778hQvZAoOHDiP41-BpHgBckRYNOJPvYgpdBNDdeadN7C0CqzU0-d495LeFBE2Ca9TupDUr3I--4boxA",
+      null
+    ],
+    [
+      "eyJhbGciOiJSUzI1NiIsImtpZCI6IlJTMjU2IiwidHlwIjoiSldUIn0.eyJzdWIiOiJodHRwczovLzguOC44LjgvbWV0YWRhdGEuanNvbiIsImlzcyI6Imh0dHBzOi8vOC44LjguOC9tZXRhZGF0YS5qc29uIiwiYXVkIjpbbnVsbCwiaHR0cHM6Ly9pc3N1ZXIudGVzdC90b2tlbi8vLyJdLCJleHAiOjQxMDI0NDQ4MDB9.HdCq0LsLL8zx1ohaNOv_wdRrdWw9xk5JzjD_LNFgSKU14cJk5QdPZzhYAnrw1EU-q6oLpK-hFr1Q8uNwzW7dl80aDyH4_29p_WflE9Kh1GTb65_YV-b1la1s5ybWINMdzeqE3bqFSJ909r2gzBH5rMQQImUxP3586bxG-w7KSLagKF9TFXKCvlIbZQGZJ1i7uDqwAL696esjivpofuOmupab_ycFOE-TNDEyIgpm7yM_ejKZ7DT-gIz2YjmDyRnHW6LtiwIdZhf4I1kyKUTDfKaFdLLIVH2WzKwhditzBhI6usLkaqH0B-Uc-nDv2WCifz_A9W_QavmnoR8Y5N98ng",
+      null
+    ],
+    [
+      "eyJhbGciOiJSUzI1NiIsImtpZCI6IlJTMjU2IiwidHlwIjoiSldUIn0.eyJzdWIiOiJodHRwczovLzguOC44LjgvbWV0YWRhdGEuanNvbiIsImlzcyI6Imh0dHBzOi8vOC44LjguOC9tZXRhZGF0YS5qc29uIiwiYXVkIjoid3JvbmciLCJleHAiOjQxMDI0NDQ4MDB9.rJ2rlbBzvHQltvXBX67Y1-Q_GKIG4ONagW3Dxx_YMVjIb3BPqfsJznWep9aH0dRQRiAMYf3a7-ECdMe_QTFFhlOEd6_0DI5AnNUL_68xDtpUqimJ0AFCczI6DK2y-eBfjG5IbC6sb9T6__0YsEhZD6jPIPKoISoWc9xEqEDWpCBjYVJeHTX_oxo11J9E4B4MBKVwP1lAlmuVcEHDHScvfrgjaufVVyqIwkWN3HX1-YlHD9xjCYFQy1IPUPAez-LIfIw8DL5jlVAX02A1m71HOJaQM7G7L9VRESjNATUJ7WcI6Xz_BTBa8liq0lK2hT8Q45jlkjq9EfvRwtJrQOvEqA",
+      [
+        401,
+        "invalid_client",
+        "Client JWT assertion claims mismatch."
+      ]
+    ],
+    [
+      "eyJhbGciOiJSUzI1NiIsImtpZCI6IlJTMjU2IiwidHlwIjoiSldUIn0.eyJzdWIiOiJodHRwczovLzguOC44LjgvbWV0YWRhdGEuanNvbiIsImlzcyI6Imh0dHBzOi8vOC44LjguOC9tZXRhZGF0YS5qc29uIiwiYXVkIjoidGFtcGVyIiwiZXhwIjo0MTAyNDQ0ODAwfQ.A6p9cAw2genza54XnxNyboG7JO1BsIaVErIKiIFAYFNVu9I6P5Hs1PREqZapIsAuc0Tply702CfLEFYeX2MVPQUfmiy24MQRaMsSwY3UayDnDGSghMt3FoN6j-xKcpRGutlR0Zo8iEdziyZBVyfLs0Xf2Z2mVcbj5zzoxFA1SBhULp2gZcpwRjJoOLECULI5vJNfOaCQpTmhaJhpO9O8Uv8wJy5VeDxe1HYoCCrFwxX_k8IiEQ50-5ThNK2Wogsuh-xKgDG41Um3SRpITOFtRpyptIbFsbpuIDQl_EsVIwR8p82DmcTRZHOEiPbceIKAM-Mgt29IoMCF-gRGW8YQWQ",
+      [
+        401,
+        "invalid_client",
+        "Client JWT assertion verification failed."
+      ]
+    ],
+    [
+      "eyJhbGciOiJFUzI1NiIsImtpZCI6IkVTMjU2IiwidHlwIjoiSldUIn0.eyJzdWIiOiJodHRwczovLzguOC44LjgvbWV0YWRhdGEuanNvbiIsImlzcyI6Imh0dHBzOi8vOC44LjguOC9tZXRhZGF0YS5qc29uIiwiYXVkIjoiaHR0cHM6Ly9pc3N1ZXIudGVzdCIsImV4cCI6NDEwMjQ0NDgwMH0.FdFiT50kmacEUqIW81dENpadEERZJZkGehN4--QA_0UzkSB9hfNtLyfdO1KmxKwGdeoF1RQVt9Tk0jrIWXbR1Q",
+      null
+    ],
+    [
+      "eyJhbGciOiJFUzI1NiIsImtpZCI6IkVTMjU2IiwidHlwIjoiSldUIn0.eyJzdWIiOiJodHRwczovLzguOC44LjgvbWV0YWRhdGEuanNvbiIsImlzcyI6Imh0dHBzOi8vOC44LjguOC9tZXRhZGF0YS5qc29uIiwiYXVkIjpbbnVsbCwiaHR0cHM6Ly9pc3N1ZXIudGVzdC90b2tlbi8vLyJdLCJleHAiOjQxMDI0NDQ4MDB9.51Jv6F1KfRt41IYT8w98_mEBGO7R8q__aztLdFd-tpsRiYOYiJQsLdcKr_PVzSoc3V70MFcekIP_kxJfQLbsNg",
+      null
+    ],
+    [
+      "eyJhbGciOiJFUzI1NiIsImtpZCI6IkVTMjU2IiwidHlwIjoiSldUIn0.eyJzdWIiOiJodHRwczovLzguOC44LjgvbWV0YWRhdGEuanNvbiIsImlzcyI6Imh0dHBzOi8vOC44LjguOC9tZXRhZGF0YS5qc29uIiwiYXVkIjoid3JvbmciLCJleHAiOjQxMDI0NDQ4MDB9.iRMivktIPADfZTBfE2O7MpVLi2ckYm22JQoZkzb_8HItIMbZDQ09ufHSo6JQKDtP3DGViOkxmyauLhW2SnURmA",
+      [
+        401,
+        "invalid_client",
+        "Client JWT assertion claims mismatch."
+      ]
+    ],
+    [
+      "eyJhbGciOiJFUzI1NiIsImtpZCI6IkVTMjU2IiwidHlwIjoiSldUIn0.eyJzdWIiOiJodHRwczovLzguOC44LjgvbWV0YWRhdGEuanNvbiIsImlzcyI6Imh0dHBzOi8vOC44LjguOC9tZXRhZGF0YS5qc29uIiwiYXVkIjoidGFtcGVyIiwiZXhwIjo0MTAyNDQ0ODAwfQ.AwBFxo_1MgZypxWZUyv9U0mNhPzHmzU-_7Uo1T5YRKITcUIkAE4mK1xdmEsw7KdTwMTIu0CBZP8QhzG48qm0Hw",
+      [
+        401,
+        "invalid_client",
+        "Client JWT assertion verification failed."
+      ]
+    ]
+  ],
+  "addresses": [
+    [
+      "127.0.0.1",
+      false
+    ],
+    [
+      "100.100.100.200",
+      false
+    ],
+    [
+      "::ffff:100.64.1.2",
+      false
+    ],
+    [
+      "192.0.0.9",
+      true
+    ],
+    [
+      "192.0.0.11",
+      false
+    ],
+    [
+      "198.19.0.1",
+      false
+    ],
+    [
+      "8.8.8.8",
+      true
+    ],
+    [
+      "2001:1::1",
+      true
+    ],
+    [
+      "2001:db8::1",
+      false
+    ],
+    [
+      "2002::1",
+      false
+    ],
+    [
+      "3fff::",
+      false
+    ],
+    [
+      "2001:20::1",
+      true
+    ],
+    [
+      "fd00::1",
+      false
+    ],
+    [
+      "fe80::1",
+      false
+    ],
+    [
+      "fec0::1",
+      true
+    ],
+    [
+      "2606:4700:4700::1111",
+      true
+    ]
+  ],
+  "jwks": {
+    "keys": [
+      {
+        "kty": "RSA",
+        "key_ops": [
+          "verify"
+        ],
+        "n": "wFgQ2O76jgIplORrlBeGEq1z7U08CwI16wYUuBw1gyvx7DzbSMk5n-ZipY9eZjgkrinTVmMmU-PpmLieBrOg2b9vtqU4WohjA-Qvlrx8rXSKAAuXSEeMdNLFbV7RcIS1RX3MtXFGD8hHV3IeXaqi681_R1mt8tCl5DPaM0u6EsTZjw7UG7Gor2wtehsrlF9RMXR_tgv3eNAwgiROY1dlc5Z2MaUjd3SXNj4pcCythQuJl2G9SrUGDvAGCrVGdeFIKsMZS2uM2RmG-RQGkWwoYPDI_7Rsfc5hxjgByG4eZnnipN28ge-72CJlb66wA6xVjBvSPqt7Rt7yXvy4FZ54iQ",
+        "e": "AQAB",
+        "kid": "RS256",
+        "use": "sig"
+      },
+      {
+        "kty": "EC",
+        "crv": "P-256",
+        "x": "wdArGjSf2uw32zE2aW-DpfWvS63vPZyEaMkh01i0imA",
+        "y": "Hoza35BZBY754TJnlV6q6BQzton8QaLRX8CKJiafBn4",
+        "kid": "ES256",
+        "use": "sig"
+      }
+    ]
+  },
+  "cimd": [
+    {
+      "client_id": "https://8.8.8.8/metadata.json",
+      "redirect_uris": [
+        "https://client.test/callback"
+      ],
+      "client_name": "Test ⚡",
+      "jwks_uri": "https://8.8.8.8/keys",
+      "token_endpoint_auth_method": "private_key_jwt",
+      "token_endpoint_auth_signing_alg": "RS256",
+      "grant_types": [
+        "other"
+      ],
+      "ignored": true
+    },
+    "https://8.8.8.8/metadata.json",
+    "application/json",
+    [
+      "https://8.8.8.8/metadata.json",
+      "Test ⚡",
+      [
+        "https://client.test/callback"
+      ],
+      [
+        "authorization_code",
+        "refresh_token"
+      ],
+      "private_key_jwt",
+      "{\"jwks_uri\": \"https://8.8.8.8/keys\", \"token_endpoint_auth_signing_alg\": \"RS256\"}"
+    ]
+  ]
+}

@@ -1,0 +1,16 @@
+[request]
+method = "POST"
+path = "/dev/login"
+body = '{"employee_id": "emp-hr"}'
+
+[request.headers]
+content-type = "application/json"
+
+[response]
+status = 403
+optional_headers = []
+
+[response.headers]
+cache-control = "no-store"
+content-type = "application/json"
+pragma = "no-cache"

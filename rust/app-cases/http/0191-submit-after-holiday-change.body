@@ -1,0 +1,3 @@
+event: message
+data: {"jsonrpc":"2.0","id":1,"result":{"content":[{"type":"text","text":"400: Working days changed since preview (holiday calendar updated); please preview again."}],"isError":true}}
+

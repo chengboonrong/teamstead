@@ -1,0 +1,2 @@
+db
++audit_log,[..],[..]+00,MCP_TOOL,cancel_leave_request,emp-bob,bob@acme.test,127.0.0.1,5eed0000-0000-8000-8000-000000000104,VALIDATION_ERROR

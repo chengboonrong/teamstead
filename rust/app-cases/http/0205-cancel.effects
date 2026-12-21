@@ -1,0 +1,16 @@
+smtp from <hr-leave@acme.test> to <mgr.a@acme.test>
+From: hr-leave@acme.test
+To: mgr.a@acme.test
+Subject: Leave request cancelled: Bob Ismail
+part text/plain
+Bob Ismail has withdrawn their pending leave request.
+
+Request ID: 5eed0000-0000-8000-8000-000000000105
+Reason: Not needed
+No action is required.
+db
++audit_log,[..],[..]+00,MCP_TOOL,cancel_leave_request,emp-bob,bob@acme.test,127.0.0.1,5eed0000-0000-8000-8000-000000000105,OK
+-leave_balances,emp-bob,ANNUAL,2026,18.0,3.0,1.0
++leave_balances,emp-bob,ANNUAL,2026,18.0,3.0,0.0
+-leave_requests,5eed0000-0000-8000-8000-000000000105,emp-bob,ANNUAL,2026-02-09,2026-02-09,f,1.0,,PENDING_APPROVAL,,,,5eed0000-0000-8000-8000-000000000205,[..]+00
++leave_requests,5eed0000-0000-8000-8000-000000000105,emp-bob,ANNUAL,2026-02-09,2026-02-09,f,1.0,,CANCELLED,,,Not needed,5eed0000-0000-8000-8000-000000000205,[..]+00

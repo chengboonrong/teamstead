@@ -1,0 +1,17 @@
+[request]
+method = "POST"
+path = "/token"
+body = "grant_type=authorization_code&code=rec-code-pkce&redirect_uri=http%3A%2F%2F127.0.0.1%3A33418%2Fcallback&code_verifier=rec-verifier-9876543210-abcdefghijklmnopqrstuvwxyz&client_id=rec-public-client"
+
+[request.headers]
+content-type = "application/x-www-form-urlencoded"
+
+[response]
+status = 400
+literal = ["effects"]
+optional_headers = []
+
+[response.headers]
+cache-control = "no-store"
+content-type = "application/json"
+pragma = "no-cache"

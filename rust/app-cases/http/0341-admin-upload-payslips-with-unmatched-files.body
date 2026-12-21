@@ -1,0 +1,1 @@
+{"error":"validation_error","detail":"Bulk payslip upload aborted; unmatched or invalid files: emp-ghost.pdf, readme.txt","unmatched_files":["emp-ghost.pdf","readme.txt"]}

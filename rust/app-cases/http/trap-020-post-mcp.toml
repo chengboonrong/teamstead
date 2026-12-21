@@ -1,0 +1,16 @@
+[request]
+method = "POST"
+path = "/mcp/h%C3%A9llo%20w%C3%B6rld"
+body = '{"jsonrpc": "2.0", "id": 1, "method": "tools/list"}'
+
+[request.headers]
+accept = "application/json, text/event-stream"
+authorization = "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJlbXAtdGVzcyIsImlzcyI6Imh0dHA6Ly9oci5leGFtcGxlLnRlc3QiLCJhdWQiOiJodHRwOi8vaHIuZXhhbXBsZS50ZXN0L21jcC9lbXBsb3llZSIsInNjb3BlIjoibWNwOmVtcGxveWVlIiwiaWF0IjoxNzY3MjI1NjAwLCJleHAiOjQxMDI0NDQ4MDB9.BYW-xJHqET_g4ix7bfjowyxPwPhWh8Tj9YdbCewgN0s"
+content-type = "application/json"
+
+[response]
+status = 404
+optional_headers = []
+
+[response.headers]
+content-type = "text/plain; charset=utf-8"

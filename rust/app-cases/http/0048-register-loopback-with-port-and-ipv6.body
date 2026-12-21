@@ -1,0 +1,1 @@
+{"client_id":"[..]","client_id_issued_at":[..],"client_name":null,"redirect_uris":["http://localhost:8080/cb","http://[::1]/cb"],"grant_types":["authorization_code","refresh_token"],"response_types":["code"],"token_endpoint_auth_method":"client_secret_basic","client_secret":"[..]","client_secret_expires_at":0}

@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.env
+.local-storage/
+*.egg-info/
+dist/
+build/
+.DS_Store
+**/app-cases/replay-report.md
+**/app-cases/drift-report.md

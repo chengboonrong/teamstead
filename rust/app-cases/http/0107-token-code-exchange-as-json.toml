@@ -1,0 +1,17 @@
+[request]
+method = "POST"
+path = "/token"
+body = '{"grant_type": "authorization_code", "code": "rec-code-json", "redirect_uri": "http://127.0.0.1:33418/callback", "code_verifier": "rec-verifier-0123456789-abcdefghijklmnopqrstuvwxyz", "client_id": "rec-public-client"}'
+
+[request.headers]
+content-type = "application/json"
+
+[response]
+status = 200
+literal = ["body"]
+optional_headers = []
+
+[response.headers]
+cache-control = "no-store"
+content-type = "application/json"
+pragma = "no-cache"

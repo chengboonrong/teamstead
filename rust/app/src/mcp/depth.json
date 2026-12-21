@@ -1,0 +1,114 @@
+[
+  [
+    "{\"jsonrpc\":\"2.0\",\"method\":\"ping\",\"id\":1,\"extra\":",
+    "}",
+    9989,
+    200,
+    ""
+  ],
+  [
+    "{\"jsonrpc\":\"2.0\",\"method\":\"ping\",\"id\":1,\"extra\":",
+    "}",
+    9990,
+    500,
+    "{\"jsonrpc\":\"2.0\",\"id\":\"server-error\",\"error\":{\"code\":-32603,\"message\":\"Error handling POST request\"}}"
+  ],
+  [
+    "{\"jsonrpc\":\"2.0\",\"method\":\"ping\",\"id\":1,\"extra\":",
+    "}",
+    9984,
+    200,
+    "event: message\r\ndata: {\"jsonrpc\":\"2.0\",\"id\":1,\"error\":{\"code\":-32602,\"message\":\"Invalid request parameters\",\"data\":\"\"}}\r\n\r\n"
+  ],
+  [
+    "{\"jsonrpc\":\"2.0\",\"method\":\"ping\",\"id\":1,\"extra\":",
+    "}",
+    9985,
+    200,
+    ""
+  ],
+  [
+    "{\"jsonrpc\":\"2.0\",\"method\":\"ping\",\"id\":1,\"extra\":",
+    "}",
+    254,
+    200,
+    "event: message\r\ndata: {\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{}}\r\n\r\n"
+  ],
+  [
+    "{\"jsonrpc\":\"2.0\",\"method\":\"ping\",\"id\":1,\"extra\":",
+    "}",
+    255,
+    200,
+    "event: message\r\ndata: {\"jsonrpc\":\"2.0\",\"id\":1,\"error\":{\"code\":-32602,\"message\":\"Invalid request parameters\",\"data\":\"\"}}\r\n\r\n"
+  ],
+  [
+    "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/call\",\"params\":{\"name\":\"get_leave_balance\",\"arguments\":{\"year\":",
+    "}}}",
+    9982,
+    200,
+    "event: message\r\ndata: {\"jsonrpc\":\"2.0\",\"id\":1,\"error\":{\"code\":-32602,\"message\":\"Invalid request parameters\",\"data\":\"\"}}\r\n\r\n"
+  ],
+  [
+    "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/call\",\"params\":{\"name\":\"get_leave_balance\",\"arguments\":{\"year\":",
+    "}}}",
+    9983,
+    200,
+    ""
+  ],
+  [
+    "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/call\",\"params\":{\"name\":\"get_leave_balance\",\"arguments\":{\"year\":",
+    "}}}",
+    253,
+    200,
+    "event: message\r\ndata: {\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"1 validation error for call[get_leave_balance]\\nyear\\n  Input should be a valid integer [type=int_type, input_value=[[[[[[[[[[[[[[[[[[[[[[[[[...]]]]]]]]]]]]]]]]]]]]]]]], input_type=list]\\n    For further information visit https://errors.pydantic.dev/2.14/v/int_type\"}],\"isError\":true}}\r\n\r\n"
+  ],
+  [
+    "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/call\",\"params\":{\"name\":\"get_leave_balance\",\"arguments\":{\"year\":",
+    "}}}",
+    254,
+    200,
+    "event: message\r\ndata: {\"jsonrpc\":\"2.0\",\"id\":1,\"error\":{\"code\":-32602,\"message\":\"Invalid request parameters\",\"data\":\"\"}}\r\n\r\n"
+  ],
+  [
+    "{\"jsonrpc\":\"2.0\",\"method\":\"ping\",\"id\":1,\"params\":{\"extra\":",
+    "}}",
+    9983,
+    200,
+    "event: message\r\ndata: {\"jsonrpc\":\"2.0\",\"id\":1,\"error\":{\"code\":-32602,\"message\":\"Invalid request parameters\",\"data\":\"\"}}\r\n\r\n"
+  ],
+  [
+    "{\"jsonrpc\":\"2.0\",\"method\":\"ping\",\"id\":1,\"params\":{\"extra\":",
+    "}}",
+    9984,
+    200,
+    ""
+  ],
+  [
+    "{\"jsonrpc\":\"2.0\",\"method\":\"ping\",\"id\":1,\"params\":{\"extra\":",
+    "}}",
+    254,
+    200,
+    "event: message\r\ndata: {\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{}}\r\n\r\n"
+  ],
+  [
+    "{\"jsonrpc\":\"2.0\",\"method\":\"ping\",\"id\":1,\"params\":{\"extra\":",
+    "}}",
+    255,
+    200,
+    "event: message\r\ndata: {\"jsonrpc\":\"2.0\",\"id\":1,\"error\":{\"code\":-32602,\"message\":\"Invalid request parameters\",\"data\":\"\"}}\r\n\r\n"
+  ],
+  [
+    "{\"jsonrpc\":\"2.0\",\"method\":\"ping\",\"id\":1,\"params\":",
+    "}",
+    9989,
+    400,
+    "{\"jsonrpc\":\"2.0\",\"id\":\"server-error\",\"error\":{\"code\":-32602,\"message\":\"Validation error: 4 validation errors for JSONRPCMessage\\nJSONRPCRequest.params\\n  Input should be a valid dictionary [type=dict_type, input_value=[[[[[[[[[[[[[[[[[[[[[[[[[...]]]]]]]]]]]]]]]]]]]]]]]], input_type=list]\\n    For further information visit https://errors.pydantic.dev/2.14/v/dict_type\\nJSONRPCNotification.params\\n  Input should be a valid dictionary [type=dict_type, input_value=[[[[[[[[[[[[[[[[[[[[[[[[[...]]]]]]]]]]]]]]]]]]]]]]]], input_type=list]\\n    For further information visit https://errors.pydantic.dev/2.14/v/dict_type\\nJSONRPCResponse.result\\n  Field required [type=missing, input_value=<unprintable dict object>, input_type=dict]\\n    For further information visit https://errors.pydantic.dev/2.14/v/missing\\nJSONRPCError.error\\n  Field required [type=missing, input_value=<unprintable dict object>, input_type=dict]\\n    For further information visit https://errors.pydantic.dev/2.14/v/missing\"}}"
+  ],
+  [
+    "{\"jsonrpc\":\"2.0\",\"method\":\"ping\",\"id\":1,\"params\":",
+    "}",
+    9990,
+    500,
+    "{\"jsonrpc\":\"2.0\",\"id\":\"server-error\",\"error\":{\"code\":-32603,\"message\":\"Error handling POST request\"}}"
+  ]
+]

@@ -1,0 +1,12 @@
+http POST http://oauth2.googleapis.test/token
+content-type: application/x-www-form-urlencoded
+
+grant_type=urn%3Aietf%3Aparams%3Aoauth%3Agrant-type%3Ajwt-bearer&assertion=[..]
+http GET http://admin.googleapis.test/paging/users?domain=acme.test&projection=basic&maxResults=500
+http GET http://admin.googleapis.test/paging/users?domain=acme.test&projection=basic&maxResults=500&pageToken=rec-page-2
+db
++audit_log,[..],[..]+00,SYSTEM,google_directory_reconcile,,,,emp-carol:SUSPENDED_IN_DIRECTORY,OK
++audit_log,[..],[..]+00,SYSTEM,set_employee_status,,,,emp-carol:SUSPENDED,OK
++audit_log,[..],[..]+00,SYSTEM,google_directory_reconcile,,,,checked=7:suspended=1,OK
+-employees,emp-carol,carol@acme.test,Carol Wong,Design,ACTIVE,emp-mgr-b,f,[..]+00
++employees,emp-carol,carol@acme.test,Carol Wong,Design,SUSPENDED,emp-mgr-b,f,[..]+00

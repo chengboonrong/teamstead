@@ -1,0 +1,19 @@
+http POST http://oauth2.googleapis.test/token
+content-type: application/x-www-form-urlencoded
+
+grant_type=urn%3Aietf%3Aparams%3Aoauth%3Agrant-type%3Ajwt-bearer&assertion=[..]
+http GET http://admin.googleapis.test/deactivations/users?domain=acme.test&projection=basic&maxResults=500
+db
++audit_log,[..],[..]+00,SYSTEM,google_directory_reconcile,,,,emp-alice:SUSPENDED_IN_DIRECTORY,OK
++audit_log,[..],[..]+00,SYSTEM,set_employee_status,,,,emp-alice:SUSPENDED,OK
++audit_log,[..],[..]+00,SYSTEM,google_directory_reconcile,,,,emp-bob:ARCHIVED_IN_DIRECTORY,OK
++audit_log,[..],[..]+00,SYSTEM,set_employee_status,,,,emp-bob:SUSPENDED,OK
++audit_log,[..],[..]+00,SYSTEM,google_directory_reconcile,,,,emp-carol:MISSING_FROM_DIRECTORY,OK
++audit_log,[..],[..]+00,SYSTEM,set_employee_status,,,,emp-carol:SUSPENDED,OK
++audit_log,[..],[..]+00,SYSTEM,google_directory_reconcile,,,,checked=7:suspended=3,OK
+-employees,emp-alice,alice@acme.test,Alice Chong,Engineering,ACTIVE,emp-mgr-a,f,[..]+00
+-employees,emp-bob,bob@acme.test,Bob Ismail,Engineering,ACTIVE,emp-mgr-a,f,[..]+00
+-employees,emp-carol,carol@acme.test,Carol Wong,Design,ACTIVE,emp-mgr-b,f,[..]+00
++employees,emp-alice,alice@acme.test,Alice Chong,Engineering,SUSPENDED,emp-mgr-a,f,[..]+00
++employees,emp-bob,bob@acme.test,Bob Ismail,Engineering,SUSPENDED,emp-mgr-a,f,[..]+00
++employees,emp-carol,carol@acme.test,Carol Wong,Design,SUSPENDED,emp-mgr-b,f,[..]+00

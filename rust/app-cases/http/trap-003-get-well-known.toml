@@ -1,0 +1,10 @@
+[request]
+method = "GET"
+path = "/.well-known/h%C3%A9llo%20w%C3%B6rld/mcp/employee"
+
+[response]
+status = 404
+optional_headers = []
+
+[response.headers]
+content-type = "text/plain; charset=utf-8"

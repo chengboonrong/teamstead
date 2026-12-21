@@ -1,0 +1,1 @@
+{"error":"validation_error","detail":"CSV import failed (no rows applied): Row 2: Invalid year: 1999; Row 3: entitled_days must be in 0.5-day increments.; Row 4: used_days cannot exceed entitled_days.; Row 5: employee_id and leave_type are required.; Row 7: invalid literal for int() with base 10: '20x7'; Row 6: unknown employee_id 'emp-nobody'"}

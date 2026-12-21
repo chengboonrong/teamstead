@@ -1,0 +1,2 @@
+db
++audit_log,[..],[..]+00,SYSTEM,oauth_code_replay,emp-alice,,127.0.0.1,rec-public-client,FORBIDDEN

@@ -1,0 +1,19 @@
+[request]
+method = "POST"
+path = "/mcp/employee"
+body = '{"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {"name": "preview_leave_request", "arguments": {"leave_type": "ANNUAL", "start_date": "2026-04-22", "end_date": "2026-04-22"}}}'
+
+[request.headers]
+accept = "application/json, text/event-stream"
+authorization = "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJlbXAtY2VvIiwiaXNzIjoiaHR0cDovL2hyLmV4YW1wbGUudGVzdCIsImF1ZCI6Imh0dHA6Ly9oci5leGFtcGxlLnRlc3QvbWNwL2VtcGxveWVlIiwic2NvcGUiOiJtY3A6ZW1wbG95ZWUiLCJpYXQiOjE3NjcyMjU2MDAsImV4cCI6NDEwMjQ0NDgwMH0.QLq5W-xc2A5d1VQbxcAMEWX4gAuELKhLnYwCQ24Y8oA"
+content-type = "application/json"
+
+[response]
+status = 200
+literal = ["body", "effects"]
+optional_headers = []
+
+[response.headers]
+cache-control = "no-cache, no-transform"
+content-type = "text/event-stream"
+x-accel-buffering = "no"

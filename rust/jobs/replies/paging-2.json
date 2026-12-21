@@ -1,0 +1,5 @@
+{"users": [
+  {"primaryEmail": "alice@acme.test"},
+  {"primaryEmail": "bob@acme.test"},
+  {"primaryEmail": "carol@acme.test", "suspended": true}
+]}

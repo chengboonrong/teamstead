@@ -1,0 +1,3 @@
+event: message
+data: {"jsonrpc":"2.0","id":1,"result":{"content":[{"type":"text","text":"400: start_date is not a valid calendar date: 2026-02-30"}],"isError":true}}
+

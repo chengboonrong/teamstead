@@ -1,0 +1,10 @@
+[request]
+method = "GET"
+path = "/oauth/stra%C3%9Fe/callback?state=rec-state-mcp&code=rec-google-code"
+
+[response]
+status = 404
+optional_headers = []
+
+[response.headers]
+content-type = "text/plain; charset=utf-8"

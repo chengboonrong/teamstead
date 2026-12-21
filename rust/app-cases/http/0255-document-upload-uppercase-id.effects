@@ -1,0 +1,8 @@
+db
++audit_log,[..],[..]+00,WEB_ROUTE,upload_leave_document,emp-alice,alice@acme.test,127.0.0.1,5eed0000-0000-8000-8000-00000000010e,OK
+-browser_sessions,bf49413943ce4aa17a0f3d4b859d34e1021d021a98acd67e9e0a6503f7f17596,emp-alice,[..]+00,,[..]+00,[..]+00
++browser_sessions,bf49413943ce4aa17a0f3d4b859d34e1021d021a98acd67e9e0a6503f7f17596,emp-alice,[..]+00,,[..]+00,[..]+00
++leave_documents,5eed0000-0000-8000-8000-00000000010e,leave-documents/emp-alice/5eed0000-0000-8000-8000-00000000010e.png,image/png,16,emp-alice,[..]+00
+-leave_requests,5eed0000-0000-8000-8000-00000000010e,emp-alice,COMPASSIONATE,2026-03-23,2026-03-23,f,1.0,Funeral,PENDING_DOCUMENT,MISSING,,,5eed0000-0000-8000-8000-00000000020e,[..]+00
++leave_requests,5eed0000-0000-8000-8000-00000000010e,emp-alice,COMPASSIONATE,2026-03-23,2026-03-23,f,1.0,Funeral,PENDING_APPROVAL,RECEIVED,,,5eed0000-0000-8000-8000-00000000020e,[..]+00
++file,leave-documents/emp-alice/5eed0000-0000-8000-8000-00000000010e.png,d9c9bcbbba3f78d5acb0e0223861c44f79e918c161d4ea7b571f5cc6df50797f

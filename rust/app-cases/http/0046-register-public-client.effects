@@ -1,0 +1,3 @@
+db
++audit_log,[..],[..]+00,SYSTEM,oauth_register,,,127.0.0.1,[..],OK
++oauth_clients,[..],Recorded DCR,{http://127.0.0.1/callback},"{authorization_code,refresh_token}",{code},none,,DCR,{},[..]+00,[..]+00

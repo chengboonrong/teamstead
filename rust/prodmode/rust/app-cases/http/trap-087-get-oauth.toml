@@ -1,0 +1,13 @@
+[request]
+method = "GET"
+path = "/oauth/google/callback?state=%F0%9F%91%8D%F0%9F%8F%BD%20thumbs&code=rec-google-code"
+
+[response]
+status = 400
+literal = ["effects"]
+optional_headers = []
+
+[response.headers]
+cache-control = "no-store"
+content-type = "application/json"
+pragma = "no-cache"

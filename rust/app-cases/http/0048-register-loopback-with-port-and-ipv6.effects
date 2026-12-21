@@ -1,0 +1,3 @@
+db
++audit_log,[..],[..]+00,SYSTEM,oauth_register,,,127.0.0.1,[..],OK
++oauth_clients,[..],,"{http://localhost:8080/cb,http://[::1]/cb}","{authorization_code,refresh_token}",{code},client_secret_basic,[..],DCR,{},[..]+00,[..]+00

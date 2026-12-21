@@ -1,0 +1,48 @@
+[package]
+name = "app"
+version = "0.1.0"
+edition = "2024"
+publish = false
+description = "HTTP server and jobs for Teamstead"
+license = "AGPL-3.0-only"
+
+[features]
+recording-isolation = []
+
+[[bin]]
+name = "teamstead"
+path = "src/main.rs"
+
+[dependencies]
+aws-lc-rs = "1"
+axum = "0.8"
+base64 = "0.23"
+chrono = { version = "0.4", features = ["serde"] }
+http-body = "1"
+crc32fast = "1"
+flate2 = { version = "1", default-features = false, features = ["zlib-rs"] }
+jsonwebtoken = { version = "12", features = ["aws_lc_rs"] }
+lettre = { version = "0.11.26", default-features = false, features = ["smtp-transport", "builder", "hostname", "rustls", "aws-lc-rs", "rustls-native-certs"] }
+libc = "0.2"
+reqwest = { version = "0.13.5", default-features = false, features = ["rustls", "form"] }
+rust_decimal = { version = "1", default-features = false, features = ["std", "serde"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["preserve_order", "raw_value", "float_roundtrip"] }
+socket2 = "0.6"
+sqlx = { version = "=0.9.1", default-features = false, features = [
+    "runtime-tokio", "postgres", "derive", "rust_decimal", "chrono", "uuid", "json",
+    "tls-rustls-aws-lc-rs-native-roots",
+] }
+tokio = { version = "1", features = ["macros", "net", "rt-multi-thread", "signal", "sync", "time"] }
+uuid = { version = "1", features = ["serde", "v4"] }
+
+[workspace]
+
+# Compare the foundation against Python in isolation (tests/foundation.py).
+[[example]]
+name = "foundation-check"
+path = "tests/support/foundation.rs"
+
+[[example]]
+name = "notifications-check"
+path = "tests/support/notifications.rs"

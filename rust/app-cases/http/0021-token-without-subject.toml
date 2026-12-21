@@ -1,0 +1,18 @@
+[request]
+method = "POST"
+path = "/mcp/employee"
+body = '{"jsonrpc": "2.0", "id": 1, "method": "tools/list"}'
+
+[request.headers]
+accept = "application/json, text/event-stream"
+authorization = "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIiLCJpc3MiOiJodHRwOi8vaHIuZXhhbXBsZS50ZXN0IiwiYXVkIjoiaHR0cDovL2hyLmV4YW1wbGUudGVzdC9tY3AvZW1wbG95ZWUiLCJzY29wZSI6Im1jcDplbXBsb3llZSIsImlhdCI6MTc2NzIyNTYwMCwiZXhwIjo0MTAyNDQ0ODAwfQ.Pc_cJAR6z1NTGu5rsIYZ2g2zqf6HfXNlO1Nwcjpzbgg"
+content-type = "application/json"
+
+[response]
+status = 401
+literal = ["effects"]
+optional_headers = []
+
+[response.headers]
+content-type = "application/json"
+www-authenticate = 'Bearer resource_metadata="http://hr.example.test/.well-known/oauth-protected-resource"'

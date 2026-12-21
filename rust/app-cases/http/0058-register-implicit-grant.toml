@@ -1,0 +1,16 @@
+[request]
+method = "POST"
+path = "/register"
+body = '{"redirect_uris": ["https://app.example.test/cb"], "grant_types": ["implicit"]}'
+
+[request.headers]
+content-type = "application/json"
+
+[response]
+status = 400
+optional_headers = []
+
+[response.headers]
+cache-control = "no-store"
+content-type = "application/json"
+pragma = "no-cache"

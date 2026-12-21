@@ -1,0 +1,11 @@
+db
++audit_log,[..],[..]+00,HR_ADMIN,admin_bulk_upload_payslips,emp-hr,hr.admin@acme.test,127.0.0.1,2026-12:count=2,OK
+-browser_sessions,160d64a7022bcb95b81679f4de5625d2e64b401dd38d098c70acf83492b26060,emp-hr,[..]+00,,[..]+00,[..]+00
++browser_sessions,160d64a7022bcb95b81679f4de5625d2e64b401dd38d098c70acf83492b26060,emp-hr,[..]+00,,[..]+00,[..]+00
++payslips,emp-alice,2026-12,2026-12-28,payslips/2026-12/emp-alice/b33d993e7d531bee3c074125a3b53c7e506b9c8a282219b553d2ccf336104e07.pdf,emp-hr,[..]+00
++payslips,emp-bob,2026-12,2026-12-28,payslips/2026-12/emp-bob/a9f6a24878bb24880fc737b9f0cd77026a06aeb7424e72b424d50977285abb4c.pdf,emp-hr,[..]+00
+-import_reviews,5eed0000-0000-8000-8000-000000000902,emp-hr,\x69015235c4df3251b662b9f39754293a4a7d0ac61faf8d832f1e993b9272d8b7,[..]+00
++audit_batch_members,[..],emp-alice,2026-12
++audit_batch_members,[..],emp-bob,2026-12
++file,payslips/2026-12/emp-alice/b33d993e7d531bee3c074125a3b53c7e506b9c8a282219b553d2ccf336104e07.pdf,b33d993e7d531bee3c074125a3b53c7e506b9c8a282219b553d2ccf336104e07
++file,payslips/2026-12/emp-bob/a9f6a24878bb24880fc737b9f0cd77026a06aeb7424e72b424d50977285abb4c.pdf,a9f6a24878bb24880fc737b9f0cd77026a06aeb7424e72b424d50977285abb4c

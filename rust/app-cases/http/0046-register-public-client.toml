@@ -1,0 +1,17 @@
+[request]
+method = "POST"
+path = "/register"
+body = '{"redirect_uris": ["http://127.0.0.1/callback"], "client_name": "Recorded DCR"}'
+
+[request.headers]
+content-type = "application/json"
+
+[response]
+status = 201
+literal = ["effects"]
+optional_headers = []
+
+[response.headers]
+cache-control = "no-store"
+content-type = "application/json"
+pragma = "no-cache"

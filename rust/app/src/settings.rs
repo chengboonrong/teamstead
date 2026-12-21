@@ -1,0 +1,353 @@
+//! Process environment only (ADR-012). Conversion to bounded integers belongs
+//! at the point of use, e.g. when binding a TCP port, not during validation.
+use std::{collections::HashMap, env, ffi::OsString, fmt, str::FromStr};
+
+pub const DEFAULT_ADMIN_URL: &str =
+    "postgresql://hr_admin:hr_admin_dev_password@localhost:5439/hr_leave";
+
+#[derive(Clone, PartialEq, Eq)]
+#[cfg_attr(test, derive(serde::Serialize))]
+pub struct Integer(String);
+
+impl Integer {
+    pub fn parse<T: FromStr>(&self) -> Result<T, T::Err> {
+        self.0.parse()
+    }
+}
+
+impl fmt::Display for Integer {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str(&self.0)
+    }
+}
+
+pub(crate) fn integer(raw: &str) -> Option<Integer> {
+    let text = raw.trim();
+    let negative = text.starts_with('-');
+    let mut digits = text.strip_prefix(['+', '-']).unwrap_or(text);
+    if let Some((whole, fraction)) = digits.split_once('.') {
+        if fraction.is_empty() || !fraction.bytes().all(|b| b == b'0') {
+            return None;
+        }
+        digits = whole;
+    }
+    if !digits.starts_with(|c: char| c.is_ascii_digit()) || digits.ends_with('_') {
+        return None;
+    }
+    // pydantic-core removes leading zeros (and their separators) before
+    // validating the remaining underscores. Thus 0__1 passes, 1__2 fails.
+    digits = digits.trim_start_matches(['0', '_']);
+    if digits.is_empty() {
+        return Some(Integer("0".into()));
+    }
+    if digits.contains("__") {
+        return None;
+    }
+    let cleaned = digits.replace('_', "");
+    // The cleaned text goes through the JSON integer parser a second time.
+    let unsigned = cleaned.strip_prefix('-').unwrap_or(&cleaned);
+    if unsigned.is_empty()
+        || unsigned.len() > 4300
+        || !unsigned.bytes().all(|b| b.is_ascii_digit())
+        || (unsigned.starts_with('0') && unsigned.len() > 1)
+        || (negative && cleaned.starts_with('-'))
+    {
+        return None;
+    }
+    Some(Integer(if unsigned == "0" {
+        "0".into()
+    } else if negative {
+        format!("-{cleaned}")
+    } else {
+        cleaned
+    }))
+}
+
+pub(crate) fn boolean(raw: &str) -> Option<bool> {
+    match raw.to_ascii_lowercase().as_str() {
+        "1" | "t" | "y" | "on" | "yes" | "true" => Some(true),
+        "0" | "f" | "n" | "no" | "off" | "false" => Some(false),
+        _ => None,
+    }
+}
+
+#[derive(Clone, serde::Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct OAuthClient {
+    pub client_id: String,
+    pub name: String,
+    pub redirect_uris: Vec<String>,
+}
+
+fn oauth_clients(raw: &str) -> Option<HashMap<String, OAuthClient>> {
+    let clients: Vec<OAuthClient> = serde_json::from_str(raw).ok()?;
+    let mut registry = HashMap::new();
+    for mut client in clients {
+        let id = &client.client_id;
+        if id.is_empty()
+            || id.len() > 255
+            || !id.bytes().all(|b| b.is_ascii_graphic() && b != b'*')
+            || client.name.trim().is_empty()
+            || client.name.chars().any(char::is_control)
+            || client.redirect_uris.is_empty()
+        {
+            return None;
+        }
+        for uri in &client.redirect_uris {
+            let url = reqwest::Url::parse(uri).ok()?;
+            let loopback = url.scheme() == "http"
+                && matches!(url.host_str(), Some("localhost" | "127.0.0.1" | "[::1]"));
+            if !(url.scheme() == "https" || loopback)
+                || uri.contains('*')
+                || !url.username().is_empty()
+                || url.password().is_some()
+                || url.fragment().is_some()
+                || url.as_str() != uri
+            {
+                return None;
+            }
+        }
+        client.redirect_uris.sort();
+        if registry.insert(id.clone(), client).is_some() {
+            return None;
+        }
+    }
+    (!registry.is_empty()).then_some(registry)
+}
+
+#[derive(Clone)]
+#[cfg_attr(test, derive(serde::Serialize))]
+pub struct Settings {
+    pub database_url: String,
+    pub admin_database_url: String,
+    pub token_secret: String,
+    pub token_issuer: String,
+    pub token_audience: String,
+    pub access_token_ttl_seconds: Integer,
+    pub refresh_token_ttl_seconds: Integer,
+    pub auth_code_ttl_seconds: Integer,
+    pub login_state_ttl_seconds: Integer,
+    pub browser_session_ttl_seconds: Integer,
+    pub session_cookie_name: String,
+    pub session_cookie_secure: bool,
+    pub dev_login_enabled: bool,
+    pub google_client_id: String,
+    pub google_client_secret: String,
+    pub google_workspace_domain: String,
+    pub google_authorization_endpoint: String,
+    pub google_token_endpoint: String,
+    pub google_jwks_uri: String,
+    pub google_directory_service_account_json: String,
+    pub google_directory_delegated_admin: String,
+    pub google_directory_users_url: String,
+    pub directory_reconcile_interval_seconds: Integer,
+    pub smtp_host: String,
+    pub smtp_port: Integer,
+    pub smtp_username: String,
+    pub smtp_password: String,
+    pub smtp_use_tls: bool,
+    pub smtp_from_email: String,
+    pub app_base_url: String,
+    pub storage_local_dir: String,
+    #[cfg_attr(test, serde(skip))]
+    pub oauth_clients: Option<HashMap<String, OAuthClient>>,
+    #[cfg_attr(test, serde(skip))]
+    pub trusted_ingress_ips: Vec<std::net::IpAddr>,
+    pub host: String,
+    pub port: Integer,
+}
+
+impl Settings {
+    pub fn from_env() -> Result<Self, String> {
+        Self::from_vars(env::vars_os())
+    }
+
+    pub(crate) fn from_vars(
+        vars: impl IntoIterator<Item = (OsString, OsString)>,
+    ) -> Result<Self, String> {
+        let vars: HashMap<_, _> = vars
+            .into_iter()
+            .filter_map(|(k, v)| Some((k.into_string().ok()?.to_lowercase(), v)))
+            .collect();
+        let value = |name: &str, default: &'static str| match vars.get(name) {
+            Some(raw) => raw
+                .to_str()
+                .ok_or_else(|| format!("invalid UTF-8 in {name}")),
+            None => Ok(default),
+        };
+        let int = |name: &str, default| {
+            integer(value(name, default)?).ok_or_else(|| format!("invalid integer for {name}"))
+        };
+        let flag = |name: &str, default| {
+            boolean(value(name, default)?).ok_or_else(|| format!("invalid boolean for {name}"))
+        };
+        Ok(Self {
+            oauth_clients: if value("app_profile", "")? == "production"
+                && vars.contains_key("oauth_clients")
+            {
+                Some(
+                    oauth_clients(value("oauth_clients", "")?)
+                        .ok_or("invalid production setting: OAUTH_CLIENTS")?,
+                )
+            } else {
+                None
+            },
+            database_url: value(
+                "database_url",
+                "postgresql://hr_app:hr_app_dev_password@localhost:5439/hr_leave",
+            )?
+            .into(),
+            admin_database_url: value("admin_database_url", DEFAULT_ADMIN_URL)?.into(),
+            token_secret: value(
+                "token_secret",
+                "dev-only-secret-change-in-production-32bytes!",
+            )?
+            .into(),
+            token_issuer: value("token_issuer", "http://localhost:8090")?.into(),
+            token_audience: value("token_audience", "http://localhost:8090/mcp/employee")?.into(),
+            access_token_ttl_seconds: int("access_token_ttl_seconds", "900")?,
+            refresh_token_ttl_seconds: int("refresh_token_ttl_seconds", "2592000")?,
+            auth_code_ttl_seconds: int("auth_code_ttl_seconds", "60")?,
+            login_state_ttl_seconds: int("login_state_ttl_seconds", "600")?,
+            browser_session_ttl_seconds: int("browser_session_ttl_seconds", "604800")?,
+            session_cookie_name: value("session_cookie_name", "hr_session")?.into(),
+            session_cookie_secure: flag("session_cookie_secure", "False")?,
+            dev_login_enabled: flag("dev_login_enabled", "False")?,
+            google_client_id: value("google_client_id", "")?.into(),
+            google_client_secret: value("google_client_secret", "")?.into(),
+            google_workspace_domain: value("google_workspace_domain", "")?.into(),
+            google_authorization_endpoint: value(
+                "google_authorization_endpoint",
+                "https://accounts.google.com/o/oauth2/v2/auth",
+            )?
+            .into(),
+            google_token_endpoint: value(
+                "google_token_endpoint",
+                "https://oauth2.googleapis.com/token",
+            )?
+            .into(),
+            google_jwks_uri: value(
+                "google_jwks_uri",
+                "https://www.googleapis.com/oauth2/v3/certs",
+            )?
+            .into(),
+            google_directory_service_account_json: value(
+                "google_directory_service_account_json",
+                "",
+            )?
+            .into(),
+            google_directory_delegated_admin: value("google_directory_delegated_admin", "")?.into(),
+            google_directory_users_url: value(
+                "google_directory_users_url",
+                "https://admin.googleapis.com/admin/directory/v1/users",
+            )?
+            .into(),
+            directory_reconcile_interval_seconds: int(
+                "directory_reconcile_interval_seconds",
+                "3600",
+            )?,
+            smtp_host: value("smtp_host", "")?.into(),
+            smtp_port: int("smtp_port", "587")?,
+            smtp_username: value("smtp_username", "")?.into(),
+            smtp_password: value("smtp_password", "")?.into(),
+            smtp_use_tls: flag("smtp_use_tls", "True")?,
+            smtp_from_email: value("smtp_from_email", "hr-leave@localhost")?.into(),
+            app_base_url: value("app_base_url", "")?.into(),
+            storage_local_dir: value("storage_local_dir", ".local-storage")?.into(),
+            trusted_ingress_ips: match value("trusted_ingress_ips", "")? {
+                "" => Vec::new(),
+                list => list
+                    .split(',')
+                    .map(|s| {
+                        s.trim()
+                            .parse::<std::net::IpAddr>()
+                            .map(|ip| ip.to_canonical())
+                            .ok()
+                            .filter(|ip| !ip.is_unspecified() && !ip.is_multicast())
+                            .ok_or("invalid TRUSTED_INGRESS_IPS")
+                    })
+                    .collect::<Result<_, _>>()?,
+            },
+            host: value("host", "0.0.0.0")?.into(),
+            port: int("port", "8000")?,
+        })
+    }
+
+    pub fn public_issuer(&self) -> &str {
+        if self.app_base_url.is_empty() {
+            &self.token_issuer
+        } else {
+            &self.app_base_url
+        }
+        .trim_end_matches('/')
+    }
+
+    pub fn mcp_resource_url(&self) -> String {
+        format!("{}/mcp/employee", self.public_issuer())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use serde_json::{Map, Value};
+
+    // Recorded by constructing Settings(_env_file=None) in each environment.
+    // The first row contains all defaults. Later rows store only differences,
+    // with Python ints rendered as decimal strings and validation errors as null.
+    #[test]
+    fn python_environments() -> Result<(), Box<dyn std::error::Error>> {
+        let mut defaults = Map::new();
+        for (i, line) in include_str!("../tests/settings.jsonl").lines().enumerate() {
+            let (vars, changes): (Map<String, Value>, Option<Map<String, Value>>) =
+                serde_json::from_str(line)?;
+            let inputs = vars
+                .iter()
+                .map(|(k, v)| (k.into(), v.as_str().unwrap_or_default().into()));
+            let result = Settings::from_vars(inputs);
+            let Some(changes) = changes else {
+                assert!(result.is_err(), "{vars:?}");
+                continue;
+            };
+            if i == 0 {
+                defaults = changes.clone();
+            }
+            let mut expected = defaults.clone();
+            expected.extend(changes);
+            let settings = result?;
+            let mut actual = serde_json::to_value(&settings)?;
+            actual["public_issuer"] = settings.public_issuer().into();
+            actual["mcp_resource_url"] = settings.mcp_resource_url().into();
+            assert_eq!(actual, Value::Object(expected), "{vars:?}");
+        }
+        assert!(!defaults.is_empty());
+        Ok(())
+    }
+
+    #[test]
+    fn ingress_requires_individual_addresses() -> Result<(), String> {
+        assert!(Settings::from_vars([])?.trusted_ingress_ips.is_empty());
+        for invalid in [
+            "*",
+            "0.0.0.0",
+            "::",
+            "127.0.0.1/8",
+            "localhost",
+            "127.0.0.1,",
+        ] {
+            let result = Settings::from_vars([("TRUSTED_INGRESS_IPS".into(), invalid.into())]);
+            assert_eq!(result.err().as_deref(), Some("invalid TRUSTED_INGRESS_IPS"));
+        }
+        Ok(())
+    }
+
+    #[test]
+    fn python_integer_size_limit() {
+        let digits = "9".repeat(4300);
+        assert_eq!(
+            integer(&digits).map(|n| n.to_string()),
+            Some(digits.clone())
+        );
+        assert!(integer(&format!("{digits}9")).is_none());
+    }
+}

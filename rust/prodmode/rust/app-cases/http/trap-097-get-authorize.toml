@@ -1,0 +1,14 @@
+[request]
+method = "GET"
+path = "/authorize?client_id=rec-public-client&redirect_uri=http%3A%2F%2F127.0.0.1%3A41000%2Fcallback&response_type=code&code_challenge=13QMMIJtH9CDpRlj-SUHoYAaIEVxRWBOdnaTwlvDJVY&code_challenge_method=S256&state=client-state-2&scope=h%C3%A9llo%20w%C3%B6rld&resource=https%3A%2F%2Fhr.example.test%2Fportal%2Fmcp%2Femployee"
+
+[response]
+status = 302
+literal = ["header location", "header set-cookie"]
+optional_headers = []
+
+[response.headers]
+cache-control = "no-store"
+location = "https://accounts.google.com/o/oauth2/v2/auth?client_id=recording.apps.googleusercontent.com&redirect_uri=https%3A%2F%2Fhr.example.test%2Fportal%2Foauth%2Fgoogle%2Fcallback&response_type=code&scope=openid+email&[..]&[..]&prompt=select_account&hd=acme.test"
+pragma = "no-cache"
+set-cookie = "__Host-hr_login=[..]; HttpOnly; Max-Age=600; Path=/; SameSite=lax; Secure"

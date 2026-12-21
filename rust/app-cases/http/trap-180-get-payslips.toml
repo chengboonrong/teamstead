@@ -1,0 +1,18 @@
+[request]
+method = "GET"
+path = "/payslips/%E6%97%A5%E6%9C%AC%E8%AA%9E"
+
+[request.headers]
+cookie = "hr_session=rec-session-alice"
+
+[response]
+status = 403
+literal = ["effects"]
+optional_headers = []
+
+[response.headers]
+cache-control = "no-store"
+content-type = "application/json"
+pragma = "no-cache"
+referrer-policy = "same-origin"
+x-content-type-options = "nosniff"

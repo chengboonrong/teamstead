@@ -1,0 +1,3 @@
+db
++audit_log,[..],[..]+00,MCP_TOOL,preview_leave_request,emp-alice,alice@acme.test,127.0.0.1,[..],OK
++leave_previews,[..],emp-alice,SICK,2026-04-22,2026-04-22,f,1.0,t,[..]+00,[..]+00,13.0

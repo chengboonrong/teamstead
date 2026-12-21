@@ -1,0 +1,2 @@
+db
++audit_log,[..],[..]+00,MCP_TOOL,submit_leave_request,emp-alice,alice@acme.test,127.0.0.1,[..],OK

@@ -1,0 +1,132 @@
+name: teamstead
+
+x-runtime: &runtime
+  image: ${TEAMSTEAD_IMAGE:?use a reviewed application image}
+  restart: unless-stopped
+  depends_on:
+    migrate:
+      condition: service_completed_successfully
+
+x-db: &db
+  APP_PROFILE: production
+  DATABASE_URL: postgresql://hr_app:${HR_APP_PASSWORD:?required}@postgres:5432/teamstead
+  GOOGLE_WORKSPACE_DOMAIN: ${GOOGLE_WORKSPACE_DOMAIN:?required}
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: teamstead
+      POSTGRES_USER: hr_admin
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?required}
+      HR_APP_PASSWORD: ${HR_APP_PASSWORD:?required}
+    volumes:
+      - database:/var/lib/postgresql/data
+      - ./init.sql:/docker-entrypoint-initdb.d/01-role.sql:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "hr_admin", "-d", "teamstead"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  migrate:
+    image: ${TEAMSTEAD_IMAGE:?required}
+    command: ["migrate"]
+    environment:
+      APP_PROFILE: production
+      ADMIN_DATABASE_URL: postgresql://hr_admin:${POSTGRES_PASSWORD:?required}@postgres:5432/teamstead
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  app:
+    <<: *runtime
+    command: ["serve"]
+    environment:
+      <<: *db
+      OAUTH_CLIENTS: ${OAUTH_CLIENTS:?approved client registry required}
+      TRUSTED_INGRESS_IPS: ${NETWORK_GATEWAY_IP:-172.30.247.254}
+      TOKEN_ISSUER: https://${PUBLIC_HOST:?public DNS name required}
+      APP_BASE_URL: https://${PUBLIC_HOST:?required}
+      TOKEN_SECRET: ${TOKEN_SECRET:?required}
+      DEV_LOGIN_ENABLED: "false"
+      SESSION_COOKIE_SECURE: "true"
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:?required}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:?required}
+      SMTP_HOST: ${SMTP_HOST:?required}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USE_TLS: "true"
+      SMTP_USERNAME: ${SMTP_USERNAME:?required}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:?required}
+      SMTP_FROM_EMAIL: ${SMTP_FROM_EMAIL:?required}
+      STORAGE_LOCAL_DIR: /data/storage
+    volumes:
+      - files:/data/storage
+
+  reconcile:
+    <<: *runtime
+    # Forward TERM to the hourly job even while it sleeps.
+    init: true
+    command: ["reconcile", "--interval-seconds", "3600"]
+    environment:
+      <<: *db
+      GOOGLE_DIRECTORY_DELEGATED_ADMIN: ${GOOGLE_DIRECTORY_DELEGATED_ADMIN:?required}
+      GOOGLE_DIRECTORY_SERVICE_ACCOUNT_JSON: /run/secrets/directory
+    secrets: [directory]
+
+  gateway:
+    image: nginx:stable-alpine
+    networks:
+      default:
+        ipv4_address: ${NETWORK_GATEWAY_IP:-172.30.247.254}
+    restart: unless-stopped
+    depends_on:
+      app:
+        condition: service_started
+    # Probe the private app from the gateway. The scratch image has no shell.
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-T", "2", "-O", "/dev/null", "http://app:8000/health"]
+      interval: 10s
+      start_interval: 2s
+      start_period: 20s
+      timeout: 3s
+      retries: 3
+    ports: ["443:443"]
+    environment:
+      PUBLIC_HOST: ${PUBLIC_HOST:?required}
+      NGINX_ENVSUBST_FILTER: "^PUBLIC_HOST$$"
+    configs:
+      - source: origin
+        target: /etc/nginx/origin.js
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./nginx.conf.template:/etc/nginx/templates/default.conf.template:ro
+      - ${TLS_DIR:?directory with fullchain.pem and privkey.pem}:/etc/tls:ro
+
+# The gateway needs the original fields. The standard nginx Origin variable
+# conflates a missing field with an empty one.
+configs:
+  origin:
+    content: |
+      function invalid(r) {
+          const origins = r.rawHeadersIn.filter(pair => pair[0].toLowerCase() === 'origin');
+          if (origins.length === 0) return '0';
+          return origins.length === 1 && origins[0][1] === 'https://' + r.variables.host ? '0' : '1';
+      }
+
+      export default { invalid };
+
+networks:
+  default:
+    ipam:
+      config:
+        - subnet: ${NETWORK_SUBNET:-172.30.247.0/24}
+          ip_range: ${NETWORK_IP_RANGE:-172.30.247.0/25}
+
+secrets:
+  directory:
+    file: ${DIRECTORY_KEY_FILE:?absolute path outside the repository}
+volumes:
+  database:
+  files:

@@ -1,0 +1,20 @@
+[request]
+method = "POST"
+path = "/leave/5eed0000-0000-8000-8000-00000000010e/document"
+body_base64 = "LS1yZWMtYm91bmRhcnktN2QyZg0KQ29udGVudC1EaXNwb3NpdGlvbjogZm9ybS1kYXRhOyBuYW1lPSJmaWxlIjsgZmlsZW5hbWU9ImRvYy5wZGYiDQpDb250ZW50LVR5cGU6IGFwcGxpY2F0aW9uL29jdGV0LXN0cmVhbQ0KDQolUERGLTEuNAolIGRvYwolJUVPRgoNCi0tcmVjLWJvdW5kYXJ5LTdkMmYtLQ0K"
+
+[request.headers]
+content-type = "multipart/form-data; boundary=rec-boundary-7d2f"
+cookie = "hr_session=rec-session-alice"
+
+[response]
+status = 403
+literal = ["effects"]
+optional_headers = []
+
+[response.headers]
+cache-control = "no-store"
+content-type = "application/json"
+pragma = "no-cache"
+referrer-policy = "same-origin"
+x-content-type-options = "nosniff"

@@ -1,0 +1,11 @@
+[request]
+method = "GET"
+path = "/token"
+
+[response]
+status = 405
+optional_headers = []
+
+[response.headers]
+allow = "POST"
+content-type = "text/plain; charset=utf-8"

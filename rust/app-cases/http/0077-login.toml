@@ -1,0 +1,13 @@
+[request]
+method = "GET"
+path = "/login"
+
+[response]
+status = 302
+literal = ["header location"]
+optional_headers = []
+
+[response.headers]
+cache-control = "no-store"
+location = "https://accounts.google.com/o/oauth2/v2/auth?client_id=recording.apps.googleusercontent.com&redirect_uri=http%3A%2F%2Fhr.example.test%2Foauth%2Fgoogle%2Fcallback&response_type=code&scope=openid+email&[..]&[..]&prompt=select_account&hd=acme.test"
+pragma = "no-cache"

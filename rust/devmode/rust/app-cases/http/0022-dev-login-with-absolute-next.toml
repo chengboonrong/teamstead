@@ -1,0 +1,18 @@
+[request]
+method = "POST"
+path = "/dev/login"
+body = "employee_id=emp-bob&next=https%3A%2F%2Fevil.example.test%2F"
+
+[request.headers]
+content-type = "application/x-www-form-urlencoded"
+
+[response]
+status = 303
+literal = ["header set-cookie"]
+optional_headers = []
+
+[response.headers]
+cache-control = "no-store"
+location = "/"
+pragma = "no-cache"
+set-cookie = "hr_session=[..]; HttpOnly; Max-Age=604800; Path=/; SameSite=lax"

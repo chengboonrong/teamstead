@@ -1,0 +1,125 @@
+{
+  "schema": "rust-anything/app-cases@1",
+  "name": "app",
+  "run": [
+    "sh",
+    "env.sh",
+    "sh",
+    "original.sh"
+  ],
+  "normalize": [
+    "timestamps"
+  ],
+  "normalizers": {
+    "jwt": "\\beyJ[A-Za-z0-9_-]+\\.eyJ[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+",
+    "uuid4": "\\b[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\\b"
+  },
+  "timeout_secs": 30,
+  "effects": {
+    "http": true,
+    "http_responses": [
+      {
+        "method": "POST",
+        "path": "/token",
+        "status": 200,
+        "content_type": "application/json",
+        "body": "{\"access_token\":\"rec-directory-token\",\"expires_in\":3599,\"token_type\":\"Bearer\"}\n"
+      },
+      {
+        "method": "POST",
+        "path": "/token-rejected",
+        "status": 401
+      },
+      {
+        "method": "POST",
+        "path": "/token-empty",
+        "status": 200,
+        "content_type": "application/json",
+        "body": "{}"
+      },
+      {
+        "method": "GET",
+        "path": "/all-active/users",
+        "status": 200,
+        "content_type": "application/json",
+        "body": "{\"users\": [\n  {\"primaryEmail\": \"ceo@acme.test\"},\n  {\"primaryEmail\": \"HR.Admin@acme.test\"},\n  {\"primaryEmail\": \"priya.nair@acme.test\", \"aliases\": [\"mgr.a@acme.test\"]},\n  {\"primaryEmail\": \"mgr.b@acme.test\", \"suspended\": false},\n  {\"primaryEmail\": \"alice@acme.test\", \"archived\": false},\n  {\"primaryEmail\": \" bob@acme.test \"},\n  {\"primaryEmail\": \"carol@acme.test\"},\n  {\"primaryEmail\": \"sam@acme.test\"}\n]}\n"
+      },
+      {
+        "method": "GET",
+        "path": "/deactivations/users",
+        "status": 200,
+        "content_type": "application/json",
+        "body": "{\"users\": [\n  {\"primaryEmail\": \"ceo@acme.test\"},\n  {\"primaryEmail\": \"hr.admin@acme.test\"},\n  {\"primaryEmail\": \"mgr.a@acme.test\"},\n  {\"primaryEmail\": \"mgr.b@acme.test\"},\n  {\"primaryEmail\": \"alice@acme.test\", \"suspended\": true},\n  {\"primaryEmail\": \"bob@acme.test\", \"archived\": true},\n  {\"primaryEmail\": \"someone.else@acme.test\"}\n]}\n"
+      },
+      {
+        "method": "GET",
+        "path": "/paging/users?*rec-page-2*",
+        "status": 200,
+        "content_type": "application/json",
+        "body": "{\"users\": [\n  {\"primaryEmail\": \"alice@acme.test\"},\n  {\"primaryEmail\": \"bob@acme.test\"},\n  {\"primaryEmail\": \"carol@acme.test\", \"suspended\": true}\n]}\n"
+      },
+      {
+        "method": "GET",
+        "path": "/paging/users",
+        "status": 200,
+        "content_type": "application/json",
+        "body": "{\"users\": [\n  {\"primaryEmail\": \"ceo@acme.test\"},\n  {\"primaryEmail\": \"hr.admin@acme.test\"},\n  {\"primaryEmail\": \"mgr.a@acme.test\"},\n  {\"primaryEmail\": \"mgr.b@acme.test\"}\n], \"nextPageToken\": \"rec-page-2\"}\n"
+      },
+      {
+        "method": "GET",
+        "path": "/partial/users?*rec-partial-2*",
+        "status": 200,
+        "content_type": "application/json",
+        "body": "{\"users\": [\n  {\"primaryEmail\": \"alice@acme.test\"},\n  {\"suspended\": true}\n]}\n"
+      },
+      {
+        "method": "GET",
+        "path": "/partial/users",
+        "status": 200,
+        "content_type": "application/json",
+        "body": "{\"users\": [\n  {\"primaryEmail\": \"ceo@acme.test\"},\n  {\"primaryEmail\": \"hr.admin@acme.test\"},\n  {\"primaryEmail\": \"mgr.a@acme.test\"},\n  {\"primaryEmail\": \"mgr.b@acme.test\"}\n], \"nextPageToken\": \"rec-partial-2\"}\n"
+      },
+      {
+        "method": "GET",
+        "path": "/last-hr-admin/users",
+        "status": 200,
+        "content_type": "application/json",
+        "body": "{\"users\": [\n  {\"primaryEmail\": \"ceo@acme.test\"},\n  {\"primaryEmail\": \"hr.admin@acme.test\", \"suspended\": true},\n  {\"primaryEmail\": \"mgr.a@acme.test\"},\n  {\"primaryEmail\": \"mgr.b@acme.test\"},\n  {\"primaryEmail\": \"alice@acme.test\"},\n  {\"primaryEmail\": \"bob@acme.test\"},\n  {\"primaryEmail\": \"carol@acme.test\"}\n]}\n"
+      },
+      {
+        "method": "GET",
+        "path": "/empty/users",
+        "status": 200,
+        "content_type": "application/json",
+        "body": "{\"users\": []}\n"
+      },
+      {
+        "method": "GET",
+        "path": "/error/users",
+        "status": 500
+      }
+    ],
+    "db_reset": "sh reset.sh",
+    "db_dump": "sh ../recording/db.sh dump"
+  },
+  "recorded": [
+    "reconcile-all-active",
+    "reconcile-deactivations",
+    "reconcile-paging",
+    "reconcile-empty-directory",
+    "reconcile-directory-error",
+    "reconcile-token-rejected",
+    "reconcile-token-without-access-token",
+    "reconcile-without-service-account",
+    "reconcile-without-delegated-admin",
+    "reconcile-unknown-option",
+    "reconcile-with-interval",
+    "reconcile-interval-not-a-number",
+    "reconcile-token-transport-error",
+    "reconcile-directory-transport-error",
+    "reconcile-partial-page",
+    "reconcile-last-hr-admin",
+    "seed-empty-database",
+    "seed-seeded-database"
+  ]
+}

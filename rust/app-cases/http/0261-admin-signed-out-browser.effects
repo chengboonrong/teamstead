@@ -1,0 +1,2 @@
+db
++audit_log,[..],[..]+00,HR_ADMIN,admin_dashboard,,,127.0.0.1,,LOGIN_REQUIRED

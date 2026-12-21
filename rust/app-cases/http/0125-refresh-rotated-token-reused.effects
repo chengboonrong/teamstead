@@ -1,0 +1,6 @@
+db
++audit_log,[..],[..]+00,SYSTEM,oauth_token_refresh,emp-alice,,127.0.0.1,rec-public-client,FORBIDDEN
+-oauth_refresh_tokens,29b15563f51c22d0ea7016596a67d3b81236a4b1820ef474d8466d7053ceca12,5eed0000-0000-8000-8000-000000000302,emp-alice,rec-public-client,mcp:employee,[..]+00,[..]+00,,fc870de39b8152451b5f900351606b5b07878a668c001dc3f77df7df81e69c30,[..]+00
++oauth_refresh_tokens,29b15563f51c22d0ea7016596a67d3b81236a4b1820ef474d8466d7053ceca12,5eed0000-0000-8000-8000-000000000302,emp-alice,rec-public-client,mcp:employee,[..]+00,[..]+00,[..]+00,fc870de39b8152451b5f900351606b5b07878a668c001dc3f77df7df81e69c30,[..]+00
+-oauth_refresh_tokens,fc870de39b8152451b5f900351606b5b07878a668c001dc3f77df7df81e69c30,5eed0000-0000-8000-8000-000000000302,emp-alice,rec-public-client,mcp:employee,[..]+00,,,,[..]+00
++oauth_refresh_tokens,fc870de39b8152451b5f900351606b5b07878a668c001dc3f77df7df81e69c30,5eed0000-0000-8000-8000-000000000302,emp-alice,rec-public-client,mcp:employee,[..]+00,,[..]+00,,[..]+00

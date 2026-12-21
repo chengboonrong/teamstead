@@ -1,0 +1,10 @@
+[request]
+method = "GET"
+path = "/.well-known/oauth-protected-resource/mcp/employee"
+
+[response]
+status = 200
+optional_headers = []
+
+[response.headers]
+content-type = "application/json"

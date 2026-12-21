@@ -1,0 +1,12 @@
+[request]
+method = "GET"
+path = "/authorize?client_id=rec-dev-client&redirect_uri=https%3A%2F%2Fclient.example.test%2Fcb%3Ftenant%3Dacme&response_type=code&code_challenge=h%C3%A9llo%20w%C3%B6rld&code_challenge_method=S256&state=client-state-2"
+
+[response]
+status = 400
+optional_headers = []
+
+[response.headers]
+cache-control = "no-store"
+content-type = "application/json"
+pragma = "no-cache"

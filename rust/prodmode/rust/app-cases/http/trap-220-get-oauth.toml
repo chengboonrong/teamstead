@@ -1,0 +1,13 @@
+[request]
+method = "GET"
+path = "/oauth/google/callback?state=rec-state-mcp&code=%C4%B0stanbul"
+
+[response]
+status = 400
+literal = ["effects"]
+optional_headers = []
+
+[response.headers]
+cache-control = "no-store"
+content-type = "application/json"
+pragma = "no-cache"

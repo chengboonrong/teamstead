@@ -1,0 +1,3 @@
+event: message
+data: {"jsonrpc":"2.0","id":1,"result":{"content":[{"type":"text","text":"400: Requested dates overlap with an existing pending or approved leave request."}],"isError":true}}
+

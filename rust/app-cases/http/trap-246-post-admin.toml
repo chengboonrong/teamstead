@@ -1,0 +1,16 @@
+[request]
+method = "POST"
+path = "/admin/h%C3%A9llo%20w%C3%B6rld/import-csv"
+body = "x"
+
+[request.headers]
+accept = "application/json"
+content-type = "multipart/form-data"
+cookie = "hr_session=rec-session-hr"
+
+[response]
+status = 404
+optional_headers = []
+
+[response.headers]
+content-type = "text/plain; charset=utf-8"

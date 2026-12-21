@@ -1,0 +1,16 @@
+[request]
+method = "POST"
+path = "/token"
+body = "grant_type=authorization_code&code=rec-code-nope&redirect_uri=https%3A%2F%2Fkeys.example.invalid%2Fcb&code_verifier=rec-verifier-0123456789-abcdefghijklmnopqrstuvwxyz&client_id=https%3A%2F%2Fkeys.example.invalid%2Foauth%2Fclient.json"
+
+[request.headers]
+content-type = "application/x-www-form-urlencoded"
+
+[response]
+status = 401
+optional_headers = []
+
+[response.headers]
+cache-control = "no-store"
+content-type = "application/json"
+pragma = "no-cache"

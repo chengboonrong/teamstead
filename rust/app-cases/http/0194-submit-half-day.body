@@ -1,0 +1,3 @@
+event: message
+data: {"jsonrpc":"2.0","id":1,"result":{"content":[{"type":"text","text":"{\"request_id\":\"[..]\",\"status\":\"PENDING_APPROVAL\",\"leave_type\":\"Annual Leave\",\"start_date\":\"2026-05-04\",\"end_date\":\"2026-05-04\",\"half_day\":true,\"working_days\":\"0.5\",\"reason\":null,\"document_status\":null,\"upload_url\":null}"}],"structuredContent":{"request_id":"[..]","status":"PENDING_APPROVAL","leave_type":"Annual Leave","start_date":"2026-05-04","end_date":"2026-05-04","half_day":true,"working_days":"0.5","reason":null,"document_status":null,"upload_url":null},"isError":false}}
+

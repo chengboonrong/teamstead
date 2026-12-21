@@ -1,0 +1,2 @@
+db
++audit_log,[..],[..]+00,MCP_TOOL,list_pending_team_leave,emp-mgr-a,mgr.a@acme.test,127.0.0.1,emp-mgr-a,OK

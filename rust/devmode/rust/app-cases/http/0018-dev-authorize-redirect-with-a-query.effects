@@ -1,0 +1,4 @@
+db
++audit_log,[..],[..]+00,WEB_ROUTE,dev_oauth_authorize,emp-mgr-a,mgr.a@acme.test,127.0.0.1,rec-dev-client,OK
++oauth_authorization_codes,[..],rec-dev-client,emp-mgr-a,https://client.example.test/cb?tenant=acme,13QMMIJtH9CDpRlj-SUHoYAaIEVxRWBOdnaTwlvDJVY,S256,mcp:employee,http://hr.example.test/mcp/employee,[..]+00,,[..]+00
+-oauth_login_states,1d56b6d43e99d4bde696fb20a4a4c0b72e3e3280c1a3aa3dc129baa188cc1912,rec-nonce-dev,MCP_OAUTH,rec-dev-client,https://client.example.test/cb?tenant=acme,dev-state-7,13QMMIJtH9CDpRlj-SUHoYAaIEVxRWBOdnaTwlvDJVY,S256,mcp:employee,http://hr.example.test/mcp/employee,,[..]+00,[..]+00

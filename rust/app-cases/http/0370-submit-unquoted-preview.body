@@ -1,0 +1,3 @@
+event: message
+data: {"jsonrpc":"2.0","id":1,"result":{"content":[{"type":"text","text":"400: Leave terms changed since the preview; please preview the leave request again."}],"isError":true}}
+

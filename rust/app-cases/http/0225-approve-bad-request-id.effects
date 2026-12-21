@@ -1,0 +1,2 @@
+db
++audit_log,[..],[..]+00,MCP_TOOL,approve_leave_request,emp-mgr-a,mgr.a@acme.test,127.0.0.1,,VALIDATION_ERROR

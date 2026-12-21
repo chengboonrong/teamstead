@@ -1,0 +1,13 @@
+[request]
+method = "GET"
+path = "/authorize?client_id=rec-basic-client&redirect_uri=https%3A%2F%2Fclient.example.test%2Fcb&response_type=code&code_challenge=13QMMIJtH9CDpRlj-SUHoYAaIEVxRWBOdnaTwlvDJVY&code_challenge_method=S256&state=client-state-2"
+
+[response]
+status = 200
+literal = ["body"]
+optional_headers = []
+
+[response.headers]
+cache-control = "no-store"
+content-type = "text/html; charset=utf-8"
+pragma = "no-cache"

@@ -1,0 +1,20 @@
+[request]
+method = "POST"
+path = "/token"
+body = """
+naïve café 👍🏽
+second line
+"""
+
+[request.headers]
+authorization = "Basic %%%"
+content-type = "application/x-www-form-urlencoded"
+
+[response]
+status = 400
+optional_headers = []
+
+[response.headers]
+cache-control = "no-store"
+content-type = "application/json"
+pragma = "no-cache"

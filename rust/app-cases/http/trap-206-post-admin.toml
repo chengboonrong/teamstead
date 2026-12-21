@@ -1,0 +1,15 @@
+[request]
+method = "POST"
+path = "/admin/h%C3%A9llo%20w%C3%B6rld"
+body = "csrf_token=12f2a8f75f6c47bd8089d58d568f2bf651aeb2b779785a2c393de67c379f5972&employee_id=emp-eli&work_email=eli%40acme.test&full_name=Eli+O%27Neil+%3COps%3E&department=Finance&status=active&is_hr_admin=yes"
+
+[request.headers]
+content-type = "application/x-www-form-urlencoded"
+cookie = "hr_session=rec-session-hr"
+
+[response]
+status = 404
+optional_headers = []
+
+[response.headers]
+content-type = "text/plain; charset=utf-8"

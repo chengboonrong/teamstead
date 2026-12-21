@@ -1,0 +1,623 @@
+[[waive]]
+adr = "ADR-027"
+date = "2026-12-19"
+reason = "Separate jobs manifest only. Keep `jobs/reconcile-all-active` in CI."
+items = ["env:DIRECTORY_RECONCILE_INTERVAL_SECONDS", "export:src/hr_leave_mcp/config.py#Settings", "export:src/hr_leave_mcp/config.py#Settings.database_url", "export:src/hr_leave_mcp/config.py#Settings.directory_reconcile_interval_seconds", "export:src/hr_leave_mcp/config.py#get_settings", "export:src/hr_leave_mcp/db.py#Database.close", "flag:src/hr_leave_mcp/reconcile_job.py#--once"]
+
+[[waive]]
+adr = "ADR-028"
+date = "2026-12-19"
+reason = "Separate jobs manifest only. Keep `jobs/reconcile-paging` in CI."
+items = ["env:GOOGLE_DIRECTORY_DELEGATED_ADMIN", "env:GOOGLE_DIRECTORY_SERVICE_ACCOUNT_JSON", "env:GOOGLE_DIRECTORY_USERS_URL", "export:src/hr_leave_mcp/config.py#Settings.google_directory_delegated_admin", "export:src/hr_leave_mcp/config.py#Settings.google_directory_service_account_json", "export:src/hr_leave_mcp/config.py#Settings.google_directory_users_url"]
+
+[[waive]]
+adr = "ADR-029"
+date = "2026-12-19"
+reason = "Separate jobs manifest only. Keep `jobs/seed-empty-database` in CI."
+items = ["env:STORAGE_LOCAL_DIR", "export:src/hr_leave_mcp/config.py#Settings.storage_local_dir", "export:src/hr_leave_mcp/seed.py#main", "export:src/hr_leave_mcp/seed.py#seed_synthetic_data", "export:src/hr_leave_mcp/storage.py#build_synthetic_pdf"]
+
+[[waive]]
+adr = "ADR-030"
+date = "2026-12-19"
+reason = "Separate jobs manifest only. Keep `jobs/reconcile-deactivations` in CI."
+items = ["export:src/hr_leave_mcp/directory_reconcile.py#DirectoryReconcileService.run_once", "export:src/hr_leave_mcp/directory_reconcile.py#GOOGLE_DIRECTORY_READONLY_SCOPE", "export:src/hr_leave_mcp/directory_reconcile.py#GoogleAdminSDKDirectoryClient.fetch_user_states", "export:src/hr_leave_mcp/directory_reconcile.py#ReconcileResult", "export:src/hr_leave_mcp/directory_reconcile.py#ReconcileResult.checked_active_count", "export:src/hr_leave_mcp/directory_reconcile.py#ReconcileResult.suspended_employee_ids", "export:src/hr_leave_mcp/directory_reconcile.py#ReconcileResult.unchanged_count", "export:src/hr_leave_mcp/directory_reconcile.py#build_directory_client_from_settings", "export:src/hr_leave_mcp/directory_reconcile.py#logger"]
+
+[[waive]]
+adr = "ADR-031"
+date = "2026-12-19"
+reason = "Separate jobs manifest only. Keep `jobs/reconcile-empty-directory` in CI."
+items = ['error:src/hr_leave_mcp/directory_reconcile.py#DirectoryReconcileService.run_once:raise ReconcileSafetyError( "Google Directory returned zero ', "export:src/hr_leave_mcp/directory_reconcile.py#ReconcileSafetyError"]
+
+[[waive]]
+adr = "ADR-032"
+date = "2026-12-19"
+reason = "Separate jobs manifest only. Keep `jobs/reconcile-token-rejected` in CI."
+items = ['error:src/hr_leave_mcp/directory_reconcile.py#GoogleAdminSDKDirectoryClient._mint_ephemeral_access_token:raise DirectoryFetchError( f"Google token exchange returned ', "export:src/hr_leave_mcp/directory_reconcile.py#DirectoryFetchError"]
+
+[[waive]]
+adr = "ADR-033"
+date = "2026-12-19"
+reason = "Separate dev mode manifest only. Keep `devmode/0030-submit-without-smtp` in CI."
+items = ["export:src/hr_leave_mcp/notifications.py#LoggingEmailTransport.send", "export:src/hr_leave_mcp/notifications.py#logger"]
+
+[[waive]]
+adr = "ADR-034"
+date = "2026-12-19"
+reason = "Separate dev mode manifest only. Keep `devmode/0004-authorize-picker` in CI."
+items = ["export:src/hr_leave_mcp/oauth.py#OAuthService.start_dev_mcp_authorization"]
+
+[[waive]]
+adr = "ADR-035"
+date = "2026-12-19"
+reason = "Separate dev mode manifest only. Keep `devmode/0008-dev-authorize` in CI."
+items = ["export:src/hr_leave_mcp/oauth.py#OAuthService.complete_dev_mcp_authorization"]
+
+[[waive]]
+adr = "ADR-036"
+date = "2026-12-19"
+reason = "Separate dev mode manifest only. Keep `devmode/0020-dev-login` in CI."
+items = ["export:src/hr_leave_mcp/oauth.py#OAuthService.create_dev_browser_session"]
+
+[[waive]]
+adr = "ADR-037"
+date = "2026-12-19"
+reason = "Separate jobs manifest only. Keep `jobs/reconcile-with-interval` in CI."
+items = ["error:src/hr_leave_mcp/reconcile_job.py#(module):raise SystemExit(main())", "export:src/hr_leave_mcp/reconcile_job.py#logger", "export:src/hr_leave_mcp/reconcile_job.py#main", "flag:src/hr_leave_mcp/reconcile_job.py#--interval-seconds"]
+
+[[waive]]
+adr = "ADR-038"
+date = "2026-12-19"
+reason = "Separate dev mode manifest only. Keep `devmode/0032-payslip-absolute-key` in CI."
+items = ['error:src/hr_leave_mcp/storage.py#LocalPrivateStorage._safe_path:raise InvalidObjectKeyError("Invalid object storage key.")', "export:src/hr_leave_mcp/storage.py#InvalidObjectKeyError"]
+
+[[waive]]
+adr = "ADR-039"
+date = "2026-12-19"
+reason = "Separate dev mode manifest only. Keep `devmode/0031-admin-cancel-own-approved-leave` in CI."
+items = ["error:src/hr_leave_mcp/admin_domain.py#HRAdminDomainService.cancel_leave_request_as_hr:raise ForbiddenError()~2"]
+
+[[waive]]
+adr = "ADR-040"
+date = "2026-12-19"
+reason = "Separate jobs manifest only. Keep `jobs/reconcile-without-service-account` in CI."
+items = ['error:src/hr_leave_mcp/directory_reconcile.py#GoogleAdminSDKDirectoryClient._load_service_account:raise DirectoryFetchError( "GOOGLE_DIRECTORY_SERVICE_ACCOUNT']
+
+[[waive]]
+adr = "ADR-041"
+date = "2026-12-19"
+reason = "Separate jobs manifest only. Keep `jobs/reconcile-without-delegated-admin` in CI."
+items = ['error:src/hr_leave_mcp/directory_reconcile.py#GoogleAdminSDKDirectoryClient._mint_ephemeral_access_token:raise DirectoryFetchError( "GOOGLE_DIRECTORY_DELEGATED_ADMIN']
+
+[[waive]]
+adr = "ADR-042"
+date = "2026-12-19"
+reason = "Separate jobs manifest only. Keep `jobs/reconcile-token-transport-error` in CI."
+items = ['error:src/hr_leave_mcp/directory_reconcile.py#GoogleAdminSDKDirectoryClient._mint_ephemeral_access_token:raise DirectoryFetchError(f"Google token request failed: {ex']
+
+[[waive]]
+adr = "ADR-043"
+date = "2026-12-19"
+reason = "Separate jobs manifest only. Keep `jobs/reconcile-token-without-access-token` in CI."
+items = ['error:src/hr_leave_mcp/directory_reconcile.py#GoogleAdminSDKDirectoryClient._mint_ephemeral_access_token:raise DirectoryFetchError("Google token response missing acc']
+
+[[waive]]
+adr = "ADR-044"
+date = "2026-12-19"
+reason = "Separate jobs manifest only. Keep `jobs/reconcile-directory-error` in CI."
+items = ['error:src/hr_leave_mcp/directory_reconcile.py#GoogleAdminSDKDirectoryClient.fetch_user_states:raise DirectoryFetchError( f"Google Directory API returned H']
+
+[[waive]]
+adr = "ADR-045"
+date = "2026-12-19"
+reason = "Separate jobs manifest only. Keep `jobs/reconcile-directory-transport-error` in CI."
+items = ['error:src/hr_leave_mcp/directory_reconcile.py#GoogleAdminSDKDirectoryClient.fetch_user_states:raise DirectoryFetchError(f"Google Directory request failed:']
+
+[[waive]]
+adr = "ADR-046"
+date = "2026-12-19"
+reason = "Separate dev mode manifest only. Keep `devmode/0034-document-over-file-limit` in CI."
+items = ['error:src/hr_leave_mcp/domain.py#_detect_allowed_document_type:raise ValidationError("Uploaded file exceeds the 10 MB size ']
+
+[[waive]]
+adr = "ADR-047"
+date = "2026-12-19"
+reason = "Separate dev mode manifest only. Keep `devmode/0029-google-callback-without-credentials` in CI."
+items = ['error:src/hr_leave_mcp/oauth.py#LiveGoogleOIDCClient.verify_callback_code:raise OAuthError( "server_error", "Google OIDC credentials a']
+
+[[waive]]
+adr = "ADR-048"
+date = "2026-12-19"
+reason = "Separate dev mode manifest only. Keep `devmode/0010-dev-authorize-without-state` in CI."
+items = ['error:src/hr_leave_mcp/oauth.py#OAuthService.complete_dev_mcp_authorization:raise OAuthError("invalid_request", "Missing state parameter']
+
+[[waive]]
+adr = "ADR-049"
+date = "2026-12-19"
+reason = "Separate dev mode manifest only. Keep `devmode/0013-dev-authorize-expired-state` in CI."
+items = ['error:src/hr_leave_mcp/oauth.py#OAuthService.complete_dev_mcp_authorization:raise OAuthError( "invalid_request", "Authorization state is']
+
+[[waive]]
+adr = "ADR-050"
+date = "2026-12-19"
+reason = "Separate dev mode manifest only. Keep `devmode/0014-dev-authorize-suspended-employee` in CI."
+items = ['error:src/hr_leave_mcp/oauth.py#OAuthService.complete_dev_mcp_authorization:raise OAuthError("access_denied", "Access denied.", status_c']
+
+[[waive]]
+adr = "ADR-051"
+date = "2026-12-19"
+reason = "Separate production manifest only. Keep `prodmode/0021-google-sign-in-suspended-employee` in CI."
+items = ['error:src/hr_leave_mcp/oauth.py#OAuthService.handle_google_callback:raise OAuthError("access_denied", "Access denied.", status_c']
+
+[[waive]]
+adr = "ADR-052"
+date = "2026-12-19"
+reason = "Separate dev mode manifest only. Keep `devmode/0024-dev-login-suspended-employee` in CI."
+items = ['error:src/hr_leave_mcp/oauth.py#OAuthService.create_dev_browser_session:raise OAuthError("access_denied", "Access denied.", status_c']
+
+[[waive]]
+adr = "ADR-053"
+date = "2026-12-19"
+reason = "Separate dev mode manifest only. Keep `devmode/0033-payslip-parent-key` in CI."
+items = ['error:src/hr_leave_mcp/storage.py#LocalPrivateStorage._safe_path:raise InvalidObjectKeyError("Object key escapes private stor']
+
+[[waive]]
+adr = "ADR-054"
+date = "2026-12-19"
+reason = "Alembic process configuration and online/offline runners stay outside the service under ADR-011."
+items = ["export:migrations/env.py#config", "export:migrations/env.py#run_migrations_offline", "export:migrations/env.py#run_migrations_online", "export:migrations/env.py#target_metadata"]
+
+[[waive]]
+adr = "ADR-055"
+date = "2026-12-19"
+reason = "Revision metadata and Python callbacks run in Alembic only. Compare the embedded up SQL against this revision on a disposable database. Downgrades remain operator work."
+items = ["export:migrations/versions/0001_initial_schema.py#APP_ROLE_GRANTS_SQL", "export:migrations/versions/0001_initial_schema.py#PRD_CORE_TABLES_SQL", "export:migrations/versions/0001_initial_schema.py#SUPPORTING_TABLES_SQL", "export:migrations/versions/0001_initial_schema.py#branch_labels", "export:migrations/versions/0001_initial_schema.py#depends_on", "export:migrations/versions/0001_initial_schema.py#down_revision", "export:migrations/versions/0001_initial_schema.py#downgrade", "export:migrations/versions/0001_initial_schema.py#revision", "export:migrations/versions/0001_initial_schema.py#upgrade", "export:migrations/versions/0002_oauth_flows_and_sessions.py#UPGRADE_SQL", "export:migrations/versions/0002_oauth_flows_and_sessions.py#branch_labels", "export:migrations/versions/0002_oauth_flows_and_sessions.py#depends_on", "export:migrations/versions/0002_oauth_flows_and_sessions.py#down_revision", "export:migrations/versions/0002_oauth_flows_and_sessions.py#downgrade", "export:migrations/versions/0002_oauth_flows_and_sessions.py#revision", "export:migrations/versions/0002_oauth_flows_and_sessions.py#upgrade", "export:migrations/versions/0003_leave_documents.py#UPGRADE_SQL", "export:migrations/versions/0003_leave_documents.py#branch_labels", "export:migrations/versions/0003_leave_documents.py#depends_on", "export:migrations/versions/0003_leave_documents.py#down_revision", "export:migrations/versions/0003_leave_documents.py#downgrade", "export:migrations/versions/0003_leave_documents.py#revision", "export:migrations/versions/0003_leave_documents.py#upgrade"]
+
+[[waive]]
+adr = "ADR-056"
+date = "2026-12-19"
+reason = "Missed M0258. Only server initialization calls this. Check startup and route registration separately."
+items = ["export:src/hr_leave_mcp/admin_routes.py#register_admin_routes"]
+
+[[waive]]
+adr = "ADR-057"
+date = "2026-12-19"
+reason = "Missed M0232. Only server initialization calls this. Check startup and route registration separately."
+items = ["export:src/hr_leave_mcp/browser_routes.py#register_browser_routes"]
+
+[[waive]]
+adr = "ADR-058"
+date = "2026-12-19"
+reason = "Python .env loader intentionally dropped (ADR-012)."
+items = ["export:src/hr_leave_mcp/config.py#Settings.model_config"]
+
+[[waive]]
+adr = "ADR-059"
+date = "2026-12-19"
+reason = "Alembic reads the environment directly outside replay. The Python service never uses this field."
+items = ["export:src/hr_leave_mcp/config.py#Settings.admin_database_url"]
+
+[[waive]]
+adr = "ADR-060"
+date = "2026-12-19"
+reason = "`http:0019-token-for-another-audience` Unused compatibility field. Audience is derived from the issuer. Case rejects a different audience but cannot establish a read of this setting."
+items = ["env:TOKEN_AUDIENCE", "export:src/hr_leave_mcp/config.py#Settings.token_audience"]
+
+[[waive]]
+adr = "ADR-061"
+date = "2026-12-19"
+reason = "Missed M0088, M0089. Client configured at startup. Check the JWKS endpoint in the server fixture."
+items = ["env:GOOGLE_JWKS_URI", "export:src/hr_leave_mcp/config.py#Settings.google_jwks_uri"]
+
+[[waive]]
+adr = "ADR-062"
+date = "2026-12-19"
+reason = "Missed M0181. Configured when building the notifier. Verify transport options at startup."
+items = ["env:SMTP_FROM_EMAIL", "env:SMTP_HOST", "env:SMTP_PORT", "env:SMTP_USE_TLS", "export:src/hr_leave_mcp/config.py#Settings.smtp_from_email", "export:src/hr_leave_mcp/config.py#Settings.smtp_host", "export:src/hr_leave_mcp/config.py#Settings.smtp_port", "export:src/hr_leave_mcp/config.py#Settings.smtp_use_tls"]
+
+[[waive]]
+adr = "ADR-063"
+date = "2026-12-19"
+reason = "The SMTP sink does not exercise AUTH. A one-off probe against a local SMTP sink showed that the Rust notifier matched Python: STARTTLS was required before authentication, PLAIN credentials were sent the same way, and partial recipient refusal behaved the same."
+items = ["env:SMTP_PASSWORD", "env:SMTP_USERNAME", "export:src/hr_leave_mcp/config.py#Settings.smtp_password", "export:src/hr_leave_mcp/config.py#Settings.smtp_username"]
+
+[[waive]]
+adr = "ADR-064"
+date = "2026-12-19"
+reason = "Missed M0002. Listener setup precedes every HTTP request. Check launch and bind behavior separately."
+items = ["env:HOST", "export:src/hr_leave_mcp/config.py#Settings.host", "export:src/hr_leave_mcp/config.py#Settings.port"]
+
+[[waive]]
+adr = "ADR-065"
+date = "2026-12-19"
+reason = "Default constant evaluated on import. The factory passes the configured URL explicitly."
+items = ["export:src/hr_leave_mcp/directory_reconcile.py#GOOGLE_DIRECTORY_USERS_URL"]
+
+[[waive]]
+adr = "ADR-066"
+date = "2026-12-19"
+reason = "`jobs/reconcile-paging` Protocol stub only. The concrete client runs in jobs."
+items = ["export:src/hr_leave_mcp/directory_reconcile.py#GoogleDirectoryClient.fetch_user_states"]
+
+[[waive]]
+adr = "ADR-067"
+date = "2026-12-19"
+reason = "`http:0181-submit` Type aliases only. Check the emitted audit rows."
+items = ["export:src/hr_leave_mcp/domain.py#AuditOutcome", "export:src/hr_leave_mcp/domain.py#AuditSource"]
+
+[[waive]]
+adr = "ADR-068"
+date = "2026-12-19"
+reason = "Protocol and no-op callbacks. The server injects TemplateEmailNotifier. Reconcile never calls these callbacks."
+items = ["export:src/hr_leave_mcp/domain.py#EmailNotifier.on_cancellation", "export:src/hr_leave_mcp/domain.py#EmailNotifier.on_decision", "export:src/hr_leave_mcp/domain.py#EmailNotifier.on_submission", "export:src/hr_leave_mcp/domain.py#NullEmailNotifier.on_cancellation", "export:src/hr_leave_mcp/domain.py#NullEmailNotifier.on_decision", "export:src/hr_leave_mcp/domain.py#NullEmailNotifier.on_submission"]
+
+[[waive]]
+adr = "ADR-069"
+date = "2026-12-19"
+reason = "`http:0232-payslip` No route calls the metadata-only helper. The browser calls download_payslip_pdf."
+items = ["export:src/hr_leave_mcp/domain.py#LeaveDomainService.get_payslip_for_download"]
+
+[[waive]]
+adr = "ADR-070"
+date = "2026-12-19"
+reason = "Missed M0002. Only server initialization calls this. Check startup and route registration separately."
+items = ["export:src/hr_leave_mcp/main.py#build_app", "export:src/hr_leave_mcp/main.py#main"]
+
+[[waive]]
+adr = "ADR-071"
+date = "2026-12-19"
+reason = "Generic type variable has no wire behavior."
+items = ["export:src/hr_leave_mcp/mcp_server.py#T"]
+
+[[waive]]
+adr = "ADR-072"
+date = "2026-12-19"
+reason = "Missed M0151. Only server initialization calls this. Check startup and route registration separately."
+items = ["export:src/hr_leave_mcp/mcp_server.py#create_http_app", "export:src/hr_leave_mcp/mcp_server.py#create_mcp_server"]
+
+[[waive]]
+adr = "ADR-073"
+date = "2026-12-19"
+reason = "Missed M0142. Pydantic consumes this at class creation. Check extra-field policy in model tests."
+items = ["export:src/hr_leave_mcp/models.py#AllowlistModel.model_config"]
+
+[[waive]]
+adr = "ADR-074"
+date = "2026-12-19"
+reason = "Protocol only."
+items = ["export:src/hr_leave_mcp/notifications.py#EmailTransport.send", "export:src/hr_leave_mcp/storage.py#ObjectStorage.exists", "export:src/hr_leave_mcp/storage.py#ObjectStorage.get_bytes", "export:src/hr_leave_mcp/storage.py#ObjectStorage.put_bytes"]
+
+[[waive]]
+adr = "ADR-075"
+date = "2026-12-19"
+reason = "Unsupported client authentication. Testing it requires a public HTTPS fetch (ADR-021). M0074 stops at DNS. See `cimd_document_failures` for related unit checks."
+items = ['error:src/hr_leave_mcp/oauth.py#OAuthService.resolve_client:raise OAuthError( "invalid_client", "CIMD clients must use t', "export:src/hr_leave_mcp/oauth.py#CIMD_AUTH_METHODS"]
+
+[[waive]]
+adr = "ADR-076"
+date = "2026-12-19"
+reason = "Metadata size cap. Testing it requires a public HTTPS fetch (ADR-021). M0074 stops at DNS. See `cimd_document_failures` for related unit checks."
+items = ["export:src/hr_leave_mcp/oauth.py#MAX_CIMD_BYTES"]
+
+[[waive]]
+adr = "ADR-077"
+date = "2026-12-19"
+reason = "Protocol methods, implemented by the HTTP and live Google clients."
+items = ["export:src/hr_leave_mcp/oauth.py#GoogleOIDCClient.build_authorization_url", "export:src/hr_leave_mcp/oauth.py#GoogleOIDCClient.verify_callback_code", "export:src/hr_leave_mcp/oauth.py#MetadataFetcher.fetch_client_metadata"]
+
+[[waive]]
+adr = "ADR-078"
+date = "2026-12-19"
+reason = "Missed M0105. Only server initialization calls this. Check startup and route registration separately."
+items = ["export:src/hr_leave_mcp/oauth_routes.py#register_oauth_routes"]
+
+[[waive]]
+adr = "ADR-079"
+date = "2026-12-19"
+reason = "No caller in the service. get_bytes checks is_file itself."
+items = ["export:src/hr_leave_mcp/storage.py#LocalPrivateStorage.exists"]
+
+[[waive]]
+adr = "ADR-080"
+date = "2026-12-19"
+reason = "`http:0142-balance` Alembic URL selection runs before case recording. Verify both roles in migration tests (ADR-011). The application uses DATABASE_URL for the pool."
+items = ["env:ADMIN_DATABASE_URL", "env:DATABASE_URL"]
+
+[[waive]]
+adr = "ADR-081"
+date = "2026-12-19"
+reason = "`http:0340-admin-upload-payslips` main.build_app always supplies LocalPrivateStorage."
+items = ['error:src/hr_leave_mcp/admin_domain.py#HRAdminDomainService.bulk_upload_payslips_zip:raise DomainError("Private object storage is not configured.']
+
+[[waive]]
+adr = "ADR-082"
+date = "2026-12-19"
+reason = "`http:0198-submit-preview-id-not-a-string` Non-string rejected by MCP validation before parse_uuid. Route IDs are strings."
+items = ['error:src/hr_leave_mcp/domain.py#parse_uuid:raise ValidationError(f"{field_name} must be a valid UUID.")']
+
+[[waive]]
+adr = "ADR-083"
+date = "2026-12-19"
+reason = "`http:0181-submit` Preview references leave_types by foreign key. No deletion surface."
+items = ['error:src/hr_leave_mcp/domain.py#LeaveDomainService.submit_leave_request:raise ValidationError("Leave type is no longer available.")']
+
+[[waive]]
+adr = "ADR-084"
+date = "2026-12-19"
+reason = "`http:0277-admin-employee-status` HR routes always supply the authenticated actor. Directory uses a different source."
+items = ["error:src/hr_leave_mcp/domain.py#LeaveDomainService.set_employee_status:raise ForbiddenError()"]
+
+[[waive]]
+adr = "ADR-085"
+date = "2026-12-19"
+reason = "`http:0325-admin-document-received` Only the HR route invokes this method. Browser uploads use upload_leave_document."
+items = ["error:src/hr_leave_mcp/domain.py#LeaveDomainService.mark_document_received:raise ForbiddenError()~2"]
+
+[[waive]]
+adr = "ADR-086"
+date = "2026-12-19"
+reason = "`http:0235-payslip-not-found` No caller of the metadata-only method. The PDF failure follows a different method."
+items = ["error:src/hr_leave_mcp/domain.py#LeaveDomainService.get_payslip_for_download:raise", "error:src/hr_leave_mcp/domain.py#LeaveDomainService.get_payslip_for_download:raise ForbiddenError()"]
+
+[[waive]]
+adr = "ADR-087"
+date = "2026-12-19"
+reason = "`http:0232-payslip`, `http:0256-document-upload` Storage always supplied by build_app."
+items = ['error:src/hr_leave_mcp/domain.py#LeaveDomainService.download_payslip_pdf:raise DomainError("Private object storage is not configured.', 'error:src/hr_leave_mcp/domain.py#LeaveDomainService.upload_leave_document:raise DomainError("Private object storage is not configured.']
+
+[[waive]]
+adr = "ADR-088"
+date = "2026-12-19"
+reason = "`http:0015-no-token` The bearer middleware installs a context or stops the request before tool dispatch."
+items = ['error:src/hr_leave_mcp/mcp_server.py#_current_auth:raise ToolError("403: Access denied.")']
+
+[[waive]]
+adr = "ADR-089"
+date = "2026-12-19"
+reason = "The nine tools raise the two mapped subclasses. The domain’s generic storage errors belong to the browser routes."
+items = ['error:src/hr_leave_mcp/mcp_server.py#_call_domain:raise ToolError(f"{exc.status_code}: {exc.message}") from No']
+
+[[waive]]
+adr = "ADR-090"
+date = "2026-12-19"
+reason = "`http:0076-authorize-cimd-url-without-path` resolve_client rejects a malformed ID at 566 before invoking the fetcher."
+items = ['error:src/hr_leave_mcp/oauth.py#HttpMetadataFetcher.fetch_client_metadata:raise OAuthError("invalid_client", "Invalid CIMD client_id U']
+
+[[waive]]
+adr = "ADR-091"
+date = "2026-12-19"
+reason = "Connection closed before headers. Testing it requires a public HTTPS fetch (ADR-021). M0074 stops at DNS."
+items = ['error:src/hr_leave_mcp/oauth.py#HttpMetadataFetcher.fetch_client_metadata:raise OAuthError( "invalid_client", "Failed to fetch client ']
+
+[[waive]]
+adr = "ADR-092"
+date = "2026-12-19"
+reason = "HTTP 404. Testing it requires a public HTTPS fetch (ADR-021). M0074 stops at DNS. See `cimd_document_failures` for related unit checks."
+items = ['error:src/hr_leave_mcp/oauth.py#HttpMetadataFetcher.fetch_client_metadata:raise OAuthError( "invalid_client", f"Client metadata docume']
+
+[[waive]]
+adr = "ADR-093"
+date = "2026-12-19"
+reason = "65,537-byte response. Testing it requires a public HTTPS fetch (ADR-021). M0074 stops at DNS. See `cimd_document_failures` for related unit checks."
+items = ['error:src/hr_leave_mcp/oauth.py#HttpMetadataFetcher.fetch_client_metadata:raise OAuthError( "invalid_client", "Client metadata documen']
+
+[[waive]]
+adr = "ADR-094"
+date = "2026-12-19"
+reason = "Malformed JSON. Testing it requires a public HTTPS fetch (ADR-021). M0074 stops at DNS. See `cimd_document_failures` for related unit checks."
+items = ['error:src/hr_leave_mcp/oauth.py#HttpMetadataFetcher.fetch_client_metadata:raise OAuthError( "invalid_client", "Client metadata documen~2']
+
+[[waive]]
+adr = "ADR-095"
+date = "2026-12-19"
+reason = "Array in place of object. Testing it requires a public HTTPS fetch (ADR-021). M0074 stops at DNS. See `cimd_document_failures` for related unit checks."
+items = ['error:src/hr_leave_mcp/oauth.py#HttpMetadataFetcher.fetch_client_metadata:raise OAuthError( "invalid_client", "Client metadata documen~3']
+
+[[waive]]
+adr = "ADR-096"
+date = "2026-12-19"
+reason = "No suite has both an empty client ID and dev login off. D0001 opens the picker. `dev_gate_all_combinations` checks selection only."
+items = ['error:src/hr_leave_mcp/oauth.py#LiveGoogleOIDCClient.build_authorization_url:raise OAuthError( "server_error", "Google OIDC is not config']
+
+[[waive]]
+adr = "ADR-097"
+date = "2026-12-19"
+reason = "M0089 uses the single successful token reply (ADR-021). No connection-close action in this sink."
+items = ['error:src/hr_leave_mcp/oauth.py#LiveGoogleOIDCClient.verify_callback_code:raise OAuthError( "access_denied", "Google token exchange fa']
+
+[[waive]]
+adr = "ADR-098"
+date = "2026-12-19"
+reason = "M0089 uses the single successful token reply (ADR-021). HTTP 400 would replace all successful exchanges."
+items = ['error:src/hr_leave_mcp/oauth.py#LiveGoogleOIDCClient.verify_callback_code:raise OAuthError( "access_denied", "Google rejected the auth']
+
+[[waive]]
+adr = "ADR-099"
+date = "2026-12-19"
+reason = "M0089 uses the single successful token reply (ADR-021). A missing ID token would replace all successful exchanges."
+items = ['error:src/hr_leave_mcp/oauth.py#LiveGoogleOIDCClient.verify_callback_code:raise OAuthError( "access_denied", "Google response missing ']
+
+[[waive]]
+adr = "ADR-100"
+date = "2026-12-19"
+reason = "M0089 uses the single successful token reply (ADR-021). An invalid ID token would replace all successful exchanges."
+items = ['error:src/hr_leave_mcp/oauth.py#LiveGoogleOIDCClient.verify_callback_code:raise OAuthError( "access_denied", "Google ID token verifica']
+
+[[waive]]
+adr = "ADR-101"
+date = "2026-12-19"
+reason = "The single signed Google token cannot vary issuer (ADR-021). See `google_signature_and_claims_with_cached_keys`."
+items = ['error:src/hr_leave_mcp/oauth.py#LiveGoogleOIDCClient.verify_callback_code:raise OAuthError("access_denied", "Invalid Google token issu']
+
+[[waive]]
+adr = "ADR-102"
+date = "2026-12-19"
+reason = "The single signed Google token cannot vary email verification (ADR-021). See `google_signature_and_claims_with_cached_keys`."
+items = ['error:src/hr_leave_mcp/oauth.py#LiveGoogleOIDCClient.verify_callback_code:raise OAuthError("access_denied", "Google email is not verif']
+
+[[waive]]
+adr = "ADR-103"
+date = "2026-12-19"
+reason = "The single signed Google token cannot vary hosted domain (ADR-021). See `google_signature_and_claims_with_cached_keys`."
+items = ['error:src/hr_leave_mcp/oauth.py#LiveGoogleOIDCClient.verify_callback_code:raise OAuthError( "access_denied", "Account does not belong ']
+
+[[waive]]
+adr = "ADR-104"
+date = "2026-12-19"
+reason = "Missing client ID. Testing it requires a public HTTPS fetch (ADR-021). M0074 stops at DNS. See `cimd_document_failures` for related unit checks."
+items = ['error:src/hr_leave_mcp/oauth.py#OAuthService.resolve_client:raise OAuthError( "invalid_client", "CIMD metadata client_id']
+
+[[waive]]
+adr = "ADR-105"
+date = "2026-12-19"
+reason = "Missing redirect list. Testing it requires a public HTTPS fetch (ADR-021). M0074 stops at DNS. See `cimd_document_failures` for related unit checks."
+items = ['error:src/hr_leave_mcp/oauth.py#OAuthService.resolve_client:raise OAuthError( "invalid_client", "CIMD metadata must cont']
+
+[[waive]]
+adr = "ADR-106"
+date = "2026-12-19"
+reason = "Missing JWKS URI. Testing it requires a public HTTPS fetch (ADR-021). M0074 stops at DNS. See `cimd_document_failures` for related unit checks."
+items = ['error:src/hr_leave_mcp/oauth.py#OAuthService.resolve_client:raise OAuthError( "invalid_client", "CIMD private_key_jwt cl']
+
+[[waive]]
+adr = "ADR-107"
+date = "2026-12-19"
+reason = "Invalid assertion. JWKS fetch requires public HTTPS (ADR-021). M0116 stops at DNS. Compare `client_keys_fetched_per_assertion`."
+items = ['error:src/hr_leave_mcp/oauth.py#OAuthService._verify_private_key_jwt:raise OAuthError( "invalid_client", "Client JWT assertion ve']
+
+[[waive]]
+adr = "ADR-108"
+date = "2026-12-19"
+reason = "Wrong audience. JWKS fetch requires public HTTPS (ADR-021). M0116 stops at DNS. Compare `client_keys_fetched_per_assertion`."
+items = ['error:src/hr_leave_mcp/oauth.py#OAuthService._verify_private_key_jwt:raise OAuthError( "invalid_client", "Client JWT assertion cl']
+
+[[waive]]
+adr = "ADR-109"
+date = "2026-12-19"
+reason = "`http:0082-dev-authorize-in-google-mode`, `http:0083-dev-login-in-google-mode` Service guards shadowed by earlier dev gate in oauth_routes.py. Main cases hit route guards."
+items = ['error:src/hr_leave_mcp/oauth.py#OAuthService.complete_dev_mcp_authorization:raise OAuthError("access_denied", "Dev login is disabled.", ', 'error:src/hr_leave_mcp/oauth.py#OAuthService.create_dev_browser_session:raise OAuthError("access_denied", "Dev login is disabled.", ', 'error:src/hr_leave_mcp/oauth.py#OAuthService.start_dev_mcp_authorization:raise OAuthError("access_denied", "Dev login is disabled.", ']
+
+[[waive]]
+adr = "ADR-110"
+date = "2026-12-19"
+reason = "Pilot backup and restore are separate deployment tooling retained in Python under ADR-026 and exercised by the drill in deploy/RECOVERY.md."
+items = ["command:deploy/recovery.py#backup", "command:deploy/recovery.py#drill", "env:TMPDIR", 'error:deploy/recovery.py#(module):parser.error("keep archives outside the repository")', 'error:deploy/recovery.py#(module):parser.error("set TMPDIR to an encrypted scratch directory o', 'error:deploy/recovery.py#backup:raise SystemExit("Provide the verified full GPG recipient fi', 'error:deploy/recovery.py#drill:raise SystemExit("Isolated Postgres failed to start")', 'error:deploy/recovery.py#manifest:raise SystemExit("Document length differs from database")', 'error:deploy/recovery.py#manifest:raise SystemExit("Expected a storage directory without symli', 'error:deploy/recovery.py#manifest:raise SystemExit("Missing or unsafe file in database invento', "export:deploy/recovery.py#DEPLOY", "export:deploy/recovery.py#PSQL", "export:deploy/recovery.py#ROWS", "export:deploy/recovery.py#backup", "export:deploy/recovery.py#drill", "export:deploy/recovery.py#manifest", "export:deploy/recovery.py#output", "flag:deploy/recovery.py#backup/<archive>", "flag:deploy/recovery.py#backup/<recipient>", "flag:deploy/recovery.py#drill/<archive>"]
+
+[[attest]]
+adr = "ADR-111"
+date = "2026-12-19"
+family = "command"
+reason = "Service entry points in main, reconcile_job and seed map to serve (also default), reconcile and seed. Check `http:0002-health`, `jobs/reconcile-with-interval`, `jobs/seed-empty-database`. Alembic belongs to ADR-011. deploy/recovery.py is operations tooling outside the service."
+state = "partial"
+obligations = 2
+unlisted = 6
+fingerprint = "6b239abc2937f33a"
+
+[[attest]]
+adr = "ADR-112"
+date = "2026-12-19"
+family = "flag"
+reason = "Both argparse options above plus `jobs/reconcile-unknown-option`. Review implicit help and exit handling under ADR-010. deploy/recovery.py is operations tooling outside the service."
+state = "partial"
+obligations = 5
+unlisted = 6
+fingerprint = "44ce1d06195ff1d6"
+
+[[attest]]
+adr = "ADR-113"
+date = "2026-12-19"
+family = "route"
+reason = "All 38 FastMCP custom method/path declarations have matching recorded requests by inspection of the routes and TOMLs (20 admin, 3 browser, 14 OAuth/index, 1 health). Also check the MCP mount and nine tools (`http:0038-tools-list` and the domain cases), HEAD, redirects, 404/405, body caps and newline handling (`http:0003-health-head`, `http:0010-admin-with-trailing-slash`, `http:0005-unknown-route`, `http:0004-health-post`, `http:0014-newline-after-mcp`). A method/path match alone does not test streaming limits. deploy/recovery.py is operations tooling outside the service."
+state = "unknown"
+obligations = 0
+unlisted = 8
+fingerprint = "cb34e29b10ca2eca"
+
+[[attest]]
+adr = "ADR-114"
+date = "2026-12-19"
+family = "env"
+reason = "PORT matched automatically. Check all 32 above against Settings and migration inputs. Decide separately on implicit proxy, certificate and database driver inputs. ADR-012 excludes .env. deploy/recovery.py is operations tooling outside the service."
+state = "partial"
+obligations = 34
+unlisted = 6
+fingerprint = "952a138e43af280d"
+
+[[attest]]
+adr = "ADR-115"
+date = "2026-12-19"
+family = "error-path"
+reason = "Explicit raises above. Review framework validation, returned HTTP errors, exceptions from dependencies and transport failures separately. Include `http:0032-mcp-body-not-json`, `http:0148-balance-year-not-a-number`, `http:0275-admin-employee-malformed-json` and ADR-014’s error-text exclusions. deploy/recovery.py is operations tooling outside the service."
+state = "partial"
+obligations = 217
+unlisted = 0
+fingerprint = "831360e41f4aa9a6"
+
+[[waive]]
+adr = "ADR-134"
+date = "2026-12-20"
+reason = "Pilot backup, restore and verification are separate deployment tooling retained in Python under ADR-026 and exercised by the drill in deploy/RECOVERY.md and rust/app/tests/recovery.rs."
+items = ["command:deploy/recovery.py#verify", 'error:deploy/recovery.py#extract_pair:raise SystemExit("Unexpected link or special file in archive', 'error:deploy/recovery.py#extract_pair:raise SystemExit("Unexpected path in archive")', 'error:deploy/recovery.py#history_digest:raise SystemExit(f"Cannot read {table}")', 'error:deploy/recovery.py#history_digest:raise SystemExit(f"Expected append-only grants on {table}")', 'error:deploy/recovery.py#manifest:raise SystemExit("Document key does not match its uploader a', 'error:deploy/recovery.py#manifest:raise SystemExit("Immutable payslip hash mismatch")', 'error:deploy/recovery.py#manifest:raise SystemExit("Payslip crash leftovers. On the stopped pa', 'error:deploy/recovery.py#manifest:raise SystemExit("Payslip key does not match its owner and p', 'error:deploy/recovery.py#manifest:raise SystemExit("Unexpected link in storage")', 'error:deploy/recovery.py#manifest:raise SystemExit("Unexpected link or special file in storage', "error:deploy/recovery.py#raise_error:raise error", 'error:deploy/recovery.py#stopped_project:raise SystemExit("Provide the restored Compose project name"', 'error:deploy/recovery.py#verify:raise SystemExit("Restored rows, file hashes or history diff', "export:deploy/recovery.py#copy_storage", "export:deploy/recovery.py#extract_pair", "export:deploy/recovery.py#history_digest", "export:deploy/recovery.py#invalidate", "export:deploy/recovery.py#raise_error", "export:deploy/recovery.py#seal", "export:deploy/recovery.py#stopped_project", "export:deploy/recovery.py#unpack", "export:deploy/recovery.py#verify", "export:deploy/recovery.py#verify_project", "flag:deploy/recovery.py#verify/--project", "flag:deploy/recovery.py#verify/<archive>"]
+
+[[waive]]
+adr = "ADR-144"
+date = "2026-12-21"
+reason = 'Carries over the ADR-134 waiver. ADR-143 renamed the pilot profile, so this stopped_project message now says "production writers" and has a new id. Backup, restore and verification are separate deployment tooling retained in Python and exercised by the drill in deploy/RECOVERY.md and rust/app/tests/recovery.rs. This entry replaces the ADR-134 entry for the old message.'
+pattern = 'error:deploy/recovery.py#stopped_project:raise SystemExit("Stop all production*'
+items = ['error:deploy/recovery.py#stopped_project:raise SystemExit("Stop all production writers and leave only']
+
+[[waive]]
+adr = "ADR-145"
+date = "2026-12-21"
+reason = "deploy/synthetic.py writes the synthetic walkthrough kit (deploy/WALKTHROUGH.md). Like deploy/recovery.py (ADR-134), it is operator tooling outside the service that stays in Python, so the Rust app has nothing to record against it. No automated test runs it: the walkthrough is its check."
+pattern = "export:deploy/synthetic.py#*, flag:deploy/synthetic.py#*, error:deploy/synthetic.py#*"
+items = ['error:deploy/synthetic.py#main:parser.error("--period must be YYYY-MM")', 'error:deploy/synthetic.py#main:sys.exit(f"Leave dates from {days[0]} to {days[-1]} leave {a', "export:deploy/synthetic.py#ENTITLEMENTS", "export:deploy/synthetic.py#PEOPLE", "export:deploy/synthetic.py#REISSUED", "export:deploy/synthetic.py#digests", "export:deploy/synthetic.py#main", "export:deploy/synthetic.py#payslips", "export:deploy/synthetic.py#pdf", "export:deploy/synthetic.py#write_csv", "export:deploy/synthetic.py#write_zip", "flag:deploy/synthetic.py#--period", "flag:deploy/synthetic.py#--start", "flag:deploy/synthetic.py#--year", "flag:deploy/synthetic.py#<out>"]
+
+[[attest]]
+adr = "ADR-135"
+date = "2026-12-20"
+family = "command"
+reason = "Service entry points in main, reconcile_job and seed map to serve (also default), reconcile and seed. Check `http:0002-health`, `jobs/reconcile-with-interval`, `jobs/seed-empty-database`. Alembic belongs to ADR-011. deploy/recovery.py is operations tooling outside the service. deploy/recovery.py now also has the verify subcommand and is still operations tooling outside the service port under ADR-026."
+state = "partial"
+obligations = 3
+unlisted = 6
+fingerprint = "992a159b3cceaef0"
+
+[[attest]]
+adr = "ADR-136"
+date = "2026-12-20"
+family = "flag"
+reason = "Both argparse options above plus `jobs/reconcile-unknown-option`. Review implicit help and exit handling under ADR-010. deploy/recovery.py is operations tooling outside the service. deploy/recovery.py now also has the verify subcommand and is still operations tooling outside the service port under ADR-026."
+state = "partial"
+obligations = 7
+unlisted = 6
+fingerprint = "f6173918d10b862d"
+
+[[attest]]
+adr = "ADR-137"
+date = "2026-12-20"
+family = "error-path"
+reason = "Explicit raises above. Review framework validation, returned HTTP errors, exceptions from dependencies and transport failures separately. Include `http:0032-mcp-body-not-json`, `http:0148-balance-year-not-a-number`, `http:0275-admin-employee-malformed-json` and ADR-014’s error-text exclusions. deploy/recovery.py is operations tooling outside the service. deploy/recovery.py now also has the verify subcommand and is still operations tooling outside the service port under ADR-026."
+state = "partial"
+obligations = 228
+unlisted = 0
+fingerprint = "6edbdcc1c18e19fa"
+
+[[attest]]
+adr = "ADR-146"
+date = "2026-12-21"
+family = "flag"
+reason = "Both families grew only through deploy/synthetic.py: its 4 flags (flag 7 to 11 listed) and its 2 exits (error-path 228 to 230 listed), all waived under ADR-145 as operator tooling. Without them the families have the 7 and 228 obligations attested under ADR-136 and ADR-137, with one error-path id renamed under ADR-144, and those review notes still apply."
+state = "partial"
+obligations = 11
+unlisted = 6
+fingerprint = "dc631cff67d2bdf9"
+
+[[attest]]
+adr = "ADR-146"
+date = "2026-12-21"
+family = "error-path"
+reason = "Both families grew only through deploy/synthetic.py: its 4 flags (flag 7 to 11 listed) and its 2 exits (error-path 228 to 230 listed), all waived under ADR-145 as operator tooling. Without them the families have the 7 and 228 obligations attested under ADR-136 and ADR-137, with one error-path id renamed under ADR-144, and those review notes still apply."
+state = "partial"
+obligations = 230
+unlisted = 0
+fingerprint = "38ee824791d59ae9"

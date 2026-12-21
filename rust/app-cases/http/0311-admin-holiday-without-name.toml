@@ -1,0 +1,22 @@
+[request]
+method = "POST"
+path = "/admin/holidays"
+body = '{"date": "2026-10-21", "name": "  "}'
+
+[request.headers]
+accept = "application/json"
+content-type = "application/json"
+cookie = "hr_session=rec-session-hr"
+x-csrf-token = "12f2a8f75f6c47bd8089d58d568f2bf651aeb2b779785a2c393de67c379f5972"
+
+[response]
+status = 400
+literal = ["effects"]
+optional_headers = []
+
+[response.headers]
+cache-control = "no-store"
+content-type = "application/json"
+pragma = "no-cache"
+referrer-policy = "same-origin"
+x-content-type-options = "nosniff"

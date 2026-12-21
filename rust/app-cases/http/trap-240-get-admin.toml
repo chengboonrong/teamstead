@@ -1,0 +1,14 @@
+[request]
+method = "GET"
+path = "/admin/h%C3%A9llo%20w%C3%B6rld?year=2027"
+
+[request.headers]
+accept = "text/html"
+cookie = "hr_session=rec-session-hr"
+
+[response]
+status = 404
+optional_headers = []
+
+[response.headers]
+content-type = "text/plain; charset=utf-8"

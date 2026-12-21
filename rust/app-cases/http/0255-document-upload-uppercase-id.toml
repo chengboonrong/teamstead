@@ -1,0 +1,21 @@
+[request]
+method = "POST"
+path = "/leave/5EED0000-0000-8000-8000-00000000010E/document"
+body_base64 = "LS1yZWMtYm91bmRhcnktN2QyZg0KQ29udGVudC1EaXNwb3NpdGlvbjogZm9ybS1kYXRhOyBuYW1lPSJjc3JmX3Rva2VuIg0KDQpiZDFmY2E1NTA0MGJlY2UyZDVmMzBlMGJmYzM0YmQyYWU4MDA0OWJjYmZiNjNiMzc1ODFkM2EyOGEyYjE0NzAyDQotLXJlYy1ib3VuZGFyeS03ZDJmDQpDb250ZW50LURpc3Bvc2l0aW9uOiBmb3JtLWRhdGE7IG5hbWU9ImZpbGUiOyBmaWxlbmFtZT0ic2Nhbi5wbmciDQpDb250ZW50LVR5cGU6IGFwcGxpY2F0aW9uL29jdGV0LXN0cmVhbQ0KDQqJUE5HDQoaCgAAAAAAAAAADQotLXJlYy1ib3VuZGFyeS03ZDJmLS0NCg=="
+
+[request.headers]
+accept = "application/json"
+content-type = "multipart/form-data; boundary=rec-boundary-7d2f"
+cookie = "hr_session=rec-session-alice"
+
+[response]
+status = 200
+literal = ["body", "effects"]
+optional_headers = []
+
+[response.headers]
+cache-control = "no-store"
+content-type = "application/json"
+pragma = "no-cache"
+referrer-policy = "same-origin"
+x-content-type-options = "nosniff"

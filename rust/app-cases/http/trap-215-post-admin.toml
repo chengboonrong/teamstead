@@ -1,0 +1,17 @@
+[request]
+method = "POST"
+path = "/admin/h%C3%A9llo%20w%C3%B6rld"
+body = '{"employee_id": "emp-x", "work_email": "x@acme.test", "full_name": "X", "department": "Ops"}'
+
+[request.headers]
+accept = "application/json"
+content-type = "application/json"
+cookie = "hr_session=rec-session-alice"
+x-csrf-token = "919b082311646d14d0ab85d48d0f01b49f814423ba7d842072702809de626dcc"
+
+[response]
+status = 404
+optional_headers = []
+
+[response.headers]
+content-type = "text/plain; charset=utf-8"

@@ -1,0 +1,16 @@
+[request]
+method = "POST"
+path = "/mcp/%C4%B0stanbul"
+body = '{"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {"name": "submit_leave_request", "arguments": {"preview_id": "5eed0000-0000-8000-8000-000000000004", "reason": "Clinic visit"}}}'
+
+[request.headers]
+accept = "application/json, text/event-stream"
+authorization = "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJlbXAtYWxpY2UiLCJpc3MiOiJodHRwczovL2hyLmV4YW1wbGUudGVzdC9wb3J0YWwiLCJhdWQiOiJodHRwczovL2hyLmV4YW1wbGUudGVzdC9wb3J0YWwvbWNwL2VtcGxveWVlIiwic2NvcGUiOiJtY3A6ZW1wbG95ZWUiLCJpYXQiOjE3NjcyMjU2MDAsImV4cCI6NDEwMjQ0NDgwMH0.I8fxTOzybUETadEczzqv7cMf4uVL9XwE6FxAuzWwCNw"
+content-type = "application/json"
+
+[response]
+status = 404
+optional_headers = []
+
+[response.headers]
+content-type = "text/plain; charset=utf-8"

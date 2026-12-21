@@ -1,0 +1,1909 @@
+[[bind]]
+obligation = "export:src/hr_leave_mcp/admin_domain.py#PERIOD_ID_RE"
+cases = ["http:0345-admin-upload-payslips-bad-period"]
+reason = "`admin_domain.py:36` `PERIOD_ID_RE` exercised by `http:0345-admin-upload-payslips-bad-period`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/admin_domain.py#MAX_ZIP_ENTRIES"
+cases = ["http:0340-admin-upload-payslips"]
+reason = "`admin_domain.py:37` `MAX_ZIP_ENTRIES` exercised by `http:0340-admin-upload-payslips`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/admin_domain.py#MAX_SINGLE_PDF_BYTES"
+cases = ["http:0340-admin-upload-payslips"]
+reason = "`admin_domain.py:38` `MAX_SINGLE_PDF_BYTES` exercised by `http:0340-admin-upload-payslips`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/admin_domain.py#MAX_TOTAL_ZIP_UNCOMPRESSED_BYTES"
+cases = ["http:0340-admin-upload-payslips"]
+reason = "`admin_domain.py:39` `MAX_TOTAL_ZIP_UNCOMPRESSED_BYTES` exercised by `http:0340-admin-upload-payslips`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/admin_domain.py#BulkUploadError"
+cases = ["http:0341-admin-upload-payslips-with-unmatched-files"]
+reason = "`admin_domain.py:42` `BulkUploadError` exercised by `http:0341-admin-upload-payslips-with-unmatched-files`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/admin_domain.py#HRAdminDomainService.list_employees"
+cases = ["http:0263-admin-employees"]
+reason = "`admin_domain.py:138` `HRAdminDomainService.list_employees` exercised by `http:0263-admin-employees`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/admin_domain.py#HRAdminDomainService.upsert_employee"
+cases = ["http:0264-admin-create-employee"]
+reason = "`admin_domain.py:164` `HRAdminDomainService.upsert_employee` exercised by `http:0264-admin-create-employee`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/admin_domain.py#HRAdminDomainService.list_leave_types"
+cases = ["http:0280-admin-leave-types"]
+reason = "`admin_domain.py:278` `HRAdminDomainService.list_leave_types` exercised by `http:0280-admin-leave-types`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/admin_domain.py#HRAdminDomainService.upsert_leave_type"
+cases = ["http:0281-admin-create-leave-type"]
+reason = "`admin_domain.py:303` `HRAdminDomainService.upsert_leave_type` exercised by `http:0281-admin-create-leave-type`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/admin_domain.py#HRAdminDomainService.list_leave_balances"
+cases = ["http:0285-admin-balances-for-year"]
+reason = "`admin_domain.py:357` `HRAdminDomainService.list_leave_balances` exercised by `http:0285-admin-balances-for-year`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/admin_domain.py#HRAdminDomainService.upsert_leave_balance"
+cases = ["http:0288-admin-set-balance"]
+reason = "`admin_domain.py:414` `HRAdminDomainService.upsert_leave_balance` exercised by `http:0288-admin-set-balance`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/admin_domain.py#HRAdminDomainService.import_opening_balances_csv"
+cases = ["http:0300-admin-import-balances"]
+reason = "`admin_domain.py:496` `HRAdminDomainService.import_opening_balances_csv` exercised by `http:0300-admin-import-balances`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/admin_domain.py#HRAdminDomainService.list_holidays"
+cases = ["http:0306-admin-holidays"]
+reason = "`admin_domain.py:617` `HRAdminDomainService.list_holidays` exercised by `http:0306-admin-holidays`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/admin_domain.py#HRAdminDomainService.upsert_holiday"
+cases = ["http:0307-admin-add-holiday"]
+reason = "`admin_domain.py:653` `HRAdminDomainService.upsert_holiday` exercised by `http:0307-admin-add-holiday`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/admin_domain.py#HRAdminDomainService.delete_holiday"
+cases = ["http:0313-admin-delete-holiday"]
+reason = "`admin_domain.py:699` `HRAdminDomainService.delete_holiday` exercised by `http:0313-admin-delete-holiday`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/admin_domain.py#HRAdminDomainService.list_all_leave_requests"
+cases = ["http:0316-admin-leave-requests"]
+reason = "`admin_domain.py:726` `HRAdminDomainService.list_all_leave_requests` exercised by `http:0316-admin-leave-requests`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/admin_domain.py#HRAdminDomainService.cancel_leave_request_as_hr"
+cases = ["http:0328-admin-cancel-approved-request"]
+reason = "`admin_domain.py:780` `HRAdminDomainService.cancel_leave_request_as_hr` exercised by `http:0328-admin-cancel-approved-request`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/admin_domain.py#HRAdminDomainService.correct_approved_leave_days"
+cases = ["http:0332-admin-adjust"]
+reason = "`admin_domain.py:886` `HRAdminDomainService.correct_approved_leave_days` exercised by `http:0332-admin-adjust`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/admin_domain.py#HRAdminDomainService.list_all_payslips"
+cases = ["http:0338-admin-payslips"]
+reason = "`admin_domain.py:1001` `HRAdminDomainService.list_all_payslips` exercised by `http:0338-admin-payslips`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/admin_domain.py#HRAdminDomainService.bulk_upload_payslips_zip"
+cases = ["http:0340-admin-upload-payslips"]
+reason = "`admin_domain.py:1045` `HRAdminDomainService.bulk_upload_payslips_zip` exercised by `http:0340-admin-upload-payslips`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/admin_domain.py#HRAdminDomainService.list_recent_audit_events"
+cases = ["http:0358-admin-audit"]
+reason = "`admin_domain.py:1187` `HRAdminDomainService.list_recent_audit_events` exercised by `http:0358-admin-audit`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/auth.py#TokenValidationError"
+cases = ["http:0017-bad-token"]
+reason = "`auth.py:10` `TokenValidationError` exercised by `http:0017-bad-token`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/auth.py#issue_access_token"
+cases = ["http:0105-token-code-exchange"]
+reason = "`auth.py:14` `issue_access_token` exercised by `http:0105-token-code-exchange`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/auth.py#decode_access_token"
+cases = ["http:0017-bad-token"]
+reason = "`auth.py:44` `decode_access_token` exercised by `http:0017-bad-token`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/browser_routes.py#BROWSER_SECURITY_HEADERS"
+cases = ["http:0232-payslip"]
+reason = "`browser_routes.py:29` `BROWSER_SECURITY_HEADERS` exercised by `http:0232-payslip`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/browser_routes.py#SAFE_FILENAME_RE"
+cases = ["http:0232-payslip"]
+reason = "`browser_routes.py:35` `SAFE_FILENAME_RE` exercised by `http:0232-payslip`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/config.py#Settings.token_secret"
+cases = ["http:0142-balance"]
+reason = "`config.py:13` `Settings.token_secret` exercised by `http:0142-balance`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/config.py#Settings.token_issuer"
+cases = ["http:0008-authorization-server-metadata"]
+reason = "`config.py:14` `Settings.token_issuer` exercised by `http:0008-authorization-server-metadata`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/config.py#Settings.access_token_ttl_seconds"
+cases = ["http:0105-token-code-exchange"]
+reason = "`config.py:16` `Settings.access_token_ttl_seconds` exercised by `http:0105-token-code-exchange`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/config.py#Settings.refresh_token_ttl_seconds"
+cases = ["http:0105-token-code-exchange"]
+reason = "`config.py:17` `Settings.refresh_token_ttl_seconds` exercised by `http:0105-token-code-exchange`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/config.py#Settings.auth_code_ttl_seconds"
+cases = ["http:0091-google-mcp-authorization"]
+reason = "`config.py:18` `Settings.auth_code_ttl_seconds` exercised by `http:0091-google-mcp-authorization`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/config.py#Settings.login_state_ttl_seconds"
+cases = ["http:0061-authorize"]
+reason = "`config.py:19` `Settings.login_state_ttl_seconds` exercised by `http:0061-authorize`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/config.py#Settings.browser_session_ttl_seconds"
+cases = ["http:0089-google-sign-in"]
+reason = "`config.py:20` `Settings.browser_session_ttl_seconds` exercised by `http:0089-google-sign-in`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/config.py#Settings.session_cookie_name"
+cases = ["http:0089-google-sign-in"]
+reason = "`config.py:21` `Settings.session_cookie_name` exercised by `http:0089-google-sign-in`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/config.py#Settings.session_cookie_secure"
+cases = ["http:0089-google-sign-in"]
+reason = "`config.py:22` `Settings.session_cookie_secure` exercised by `http:0089-google-sign-in`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/config.py#Settings.dev_login_enabled"
+cases = ["http:0083-dev-login-in-google-mode"]
+reason = "`config.py:23` `Settings.dev_login_enabled` exercised by `http:0083-dev-login-in-google-mode`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/config.py#Settings.google_client_id"
+cases = ["http:0077-login"]
+reason = "`config.py:26` `Settings.google_client_id` exercised by `http:0077-login`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/config.py#Settings.google_client_secret"
+cases = ["http:0088-google-callback-nonce-mismatch"]
+reason = "`config.py:27` `Settings.google_client_secret` exercised by `http:0088-google-callback-nonce-mismatch`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/config.py#Settings.google_workspace_domain"
+cases = ["http:0077-login"]
+reason = "`config.py:28` `Settings.google_workspace_domain` exercised by `http:0077-login`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/config.py#Settings.google_authorization_endpoint"
+cases = ["http:0077-login"]
+reason = "`config.py:29` `Settings.google_authorization_endpoint` exercised by `http:0077-login`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/config.py#Settings.google_token_endpoint"
+cases = ["http:0088-google-callback-nonce-mismatch"]
+reason = "`config.py:30` `Settings.google_token_endpoint` exercised by `http:0088-google-callback-nonce-mismatch`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/config.py#Settings.app_base_url"
+cases = ["http:0008-authorization-server-metadata"]
+reason = "`config.py:48` `Settings.app_base_url` exercised by `http:0008-authorization-server-metadata`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/domain.py#PREVIEW_TTL"
+cases = ["http:0154-preview"]
+reason = "`domain.py:39` `PREVIEW_TTL` exercised by `http:0154-preview`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/domain.py#MAX_DOCUMENT_BYTES"
+cases = ["http:0256-document-upload"]
+reason = "`domain.py:40` `MAX_DOCUMENT_BYTES` exercised by `http:0256-document-upload`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/domain.py#ISO_DATE_RE"
+cases = ["http:0160-preview-loose-date"]
+reason = "`domain.py:42` `ISO_DATE_RE` exercised by `http:0160-preview-loose-date`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/domain.py#VALID_LEAVE_STATUSES"
+cases = ["http:0201-my-requests-bad-status"]
+reason = "`domain.py:43` `VALID_LEAVE_STATUSES` exercised by `http:0201-my-requests-bad-status`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/domain.py#VALID_EMPLOYEE_STATUSES"
+cases = ["http:0278-admin-employee-status-invalid"]
+reason = "`domain.py:46` `VALID_EMPLOYEE_STATUSES` exercised by `http:0278-admin-employee-status-invalid`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/domain.py#UNIFORM_DENIAL_MESSAGE"
+cases = ["http:0208-cancel-request-of-another-employee"]
+reason = "`domain.py:47` `UNIFORM_DENIAL_MESSAGE` exercised by `http:0208-cancel-request-of-another-employee`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/domain.py#DomainError"
+cases = ["http:0208-cancel-request-of-another-employee"]
+reason = "`domain.py:50` `DomainError` exercised by `http:0208-cancel-request-of-another-employee`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/domain.py#ForbiddenError"
+cases = ["http:0208-cancel-request-of-another-employee"]
+reason = "`domain.py:59` `ForbiddenError` exercised by `http:0208-cancel-request-of-another-employee`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/domain.py#ValidationError"
+cases = ["http:0160-preview-loose-date"]
+reason = "`domain.py:66` `ValidationError` exercised by `http:0160-preview-loose-date`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/domain.py#parse_iso_date"
+cases = ["http:0160-preview-loose-date"]
+reason = "`domain.py:136` `parse_iso_date` exercised by `http:0160-preview-loose-date`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/domain.py#parse_uuid"
+cases = ["http:0196-submit-bad-preview-id"]
+reason = "`domain.py:150` `parse_uuid` exercised by `http:0196-submit-bad-preview-id`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/domain.py#LeaveDomainService.record_auth_failure"
+cases = ["http:0017-bad-token"]
+reason = "`domain.py:264` `LeaveDomainService.record_auth_failure` exercised by `http:0017-bad-token`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/domain.py#LeaveDomainService.authenticate_actor"
+cases = ["http:0142-balance"]
+reason = "`domain.py:340` `LeaveDomainService.authenticate_actor` exercised by `http:0142-balance`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/domain.py#LeaveDomainService.get_leave_balance"
+cases = ["http:0142-balance"]
+reason = "`domain.py:496` `LeaveDomainService.get_leave_balance` exercised by `http:0142-balance`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/domain.py#LeaveDomainService.preview_leave_request"
+cases = ["http:0154-preview"]
+reason = "`domain.py:555` `LeaveDomainService.preview_leave_request` exercised by `http:0154-preview`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/domain.py#LeaveDomainService.submit_leave_request"
+cases = ["http:0181-submit"]
+reason = "`domain.py:694` `LeaveDomainService.submit_leave_request` exercised by `http:0181-submit`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/domain.py#LeaveDomainService.list_my_leave_requests"
+cases = ["http:0199-my-requests"]
+reason = "`domain.py:1015` `LeaveDomainService.list_my_leave_requests` exercised by `http:0199-my-requests`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/domain.py#LeaveDomainService.cancel_leave_request"
+cases = ["http:0205-cancel"]
+reason = "`domain.py:1103` `LeaveDomainService.cancel_leave_request` exercised by `http:0205-cancel`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/domain.py#LeaveDomainService.list_payslips"
+cases = ["http:0211-payslips"]
+reason = "`domain.py:1242` `LeaveDomainService.list_payslips` exercised by `http:0211-payslips`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/domain.py#LeaveDomainService.list_pending_team_leave"
+cases = ["http:0214-team-pending"]
+reason = "`domain.py:1295` `LeaveDomainService.list_pending_team_leave` exercised by `http:0214-team-pending`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/domain.py#LeaveDomainService.approve_leave_request"
+cases = ["http:0217-approve"]
+reason = "`domain.py:1366` `LeaveDomainService.approve_leave_request` exercised by `http:0217-approve`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/domain.py#LeaveDomainService.reject_leave_request"
+cases = ["http:0226-reject"]
+reason = "`domain.py:1528` `LeaveDomainService.reject_leave_request` exercised by `http:0226-reject`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/domain.py#LeaveDomainService.set_employee_status"
+cases = ["http:0277-admin-employee-status"]
+reason = "`domain.py:1690` `LeaveDomainService.set_employee_status` exercised by `http:0277-admin-employee-status`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/domain.py#LeaveDomainService.mark_document_received"
+cases = ["http:0325-admin-document-received"]
+reason = "`domain.py:1767` `LeaveDomainService.mark_document_received` exercised by `http:0325-admin-document-received`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/domain.py#LeaveDomainService.decide_no_manager_request"
+cases = ["http:0319-admin-decide"]
+reason = "`domain.py:1870` `LeaveDomainService.decide_no_manager_request` exercised by `http:0319-admin-decide`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/domain.py#LeaveDomainService.download_payslip_pdf"
+cases = ["http:0232-payslip"]
+reason = "`domain.py:2113` `LeaveDomainService.download_payslip_pdf` exercised by `http:0232-payslip`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/domain.py#LeaveDomainService.get_document_upload_context"
+cases = ["http:0241-document-page"]
+reason = "`domain.py:2187` `LeaveDomainService.get_document_upload_context` exercised by `http:0241-document-page`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/domain.py#LeaveDomainService.upload_leave_document"
+cases = ["http:0256-document-upload"]
+reason = "`domain.py:2271` `LeaveDomainService.upload_leave_document` exercised by `http:0256-document-upload`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/mcp_server.py#RequestAuthContext"
+cases = ["http:0151-balance-forwarded-ip"]
+reason = "`mcp_server.py:49` `RequestAuthContext` exercised by `http:0151-balance-forwarded-ip`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/mcp_server.py#RequestAuthContext.actor_id"
+cases = ["http:0151-balance-forwarded-ip"]
+reason = "`mcp_server.py:50` `RequestAuthContext.actor_id` exercised by `http:0151-balance-forwarded-ip`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/mcp_server.py#RequestAuthContext.client_ip"
+cases = ["http:0151-balance-forwarded-ip"]
+reason = "`mcp_server.py:51` `RequestAuthContext.client_ip` exercised by `http:0151-balance-forwarded-ip`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/mcp_server.py#Layer2AuthMiddleware"
+cases = ["http:0151-balance-forwarded-ip"]
+reason = "`mcp_server.py:79` `Layer2AuthMiddleware` exercised by `http:0151-balance-forwarded-ip`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/mcp_server.py#BodySizeLimitMiddleware"
+cases = ["http:0151-balance-forwarded-ip"]
+reason = "`mcp_server.py:184` `BodySizeLimitMiddleware` exercised by `http:0151-balance-forwarded-ip`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/mcp_server.py#TrailingNewlineNotFoundMiddleware"
+cases = ["http:0014-newline-after-mcp"]
+reason = "`mcp_server.py:234` `TrailingNewlineNotFoundMiddleware` exercised by `http:0014-newline-after-mcp`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/models.py#AllowlistModel"
+cases = ["http:0142-balance"]
+reason = "`models.py:17` `AllowlistModel` exercised by `http:0142-balance`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/models.py#LeaveBalanceItem"
+cases = ["http:0142-balance"]
+reason = "`models.py:26` `LeaveBalanceItem` exercised by `http:0142-balance`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/models.py#LeaveBalanceItem.leave_type_code"
+cases = ["http:0142-balance"]
+reason = "`models.py:27` `LeaveBalanceItem.leave_type_code` exercised by `http:0142-balance`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/models.py#LeaveBalanceItem.leave_type"
+cases = ["http:0142-balance"]
+reason = "`models.py:28` `LeaveBalanceItem.leave_type` exercised by `http:0142-balance`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/models.py#LeaveBalanceItem.entitled_days"
+cases = ["http:0142-balance"]
+reason = "`models.py:29` `LeaveBalanceItem.entitled_days` exercised by `http:0142-balance`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/models.py#LeaveBalanceItem.used_days"
+cases = ["http:0142-balance"]
+reason = "`models.py:30` `LeaveBalanceItem.used_days` exercised by `http:0142-balance`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/models.py#LeaveBalanceItem.held_days"
+cases = ["http:0142-balance"]
+reason = "`models.py:31` `LeaveBalanceItem.held_days` exercised by `http:0142-balance`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/models.py#LeaveBalanceItem.remaining_days"
+cases = ["http:0142-balance"]
+reason = "`models.py:32` `LeaveBalanceItem.remaining_days` exercised by `http:0142-balance`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/models.py#LeaveBalanceListResponse"
+cases = ["http:0142-balance"]
+reason = "`models.py:35` `LeaveBalanceListResponse` exercised by `http:0142-balance`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/models.py#LeaveBalanceListResponse.year"
+cases = ["http:0142-balance"]
+reason = "`models.py:36` `LeaveBalanceListResponse.year` exercised by `http:0142-balance`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/models.py#LeaveBalanceListResponse.balances"
+cases = ["http:0142-balance"]
+reason = "`models.py:37` `LeaveBalanceListResponse.balances` exercised by `http:0142-balance`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/models.py#LeavePreviewResponse"
+cases = ["http:0154-preview"]
+reason = "`models.py:40` `LeavePreviewResponse` exercised by `http:0154-preview`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/models.py#LeavePreviewResponse.preview_id"
+cases = ["http:0154-preview"]
+reason = "`models.py:41` `LeavePreviewResponse.preview_id` exercised by `http:0154-preview`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/models.py#LeavePreviewResponse.expires_at"
+cases = ["http:0154-preview"]
+reason = "`models.py:42` `LeavePreviewResponse.expires_at` exercised by `http:0154-preview`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/models.py#LeavePreviewResponse.leave_type"
+cases = ["http:0154-preview"]
+reason = "`models.py:43` `LeavePreviewResponse.leave_type` exercised by `http:0154-preview`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/models.py#LeavePreviewResponse.start_date"
+cases = ["http:0154-preview"]
+reason = "`models.py:44` `LeavePreviewResponse.start_date` exercised by `http:0154-preview`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/models.py#LeavePreviewResponse.end_date"
+cases = ["http:0154-preview"]
+reason = "`models.py:45` `LeavePreviewResponse.end_date` exercised by `http:0154-preview`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/models.py#LeavePreviewResponse.half_day"
+cases = ["http:0154-preview"]
+reason = "`models.py:46` `LeavePreviewResponse.half_day` exercised by `http:0154-preview`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/models.py#LeavePreviewResponse.working_days"
+cases = ["http:0154-preview"]
+reason = "`models.py:47` `LeavePreviewResponse.working_days` exercised by `http:0154-preview`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/models.py#LeavePreviewResponse.remaining_balance_before"
+cases = ["http:0154-preview"]
+reason = "`models.py:48` `LeavePreviewResponse.remaining_balance_before` exercised by `http:0154-preview`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/models.py#LeavePreviewResponse.remaining_balance_after"
+cases = ["http:0154-preview"]
+reason = "`models.py:49` `LeavePreviewResponse.remaining_balance_after` exercised by `http:0154-preview`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/models.py#LeavePreviewResponse.requires_document"
+cases = ["http:0154-preview"]
+reason = "`models.py:50` `LeavePreviewResponse.requires_document` exercised by `http:0154-preview`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/models.py#LeavePreviewResponse.teammate_overlap_count"
+cases = ["http:0154-preview"]
+reason = "`models.py:51` `LeavePreviewResponse.teammate_overlap_count` exercised by `http:0154-preview`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/models.py#SubmitLeaveResponse"
+cases = ["http:0192-submit-document-type"]
+reason = "`models.py:54` `SubmitLeaveResponse` exercised by `http:0192-submit-document-type`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/models.py#SubmitLeaveResponse.request_id"
+cases = ["http:0192-submit-document-type"]
+reason = "`models.py:55` `SubmitLeaveResponse.request_id` exercised by `http:0192-submit-document-type`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/models.py#SubmitLeaveResponse.status"
+cases = ["http:0192-submit-document-type"]
+reason = "`models.py:56` `SubmitLeaveResponse.status` exercised by `http:0192-submit-document-type`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/models.py#SubmitLeaveResponse.leave_type"
+cases = ["http:0192-submit-document-type"]
+reason = "`models.py:59` `SubmitLeaveResponse.leave_type` exercised by `http:0192-submit-document-type`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/models.py#SubmitLeaveResponse.start_date"
+cases = ["http:0192-submit-document-type"]
+reason = "`models.py:60` `SubmitLeaveResponse.start_date` exercised by `http:0192-submit-document-type`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/models.py#SubmitLeaveResponse.end_date"
+cases = ["http:0192-submit-document-type"]
+reason = "`models.py:61` `SubmitLeaveResponse.end_date` exercised by `http:0192-submit-document-type`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/models.py#SubmitLeaveResponse.half_day"
+cases = ["http:0192-submit-document-type"]
+reason = "`models.py:62` `SubmitLeaveResponse.half_day` exercised by `http:0192-submit-document-type`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/models.py#SubmitLeaveResponse.working_days"
+cases = ["http:0192-submit-document-type"]
+reason = "`models.py:63` `SubmitLeaveResponse.working_days` exercised by `http:0192-submit-document-type`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/models.py#SubmitLeaveResponse.reason"
+cases = ["http:0192-submit-document-type"]
+reason = "`models.py:64` `SubmitLeaveResponse.reason` exercised by `http:0192-submit-document-type`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/models.py#SubmitLeaveResponse.document_status"
+cases = ["http:0192-submit-document-type"]
+reason = "`models.py:65` `SubmitLeaveResponse.document_status` exercised by `http:0192-submit-document-type`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/models.py#SubmitLeaveResponse.upload_url"
+cases = ["http:0192-submit-document-type"]
+reason = "`models.py:66` `SubmitLeaveResponse.upload_url` exercised by `http:0192-submit-document-type`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/models.py#MyLeaveRequestItem"
+cases = ["http:0199-my-requests"]
+reason = "`models.py:69` `MyLeaveRequestItem` exercised by `http:0199-my-requests`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/models.py#MyLeaveRequestItem.request_id"
+cases = ["http:0199-my-requests"]
+reason = "`models.py:70` `MyLeaveRequestItem.request_id` exercised by `http:0199-my-requests`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/models.py#MyLeaveRequestItem.leave_type"
+cases = ["http:0199-my-requests"]
+reason = "`models.py:71` `MyLeaveRequestItem.leave_type` exercised by `http:0199-my-requests`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/models.py#MyLeaveRequestItem.start_date"
+cases = ["http:0199-my-requests"]
+reason = "`models.py:72` `MyLeaveRequestItem.start_date` exercised by `http:0199-my-requests`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/models.py#MyLeaveRequestItem.end_date"
+cases = ["http:0199-my-requests"]
+reason = "`models.py:73` `MyLeaveRequestItem.end_date` exercised by `http:0199-my-requests`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/models.py#MyLeaveRequestItem.half_day"
+cases = ["http:0199-my-requests"]
+reason = "`models.py:74` `MyLeaveRequestItem.half_day` exercised by `http:0199-my-requests`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/models.py#MyLeaveRequestItem.working_days"
+cases = ["http:0199-my-requests"]
+reason = "`models.py:75` `MyLeaveRequestItem.working_days` exercised by `http:0199-my-requests`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/models.py#MyLeaveRequestItem.status"
+cases = ["http:0199-my-requests"]
+reason = "`models.py:76` `MyLeaveRequestItem.status` exercised by `http:0199-my-requests`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/models.py#MyLeaveRequestItem.document_status"
+cases = ["http:0199-my-requests"]
+reason = "`models.py:79` `MyLeaveRequestItem.document_status` exercised by `http:0199-my-requests`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/models.py#MyLeaveRequestItem.reason"
+cases = ["http:0199-my-requests"]
+reason = "`models.py:80` `MyLeaveRequestItem.reason` exercised by `http:0199-my-requests`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/models.py#MyLeaveRequestItem.decision_note"
+cases = ["http:0199-my-requests"]
+reason = "`models.py:81` `MyLeaveRequestItem.decision_note` exercised by `http:0199-my-requests`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/models.py#MyLeaveRequestItem.created_at"
+cases = ["http:0199-my-requests"]
+reason = "`models.py:82` `MyLeaveRequestItem.created_at` exercised by `http:0199-my-requests`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/models.py#MyLeaveRequestListResponse"
+cases = ["http:0199-my-requests"]
+reason = "`models.py:85` `MyLeaveRequestListResponse` exercised by `http:0199-my-requests`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/models.py#MyLeaveRequestListResponse.year"
+cases = ["http:0199-my-requests"]
+reason = "`models.py:86` `MyLeaveRequestListResponse.year` exercised by `http:0199-my-requests`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/models.py#MyLeaveRequestListResponse.requests"
+cases = ["http:0199-my-requests"]
+reason = "`models.py:87` `MyLeaveRequestListResponse.requests` exercised by `http:0199-my-requests`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/models.py#CancelLeaveResponse"
+cases = ["http:0205-cancel"]
+reason = "`models.py:90` `CancelLeaveResponse` exercised by `http:0205-cancel`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/models.py#CancelLeaveResponse.request_id"
+cases = ["http:0205-cancel"]
+reason = "`models.py:91` `CancelLeaveResponse.request_id` exercised by `http:0205-cancel`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/models.py#CancelLeaveResponse.status"
+cases = ["http:0205-cancel"]
+reason = "`models.py:92` `CancelLeaveResponse.status` exercised by `http:0205-cancel`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/models.py#CancelLeaveResponse.released_days"
+cases = ["http:0205-cancel"]
+reason = "`models.py:93` `CancelLeaveResponse.released_days` exercised by `http:0205-cancel`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/models.py#PayslipItem"
+cases = ["http:0211-payslips"]
+reason = "`models.py:96` `PayslipItem` exercised by `http:0211-payslips`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/models.py#PayslipItem.period_id"
+cases = ["http:0211-payslips"]
+reason = "`models.py:97` `PayslipItem.period_id` exercised by `http:0211-payslips`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/models.py#PayslipItem.pay_date"
+cases = ["http:0211-payslips"]
+reason = "`models.py:98` `PayslipItem.pay_date` exercised by `http:0211-payslips`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/models.py#PayslipItem.download_url"
+cases = ["http:0211-payslips"]
+reason = "`models.py:99` `PayslipItem.download_url` exercised by `http:0211-payslips`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/models.py#PayslipListResponse"
+cases = ["http:0211-payslips"]
+reason = "`models.py:102` `PayslipListResponse` exercised by `http:0211-payslips`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/models.py#PayslipListResponse.year"
+cases = ["http:0211-payslips"]
+reason = "`models.py:103` `PayslipListResponse.year` exercised by `http:0211-payslips`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/models.py#PayslipListResponse.payslips"
+cases = ["http:0211-payslips"]
+reason = "`models.py:104` `PayslipListResponse.payslips` exercised by `http:0211-payslips`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/models.py#TeamLeaveRequestItem"
+cases = ["http:0214-team-pending"]
+reason = "`models.py:112` `TeamLeaveRequestItem` exercised by `http:0214-team-pending`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/models.py#TeamLeaveRequestItem.request_id"
+cases = ["http:0214-team-pending"]
+reason = "`models.py:113` `TeamLeaveRequestItem.request_id` exercised by `http:0214-team-pending`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/models.py#TeamLeaveRequestItem.employee_name"
+cases = ["http:0214-team-pending"]
+reason = "`models.py:114` `TeamLeaveRequestItem.employee_name` exercised by `http:0214-team-pending`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/models.py#TeamLeaveRequestItem.leave_type"
+cases = ["http:0214-team-pending"]
+reason = "`models.py:115` `TeamLeaveRequestItem.leave_type` exercised by `http:0214-team-pending`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/models.py#TeamLeaveRequestItem.start_date"
+cases = ["http:0214-team-pending"]
+reason = "`models.py:116` `TeamLeaveRequestItem.start_date` exercised by `http:0214-team-pending`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/models.py#TeamLeaveRequestItem.end_date"
+cases = ["http:0214-team-pending"]
+reason = "`models.py:117` `TeamLeaveRequestItem.end_date` exercised by `http:0214-team-pending`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/models.py#TeamLeaveRequestItem.half_day"
+cases = ["http:0214-team-pending"]
+reason = "`models.py:118` `TeamLeaveRequestItem.half_day` exercised by `http:0214-team-pending`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/models.py#TeamLeaveRequestItem.working_days"
+cases = ["http:0214-team-pending"]
+reason = "`models.py:119` `TeamLeaveRequestItem.working_days` exercised by `http:0214-team-pending`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/models.py#TeamLeaveRequestItem.status"
+cases = ["http:0214-team-pending"]
+reason = "`models.py:120` `TeamLeaveRequestItem.status` exercised by `http:0214-team-pending`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/models.py#TeamLeaveRequestItem.document_status"
+cases = ["http:0214-team-pending"]
+reason = "`models.py:121` `TeamLeaveRequestItem.document_status` exercised by `http:0214-team-pending`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/models.py#TeamLeaveRequestItem.teammate_overlap_count"
+cases = ["http:0214-team-pending"]
+reason = "`models.py:122` `TeamLeaveRequestItem.teammate_overlap_count` exercised by `http:0214-team-pending`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/models.py#PendingTeamLeaveResponse"
+cases = ["http:0214-team-pending"]
+reason = "`models.py:125` `PendingTeamLeaveResponse` exercised by `http:0214-team-pending`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/models.py#PendingTeamLeaveResponse.requests"
+cases = ["http:0214-team-pending"]
+reason = "`models.py:126` `PendingTeamLeaveResponse.requests` exercised by `http:0214-team-pending`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/models.py#ManagerDecisionResponse"
+cases = ["http:0217-approve"]
+reason = "`models.py:129` `ManagerDecisionResponse` exercised by `http:0217-approve`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/models.py#ManagerDecisionResponse.request_id"
+cases = ["http:0217-approve"]
+reason = "`models.py:130` `ManagerDecisionResponse.request_id` exercised by `http:0217-approve`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/models.py#ManagerDecisionResponse.employee_name"
+cases = ["http:0217-approve"]
+reason = "`models.py:131` `ManagerDecisionResponse.employee_name` exercised by `http:0217-approve`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/models.py#ManagerDecisionResponse.leave_type"
+cases = ["http:0217-approve"]
+reason = "`models.py:132` `ManagerDecisionResponse.leave_type` exercised by `http:0217-approve`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/models.py#ManagerDecisionResponse.start_date"
+cases = ["http:0217-approve"]
+reason = "`models.py:133` `ManagerDecisionResponse.start_date` exercised by `http:0217-approve`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/models.py#ManagerDecisionResponse.end_date"
+cases = ["http:0217-approve"]
+reason = "`models.py:134` `ManagerDecisionResponse.end_date` exercised by `http:0217-approve`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/models.py#ManagerDecisionResponse.working_days"
+cases = ["http:0217-approve"]
+reason = "`models.py:135` `ManagerDecisionResponse.working_days` exercised by `http:0217-approve`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/models.py#ManagerDecisionResponse.status"
+cases = ["http:0217-approve"]
+reason = "`models.py:136` `ManagerDecisionResponse.status` exercised by `http:0217-approve`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/models.py#ManagerDecisionResponse.decision_note"
+cases = ["http:0217-approve"]
+reason = "`models.py:137` `ManagerDecisionResponse.decision_note` exercised by `http:0217-approve`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/models.py#Actor"
+cases = ["http:0142-balance"]
+reason = "`models.py:144` `Actor` exercised by `http:0142-balance`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/models.py#Actor.id"
+cases = ["http:0142-balance"]
+reason = "`models.py:145` `Actor.id` exercised by `http:0142-balance`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/models.py#Actor.work_email"
+cases = ["http:0142-balance"]
+reason = "`models.py:146` `Actor.work_email` exercised by `http:0142-balance`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/models.py#Actor.full_name"
+cases = ["http:0142-balance"]
+reason = "`models.py:147` `Actor.full_name` exercised by `http:0142-balance`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/models.py#Actor.department"
+cases = ["http:0142-balance"]
+reason = "`models.py:148` `Actor.department` exercised by `http:0142-balance`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/models.py#Actor.status"
+cases = ["http:0142-balance"]
+reason = "`models.py:149` `Actor.status` exercised by `http:0142-balance`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/models.py#Actor.reporting_manager_id"
+cases = ["http:0142-balance"]
+reason = "`models.py:150` `Actor.reporting_manager_id` exercised by `http:0142-balance`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/models.py#Actor.is_hr_admin"
+cases = ["http:0142-balance"]
+reason = "`models.py:151` `Actor.is_hr_admin` exercised by `http:0142-balance`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/models.py#PayslipDownload"
+cases = ["http:0232-payslip"]
+reason = "`models.py:155` `PayslipDownload` exercised by `http:0232-payslip`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/models.py#PayslipDownload.employee_id"
+cases = ["http:0232-payslip"]
+reason = "`models.py:156` `PayslipDownload.employee_id` exercised by `http:0232-payslip`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/models.py#PayslipDownload.period_id"
+cases = ["http:0232-payslip"]
+reason = "`models.py:157` `PayslipDownload.period_id` exercised by `http:0232-payslip`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/models.py#PayslipDownload.pay_date"
+cases = ["http:0232-payslip"]
+reason = "`models.py:158` `PayslipDownload.pay_date` exercised by `http:0232-payslip`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/models.py#PayslipDownload.file_key"
+cases = ["http:0232-payslip"]
+reason = "`models.py:159` `PayslipDownload.file_key` exercised by `http:0232-payslip`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/notifications.py#OutboundEmail"
+cases = ["http:0181-submit"]
+reason = "`notifications.py:25` `OutboundEmail` exercised by `http:0181-submit`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/notifications.py#OutboundEmail.to"
+cases = ["http:0181-submit"]
+reason = "`notifications.py:26` `OutboundEmail.to` exercised by `http:0181-submit`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/notifications.py#OutboundEmail.subject"
+cases = ["http:0181-submit"]
+reason = "`notifications.py:27` `OutboundEmail.subject` exercised by `http:0181-submit`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/notifications.py#OutboundEmail.body_text"
+cases = ["http:0181-submit"]
+reason = "`notifications.py:28` `OutboundEmail.body_text` exercised by `http:0181-submit`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/notifications.py#SMTPEmailTransport.send"
+cases = ["http:0181-submit"]
+reason = "`notifications.py:68` `SMTPEmailTransport.send` exercised by `http:0181-submit`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/notifications.py#TemplateEmailNotifier.on_submission"
+cases = ["http:0181-submit"]
+reason = "`notifications.py:114` `TemplateEmailNotifier.on_submission` exercised by `http:0181-submit`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/notifications.py#TemplateEmailNotifier.on_decision"
+cases = ["http:0217-approve"]
+reason = "`notifications.py:146` `TemplateEmailNotifier.on_decision` exercised by `http:0217-approve`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/notifications.py#TemplateEmailNotifier.on_cancellation"
+cases = ["http:0205-cancel"]
+reason = "`notifications.py:170` `TemplateEmailNotifier.on_cancellation` exercised by `http:0205-cancel`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/oauth.py#PKCE_VERIFIER_RE"
+cases = ["http:0105-token-code-exchange"]
+reason = "`oauth.py:38` `PKCE_VERIFIER_RE` exercised by `http:0105-token-code-exchange`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/oauth.py#SUPPORTED_AUTH_METHODS"
+cases = ["http:0046-register-public-client"]
+reason = "`oauth.py:39` `SUPPORTED_AUTH_METHODS` exercised by `http:0046-register-public-client`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/oauth.py#JWT_BEARER_ASSERTION_TYPE"
+cases = ["http:0116-token-key-client-with-unresolvable-keys"]
+reason = "`oauth.py:43` `JWT_BEARER_ASSERTION_TYPE` exercised by `http:0116-token-key-client-with-unresolvable-keys`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/oauth.py#LOOPBACK_HOSTS"
+cases = ["http:0048-register-loopback-with-port-and-ipv6"]
+reason = "`oauth.py:44` `LOOPBACK_HOSTS` exercised by `http:0048-register-loopback-with-port-and-ipv6`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/oauth.py#SUPPORTED_GRANT_TYPES"
+cases = ["http:0046-register-public-client"]
+reason = "`oauth.py:45` `SUPPORTED_GRANT_TYPES` exercised by `http:0046-register-public-client`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/oauth.py#DEFAULT_SCOPE"
+cases = ["http:0063-authorize-with-issuer-as-resource-and-blank-scope"]
+reason = "`oauth.py:46` `DEFAULT_SCOPE` exercised by `http:0063-authorize-with-issuer-as-resource-and-blank-scope`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/oauth.py#OAuthError"
+cases = ["http:0065-authorize-unknown-client"]
+reason = "`oauth.py:50` `OAuthError` exercised by `http:0065-authorize-unknown-client`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/oauth.py#CallbackResult"
+cases = ["http:0089-google-sign-in"]
+reason = "`oauth.py:63` `CallbackResult` exercised by `http:0089-google-sign-in`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/oauth.py#CallbackResult.redirect_url"
+cases = ["http:0089-google-sign-in"]
+reason = "`oauth.py:64` `CallbackResult.redirect_url` exercised by `http:0089-google-sign-in`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/oauth.py#CallbackResult.session_cookie"
+cases = ["http:0089-google-sign-in"]
+reason = "`oauth.py:65` `CallbackResult.session_cookie` exercised by `http:0089-google-sign-in`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/oauth.py#validate_redirect_uri"
+cases = ["http:0048-register-loopback-with-port-and-ipv6"]
+reason = "`oauth.py:107` `validate_redirect_uri` exercised by `http:0048-register-loopback-with-port-and-ipv6`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/oauth.py#redirect_uri_matches"
+cases = ["http:0061-authorize"]
+reason = "`oauth.py:123` `redirect_uri_matches` exercised by `http:0061-authorize`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/oauth.py#is_cimd_client_id"
+cases = ["http:0074-authorize-unresolvable-cimd-client"]
+reason = "`oauth.py:146` `is_cimd_client_id` exercised by `http:0074-authorize-unresolvable-cimd-client`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/oauth.py#validate_safe_next_url"
+cases = ["http:0081-login-with-absolute-next"]
+reason = "`oauth.py:163` `validate_safe_next_url` exercised by `http:0081-login-with-absolute-next`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/oauth.py#HttpMetadataFetcher.fetch_client_metadata"
+cases = ["http:0074-authorize-unresolvable-cimd-client"]
+reason = "`oauth.py:219` `HttpMetadataFetcher.fetch_client_metadata` exercised by `http:0074-authorize-unresolvable-cimd-client`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/oauth.py#LiveGoogleOIDCClient.build_authorization_url"
+cases = ["http:0077-login"]
+reason = "`oauth.py:266` `LiveGoogleOIDCClient.build_authorization_url` exercised by `http:0077-login`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/oauth.py#LiveGoogleOIDCClient.verify_callback_code"
+cases = ["http:0089-google-sign-in"]
+reason = "`oauth.py:288` `LiveGoogleOIDCClient.verify_callback_code` exercised by `http:0089-google-sign-in`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/oauth.py#OAuthService.protected_resource_metadata"
+cases = ["http:0006-protected-resource-metadata"]
+reason = "`oauth.py:385` `OAuthService.protected_resource_metadata` exercised by `http:0006-protected-resource-metadata`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/oauth.py#OAuthService.authorization_server_metadata"
+cases = ["http:0008-authorization-server-metadata"]
+reason = "`oauth.py:393` `OAuthService.authorization_server_metadata` exercised by `http:0008-authorization-server-metadata`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/oauth.py#OAuthService.register_client"
+cases = ["http:0046-register-public-client"]
+reason = "`oauth.py:454` `OAuthService.register_client` exercised by `http:0046-register-public-client`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/oauth.py#OAuthService.resolve_client"
+cases = ["http:0061-authorize"]
+reason = "`oauth.py:547` `OAuthService.resolve_client` exercised by `http:0061-authorize`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/oauth.py#OAuthService.start_mcp_authorization"
+cases = ["http:0061-authorize"]
+reason = "`oauth.py:822` `OAuthService.start_mcp_authorization` exercised by `http:0061-authorize`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/oauth.py#OAuthService.start_browser_login"
+cases = ["http:0077-login"]
+reason = "`oauth.py:961` `OAuthService.start_browser_login` exercised by `http:0077-login`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/oauth.py#OAuthService.handle_google_callback"
+cases = ["http:0089-google-sign-in"]
+reason = "`oauth.py:987` `OAuthService.handle_google_callback` exercised by `http:0089-google-sign-in`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/oauth.py#OAuthService.exchange_authorization_code"
+cases = ["http:0105-token-code-exchange"]
+reason = "`oauth.py:1143` `OAuthService.exchange_authorization_code` exercised by `http:0105-token-code-exchange`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/oauth.py#OAuthService.refresh_access_token"
+cases = ["http:0123-refresh"]
+reason = "`oauth.py:1299` `OAuthService.refresh_access_token` exercised by `http:0123-refresh`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/oauth.py#OAuthService.authenticate_browser_session"
+cases = ["http:0131-session"]
+reason = "`oauth.py:1468` `OAuthService.authenticate_browser_session` exercised by `http:0131-session`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/oauth.py#OAuthService.revoke_browser_session"
+cases = ["http:0139-logout"]
+reason = "`oauth.py:1530` `OAuthService.revoke_browser_session` exercised by `http:0139-logout`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/oauth.py#OAuthService.is_dev_login_active"
+cases = ["http:0083-dev-login-in-google-mode"]
+reason = "`oauth.py:1560` `OAuthService.is_dev_login_active` exercised by `http:0083-dev-login-in-google-mode`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/oauth_routes.py#NO_STORE_HEADERS"
+cases = ["http:0105-token-code-exchange"]
+reason = "`oauth_routes.py:16` `NO_STORE_HEADERS` exercised by `http:0105-token-code-exchange`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/storage.py#ObjectNotFoundError"
+cases = ["http:0234-payslip-file-missing"]
+reason = "`storage.py:12` `ObjectNotFoundError` exercised by `http:0234-payslip-file-missing`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/storage.py#LocalPrivateStorage.put_bytes"
+cases = ["http:0256-document-upload"]
+reason = "`storage.py:47` `LocalPrivateStorage.put_bytes` exercised by `http:0256-document-upload`."
+
+[[bind]]
+obligation = "export:src/hr_leave_mcp/storage.py#LocalPrivateStorage.get_bytes"
+cases = ["http:0232-payslip"]
+reason = "`storage.py:52` `LocalPrivateStorage.get_bytes` exercised by `http:0232-payslip`."
+
+[[bind]]
+obligation = "env:TOKEN_SECRET"
+cases = ["http:0142-balance"]
+reason = "`config.py:13` `TOKEN_SECRET` exercised by `http:0142-balance`."
+
+[[bind]]
+obligation = "env:TOKEN_ISSUER"
+cases = ["http:0008-authorization-server-metadata"]
+reason = "`config.py:14` `TOKEN_ISSUER` exercised by `http:0008-authorization-server-metadata`."
+
+[[bind]]
+obligation = "env:ACCESS_TOKEN_TTL_SECONDS"
+cases = ["http:0105-token-code-exchange"]
+reason = "`config.py:16` `ACCESS_TOKEN_TTL_SECONDS` exercised by `http:0105-token-code-exchange`."
+
+[[bind]]
+obligation = "env:REFRESH_TOKEN_TTL_SECONDS"
+cases = ["http:0105-token-code-exchange"]
+reason = "`config.py:17` `REFRESH_TOKEN_TTL_SECONDS` exercised by `http:0105-token-code-exchange`."
+
+[[bind]]
+obligation = "env:AUTH_CODE_TTL_SECONDS"
+cases = ["http:0091-google-mcp-authorization"]
+reason = "`config.py:18` `AUTH_CODE_TTL_SECONDS` exercised by `http:0091-google-mcp-authorization`."
+
+[[bind]]
+obligation = "env:LOGIN_STATE_TTL_SECONDS"
+cases = ["http:0061-authorize"]
+reason = "`config.py:19` `LOGIN_STATE_TTL_SECONDS` exercised by `http:0061-authorize`."
+
+[[bind]]
+obligation = "env:BROWSER_SESSION_TTL_SECONDS"
+cases = ["http:0089-google-sign-in"]
+reason = "`config.py:20` `BROWSER_SESSION_TTL_SECONDS` exercised by `http:0089-google-sign-in`."
+
+[[bind]]
+obligation = "env:SESSION_COOKIE_NAME"
+cases = ["http:0089-google-sign-in"]
+reason = "`config.py:21` `SESSION_COOKIE_NAME` exercised by `http:0089-google-sign-in`."
+
+[[bind]]
+obligation = "env:SESSION_COOKIE_SECURE"
+cases = ["http:0089-google-sign-in"]
+reason = "`config.py:22` `SESSION_COOKIE_SECURE` exercised by `http:0089-google-sign-in`."
+
+[[bind]]
+obligation = "env:DEV_LOGIN_ENABLED"
+cases = ["http:0083-dev-login-in-google-mode"]
+reason = "`config.py:23` `DEV_LOGIN_ENABLED` exercised by `http:0083-dev-login-in-google-mode`."
+
+[[bind]]
+obligation = "env:GOOGLE_CLIENT_ID"
+cases = ["http:0077-login"]
+reason = "`config.py:26` `GOOGLE_CLIENT_ID` exercised by `http:0077-login`."
+
+[[bind]]
+obligation = "env:GOOGLE_CLIENT_SECRET"
+cases = ["http:0088-google-callback-nonce-mismatch"]
+reason = "`config.py:27` `GOOGLE_CLIENT_SECRET` exercised by `http:0088-google-callback-nonce-mismatch`."
+
+[[bind]]
+obligation = "env:GOOGLE_WORKSPACE_DOMAIN"
+cases = ["http:0077-login"]
+reason = "`config.py:28` `GOOGLE_WORKSPACE_DOMAIN` exercised by `http:0077-login`."
+
+[[bind]]
+obligation = "env:GOOGLE_AUTHORIZATION_ENDPOINT"
+cases = ["http:0077-login"]
+reason = "`config.py:29` `GOOGLE_AUTHORIZATION_ENDPOINT` exercised by `http:0077-login`."
+
+[[bind]]
+obligation = "env:GOOGLE_TOKEN_ENDPOINT"
+cases = ["http:0088-google-callback-nonce-mismatch"]
+reason = "`config.py:30` `GOOGLE_TOKEN_ENDPOINT` exercised by `http:0088-google-callback-nonce-mismatch`."
+
+[[bind]]
+obligation = "env:APP_BASE_URL"
+cases = ["http:0008-authorization-server-metadata"]
+reason = "`config.py:48` `APP_BASE_URL` exercised by `http:0008-authorization-server-metadata`."
+
+[[bind]]
+obligation = "error:src/hr_leave_mcp/admin_domain.py#_parse_half_day_decimal:raise ValidationError(f\"{field_name} must be a valid number."
+cases = ["http:0296-admin-balance-used-days-not-a-number"]
+reason = "`admin_domain.py:54` `_parse_half_day_decimal` exercised by `http:0296-admin-balance-used-days-not-a-number`."
+
+[[bind]]
+obligation = "error:src/hr_leave_mcp/admin_domain.py#_parse_half_day_decimal:raise ValidationError(f\"{field_name} must be a valid number.~2"
+cases = ["http:0295-admin-balance-nan"]
+reason = "`admin_domain.py:56` `_parse_half_day_decimal` exercised by `http:0295-admin-balance-nan`."
+
+[[bind]]
+obligation = "error:src/hr_leave_mcp/admin_domain.py#_parse_half_day_decimal:raise ValidationError(f\"{field_name} must be non-negative.\")"
+cases = ["http:0292-admin-balance-negative"]
+reason = "`admin_domain.py:58` `_parse_half_day_decimal` exercised by `http:0292-admin-balance-negative`."
+
+[[bind]]
+obligation = "error:src/hr_leave_mcp/admin_domain.py#_parse_half_day_decimal:raise ValidationError(f\"{field_name} must be less than 10000"
+cases = ["http:0293-admin-balance-too-large"]
+reason = "`admin_domain.py:60` `_parse_half_day_decimal` exercised by `http:0293-admin-balance-too-large`."
+
+[[bind]]
+obligation = "error:src/hr_leave_mcp/admin_domain.py#_parse_half_day_decimal:raise ValidationError(f\"{field_name} must be in 0.5-day incr"
+cases = ["http:0294-admin-balance-quarter-day"]
+reason = "`admin_domain.py:62` `_parse_half_day_decimal` exercised by `http:0294-admin-balance-quarter-day`."
+
+[[bind]]
+obligation = "error:src/hr_leave_mcp/admin_domain.py#HRAdminDomainService.upsert_employee:raise ValidationError( \"employee_id, work_email, full_name, "
+cases = ["http:0267-admin-employee-missing-fields"]
+reason = "`admin_domain.py:192` `HRAdminDomainService.upsert_employee` exercised by `http:0267-admin-employee-missing-fields`."
+
+[[bind]]
+obligation = "error:src/hr_leave_mcp/admin_domain.py#HRAdminDomainService.upsert_employee:raise ValidationError(f\"Invalid employee status: {status}\")"
+cases = ["http:0268-admin-employee-bad-status"]
+reason = "`admin_domain.py:196` `HRAdminDomainService.upsert_employee` exercised by `http:0268-admin-employee-bad-status`."
+
+[[bind]]
+obligation = "error:src/hr_leave_mcp/admin_domain.py#HRAdminDomainService.upsert_employee:raise ValidationError(\"An employee cannot be their own repor"
+cases = ["http:0269-admin-employee-own-manager"]
+reason = "`admin_domain.py:198` `HRAdminDomainService.upsert_employee` exercised by `http:0269-admin-employee-own-manager`."
+
+[[bind]]
+obligation = "error:src/hr_leave_mcp/admin_domain.py#HRAdminDomainService.upsert_employee:raise ValidationError( f\"Unknown reporting_manager_id: {mgr_"
+cases = ["http:0270-admin-employee-unknown-manager"]
+reason = "`admin_domain.py:207` `HRAdminDomainService.upsert_employee` exercised by `http:0270-admin-employee-unknown-manager`."
+
+[[bind]]
+obligation = "error:src/hr_leave_mcp/admin_domain.py#HRAdminDomainService.upsert_employee:raise"
+cases = ["http:0270-admin-employee-unknown-manager"]
+reason = "`admin_domain.py:263` `HRAdminDomainService.upsert_employee` exercised by `http:0270-admin-employee-unknown-manager`."
+
+[[bind]]
+obligation = "error:src/hr_leave_mcp/admin_domain.py#HRAdminDomainService.upsert_employee:raise ValidationError(\"work_email is already in use by anoth"
+cases = ["http:0271-admin-employee-duplicate-email"]
+reason = "`admin_domain.py:272` `HRAdminDomainService.upsert_employee` exercised by `http:0271-admin-employee-duplicate-email`."
+
+[[bind]]
+obligation = "error:src/hr_leave_mcp/admin_domain.py#HRAdminDomainService.upsert_leave_type:raise ValidationError(\"code, display_name, and chat_label ar"
+cases = ["http:0283-admin-leave-type-missing-fields"]
+reason = "`admin_domain.py:327` `HRAdminDomainService.upsert_leave_type` exercised by `http:0283-admin-leave-type-missing-fields`."
+
+[[bind]]
+obligation = "error:src/hr_leave_mcp/admin_domain.py#HRAdminDomainService.upsert_leave_balance:raise ValidationError(f\"Unknown employee_id: {emp_id}\")"
+cases = ["http:0297-admin-balance-unknown-employee"]
+reason = "`admin_domain.py:443` `HRAdminDomainService.upsert_leave_balance` exercised by `http:0297-admin-balance-unknown-employee`."
+
+[[bind]]
+obligation = "error:src/hr_leave_mcp/admin_domain.py#HRAdminDomainService.upsert_leave_balance:raise ValidationError(f\"Unknown leave_type: {lt_code}\")"
+cases = ["http:0298-admin-balance-unknown-leave-type"]
+reason = "`admin_domain.py:447` `HRAdminDomainService.upsert_leave_balance` exercised by `http:0298-admin-balance-unknown-leave-type`."
+
+[[bind]]
+obligation = "error:src/hr_leave_mcp/admin_domain.py#HRAdminDomainService.upsert_leave_balance:raise"
+cases = ["http:0297-admin-balance-unknown-employee"]
+reason = "`admin_domain.py:494` `HRAdminDomainService.upsert_leave_balance` exercised by `http:0297-admin-balance-unknown-employee`."
+
+[[bind]]
+obligation = "error:src/hr_leave_mcp/admin_domain.py#HRAdminDomainService.import_opening_balances_csv:raise ValidationError( \"CSV header must include: employee_id"
+cases = ["http:0302-admin-import-bad-header"]
+reason = "`admin_domain.py:518` `HRAdminDomainService.import_opening_balances_csv` exercised by `http:0302-admin-import-bad-header`."
+
+[[bind]]
+obligation = "error:src/hr_leave_mcp/admin_domain.py#HRAdminDomainService.import_opening_balances_csv:raise ValidationError(\"employee_id and leave_type are requir"
+cases = ["http:0304-admin-import-with-errors"]
+reason = "`admin_domain.py:540` `HRAdminDomainService.import_opening_balances_csv` exercised by `http:0304-admin-import-with-errors`."
+
+[[bind]]
+obligation = "error:src/hr_leave_mcp/admin_domain.py#HRAdminDomainService.import_opening_balances_csv:raise ValidationError(f\"Invalid year: {year_val}\")"
+cases = ["http:0304-admin-import-with-errors"]
+reason = "`admin_domain.py:543` `HRAdminDomainService.import_opening_balances_csv` exercised by `http:0304-admin-import-with-errors`."
+
+[[bind]]
+obligation = "error:src/hr_leave_mcp/admin_domain.py#HRAdminDomainService.import_opening_balances_csv:raise ValidationError(\"used_days cannot exceed entitled_days"
+cases = ["http:0304-admin-import-with-errors"]
+reason = "`admin_domain.py:551` `HRAdminDomainService.import_opening_balances_csv` exercised by `http:0304-admin-import-with-errors`."
+
+[[bind]]
+obligation = "error:src/hr_leave_mcp/admin_domain.py#HRAdminDomainService.import_opening_balances_csv:raise ValidationError(\"CSV contains no balance rows.\")"
+cases = ["http:0303-admin-import-header-only"]
+reason = "`admin_domain.py:557` `HRAdminDomainService.import_opening_balances_csv` exercised by `http:0303-admin-import-header-only`."
+
+[[bind]]
+obligation = "error:src/hr_leave_mcp/admin_domain.py#HRAdminDomainService.import_opening_balances_csv:raise ValidationError( \"CSV import failed (no rows applied):"
+cases = ["http:0304-admin-import-with-errors"]
+reason = "`admin_domain.py:576` `HRAdminDomainService.import_opening_balances_csv` exercised by `http:0304-admin-import-with-errors`."
+
+[[bind]]
+obligation = "error:src/hr_leave_mcp/admin_domain.py#HRAdminDomainService.import_opening_balances_csv:raise"
+cases = ["http:0304-admin-import-with-errors"]
+reason = "`admin_domain.py:611` `HRAdminDomainService.import_opening_balances_csv` exercised by `http:0304-admin-import-with-errors`."
+
+[[bind]]
+obligation = "error:src/hr_leave_mcp/admin_domain.py#HRAdminDomainService.upsert_holiday:raise ValidationError(\"Holiday name is required.\")"
+cases = ["http:0311-admin-holiday-without-name"]
+reason = "`admin_domain.py:668` `HRAdminDomainService.upsert_holiday` exercised by `http:0311-admin-holiday-without-name`."
+
+[[bind]]
+obligation = "error:src/hr_leave_mcp/admin_domain.py#HRAdminDomainService.upsert_holiday:raise"
+cases = ["http:0311-admin-holiday-without-name"]
+reason = "`admin_domain.py:697` `HRAdminDomainService.upsert_holiday` exercised by `http:0311-admin-holiday-without-name`."
+
+[[bind]]
+obligation = "error:src/hr_leave_mcp/admin_domain.py#HRAdminDomainService.list_all_leave_requests:raise ValidationError(f\"Invalid status filter: {status}\")"
+cases = ["http:0318-admin-leave-requests-bad-status"]
+reason = "`admin_domain.py:742` `HRAdminDomainService.list_all_leave_requests` exercised by `http:0318-admin-leave-requests-bad-status`."
+
+[[bind]]
+obligation = "error:src/hr_leave_mcp/admin_domain.py#HRAdminDomainService.cancel_leave_request_as_hr:raise ForbiddenError()"
+cases = ["http:0361-admin-cancel-unknown"]
+reason = "`admin_domain.py:814` `HRAdminDomainService.cancel_leave_request_as_hr` exercised by `http:0361-admin-cancel-unknown`."
+
+[[bind]]
+obligation = "error:src/hr_leave_mcp/admin_domain.py#HRAdminDomainService.cancel_leave_request_as_hr:raise ValidationError( f\"Leave request is already {req['stat"
+cases = ["http:0329-admin-cancel-again"]
+reason = "`admin_domain.py:818` `HRAdminDomainService.cancel_leave_request_as_hr` exercised by `http:0329-admin-cancel-again`."
+
+[[bind]]
+obligation = "error:src/hr_leave_mcp/admin_domain.py#HRAdminDomainService.cancel_leave_request_as_hr:raise"
+cases = ["http:0361-admin-cancel-unknown"]
+reason = "`admin_domain.py:875` `HRAdminDomainService.cancel_leave_request_as_hr` exercised by `http:0361-admin-cancel-unknown`."
+
+[[bind]]
+obligation = "error:src/hr_leave_mcp/admin_domain.py#HRAdminDomainService.cancel_leave_request_as_hr:raise~2"
+cases = ["http:0329-admin-cancel-again"]
+reason = "`admin_domain.py:884` `HRAdminDomainService.cancel_leave_request_as_hr` exercised by `http:0329-admin-cancel-again`."
+
+[[bind]]
+obligation = "error:src/hr_leave_mcp/admin_domain.py#HRAdminDomainService.correct_approved_leave_days:raise ValidationError( \"new_working_days must be greater tha"
+cases = ["http:0333-admin-adjust-to-zero"]
+reason = "`admin_domain.py:905` `HRAdminDomainService.correct_approved_leave_days` exercised by `http:0333-admin-adjust-to-zero`."
+
+[[bind]]
+obligation = "error:src/hr_leave_mcp/admin_domain.py#HRAdminDomainService.correct_approved_leave_days:raise ForbiddenError()"
+cases = ["http:0362-admin-adjust-unknown"]
+reason = "`admin_domain.py:921` `HRAdminDomainService.correct_approved_leave_days` exercised by `http:0362-admin-adjust-unknown`."
+
+[[bind]]
+obligation = "error:src/hr_leave_mcp/admin_domain.py#HRAdminDomainService.correct_approved_leave_days:raise ValidationError( \"Only APPROVED leave requests can hav"
+cases = ["http:0334-admin-adjust-pending-request"]
+reason = "`admin_domain.py:923` `HRAdminDomainService.correct_approved_leave_days` exercised by `http:0334-admin-adjust-pending-request`."
+
+[[bind]]
+obligation = "error:src/hr_leave_mcp/admin_domain.py#HRAdminDomainService.correct_approved_leave_days:raise ValidationError( \"Adjusted working_days would exceed t"
+cases = ["http:0335-admin-adjust-beyond-balance"]
+reason = "`admin_domain.py:943` `HRAdminDomainService.correct_approved_leave_days` exercised by `http:0335-admin-adjust-beyond-balance`."
+
+[[bind]]
+obligation = "error:src/hr_leave_mcp/admin_domain.py#HRAdminDomainService.correct_approved_leave_days:raise"
+cases = ["http:0362-admin-adjust-unknown"]
+reason = "`admin_domain.py:986` `HRAdminDomainService.correct_approved_leave_days` exercised by `http:0362-admin-adjust-unknown`."
+
+[[bind]]
+obligation = "error:src/hr_leave_mcp/admin_domain.py#HRAdminDomainService.correct_approved_leave_days:raise~2"
+cases = ["http:0334-admin-adjust-pending-request"]
+reason = "`admin_domain.py:995` `HRAdminDomainService.correct_approved_leave_days` exercised by `http:0334-admin-adjust-pending-request`."
+
+[[bind]]
+obligation = "error:src/hr_leave_mcp/admin_domain.py#HRAdminDomainService.bulk_upload_payslips_zip:raise ValidationError(\"period_id must be in YYYY-MM format ("
+cases = ["http:0345-admin-upload-payslips-bad-period"]
+reason = "`admin_domain.py:1068` `HRAdminDomainService.bulk_upload_payslips_zip` exercised by `http:0345-admin-upload-payslips-bad-period`."
+
+[[bind]]
+obligation = "error:src/hr_leave_mcp/admin_domain.py#HRAdminDomainService.bulk_upload_payslips_zip:raise ValidationError(\"Uploaded zip file is empty.\")"
+cases = ["http:0348-admin-upload-payslips-empty-file"]
+reason = "`admin_domain.py:1071` `HRAdminDomainService.bulk_upload_payslips_zip` exercised by `http:0348-admin-upload-payslips-empty-file`."
+
+[[bind]]
+obligation = "error:src/hr_leave_mcp/admin_domain.py#HRAdminDomainService.bulk_upload_payslips_zip:raise ValidationError(\"Uploaded file is not a valid ZIP arch"
+cases = ["http:0347-admin-upload-payslips-not-a-zip"]
+reason = "`admin_domain.py:1076` `HRAdminDomainService.bulk_upload_payslips_zip` exercised by `http:0347-admin-upload-payslips-not-a-zip`."
+
+[[bind]]
+obligation = "error:src/hr_leave_mcp/admin_domain.py#HRAdminDomainService.bulk_upload_payslips_zip:raise ValidationError(\"ZIP archive exceeds maximum entry cou"
+cases = ["http:0367-admin-zip-entry-limit"]
+reason = "`admin_domain.py:1086` `HRAdminDomainService.bulk_upload_payslips_zip` exercised by `http:0367-admin-zip-entry-limit`."
+
+[[bind]]
+obligation = "error:src/hr_leave_mcp/admin_domain.py#HRAdminDomainService.bulk_upload_payslips_zip:raise ValidationError(\"ZIP archive exceeds total uncompresse"
+cases = ["http:0368-admin-zip-expanded-limit"]
+reason = "`admin_domain.py:1102` `HRAdminDomainService.bulk_upload_payslips_zip` exercised by `http:0368-admin-zip-expanded-limit`."
+
+[[bind]]
+obligation = "error:src/hr_leave_mcp/admin_domain.py#HRAdminDomainService.bulk_upload_payslips_zip:raise ValidationError(\"ZIP archive contains no payslip PDF f"
+cases = ["http:0344-admin-upload-payslips-only-junk"]
+reason = "`admin_domain.py:1117` `HRAdminDomainService.bulk_upload_payslips_zip` exercised by `http:0344-admin-upload-payslips-only-junk`."
+
+[[bind]]
+obligation = "error:src/hr_leave_mcp/admin_domain.py#HRAdminDomainService.bulk_upload_payslips_zip:raise BulkUploadError( \"Bulk payslip upload aborted; unmatch"
+cases = ["http:0341-admin-upload-payslips-with-unmatched-files"]
+reason = "`admin_domain.py:1131` `HRAdminDomainService.bulk_upload_payslips_zip` exercised by `http:0341-admin-upload-payslips-with-unmatched-files`."
+
+[[bind]]
+obligation = "error:src/hr_leave_mcp/admin_domain.py#HRAdminDomainService.bulk_upload_payslips_zip:raise"
+cases = ["http:0345-admin-upload-payslips-bad-period"]
+reason = "`admin_domain.py:1181` `HRAdminDomainService.bulk_upload_payslips_zip` exercised by `http:0345-admin-upload-payslips-bad-period`."
+
+[[bind]]
+obligation = "error:src/hr_leave_mcp/admin_routes.py#_error_response:raise exc"
+cases = ["http:0369-admin-zip-bad-crc"]
+reason = "`admin_routes.py:117` `_error_response` exercised by `http:0369-admin-zip-bad-crc`."
+
+[[bind]]
+obligation = "error:src/hr_leave_mcp/auth.py#decode_access_token:raise TokenValidationError(\"Invalid or expired access token\""
+cases = ["http:0017-bad-token"]
+reason = "`auth.py:57` `decode_access_token` exercised by `http:0017-bad-token`."
+
+[[bind]]
+obligation = "error:src/hr_leave_mcp/auth.py#decode_access_token:raise TokenValidationError(\"Token missing subject\")"
+cases = ["http:0021-token-without-subject"]
+reason = "`auth.py:61` `decode_access_token` exercised by `http:0021-token-without-subject`."
+
+[[bind]]
+obligation = "error:src/hr_leave_mcp/domain.py#parse_iso_date:raise ValidationError(f\"{field_name} must be a strict ISO da"
+cases = ["http:0160-preview-loose-date"]
+reason = "`domain.py:141` `parse_iso_date` exercised by `http:0160-preview-loose-date`."
+
+[[bind]]
+obligation = "error:src/hr_leave_mcp/domain.py#parse_iso_date:raise ValidationError( f\"{field_name} is not a valid calenda"
+cases = ["http:0161-preview-impossible-date"]
+reason = "`domain.py:145` `parse_iso_date` exercised by `http:0161-preview-impossible-date`."
+
+[[bind]]
+obligation = "error:src/hr_leave_mcp/domain.py#parse_uuid:raise ValidationError(f\"{field_name} must be a valid UUID.\")~2"
+cases = ["http:0196-submit-bad-preview-id"]
+reason = "`domain.py:158` `parse_uuid` exercised by `http:0196-submit-bad-preview-id`."
+
+[[bind]]
+obligation = "error:src/hr_leave_mcp/domain.py#_detect_allowed_document_type:raise ValidationError(\"Uploaded file is empty.\")"
+cases = ["http:0250-document-upload-empty-file"]
+reason = "`domain.py:172` `_detect_allowed_document_type` exercised by `http:0250-document-upload-empty-file`."
+
+[[bind]]
+obligation = "error:src/hr_leave_mcp/domain.py#_detect_allowed_document_type:raise ValidationError( \"Unsupported file format. Please uplo"
+cases = ["http:0251-document-upload-unsupported-file"]
+reason = "`domain.py:181` `_detect_allowed_document_type` exercised by `http:0251-document-upload-unsupported-file`."
+
+[[bind]]
+obligation = "error:src/hr_leave_mcp/domain.py#LeaveDomainService._load_active_actor_in_tx:raise ForbiddenError()"
+cases = ["http:0024-token-for-a-suspended-employee"]
+reason = "`domain.py:316` `LeaveDomainService._load_active_actor_in_tx` exercised by `http:0024-token-for-a-suspended-employee`."
+
+[[bind]]
+obligation = "error:src/hr_leave_mcp/domain.py#LeaveDomainService._load_active_actor_in_tx:raise ForbiddenError()~2"
+cases = ["http:0260-admin-not-an-admin"]
+reason = "`domain.py:328` `LeaveDomainService._load_active_actor_in_tx` exercised by `http:0260-admin-not-an-admin`."
+
+[[bind]]
+obligation = "error:src/hr_leave_mcp/domain.py#LeaveDomainService._compute_working_days:raise ValidationError(\"end_date must be on or after start_da"
+cases = ["http:0165-preview-end-before-start"]
+reason = "`domain.py:372` `LeaveDomainService._compute_working_days` exercised by `http:0165-preview-end-before-start`."
+
+[[bind]]
+obligation = "error:src/hr_leave_mcp/domain.py#LeaveDomainService._compute_working_days:raise ValidationError( \"Leave requests cannot span two calen"
+cases = ["http:0166-preview-across-years"]
+reason = "`domain.py:374` `LeaveDomainService._compute_working_days` exercised by `http:0166-preview-across-years`."
+
+[[bind]]
+obligation = "error:src/hr_leave_mcp/domain.py#LeaveDomainService._compute_working_days:raise ValidationError( \"Half-day leave requires start_date a"
+cases = ["http:0167-preview-half-day-over-two-days"]
+reason = "`domain.py:378` `LeaveDomainService._compute_working_days` exercised by `http:0167-preview-half-day-over-two-days`."
+
+[[bind]]
+obligation = "error:src/hr_leave_mcp/domain.py#LeaveDomainService._resolve_leave_type:raise ValidationError(\"leave_type is required.\")"
+cases = ["http:0157-preview-blank-leave-type"]
+reason = "`domain.py:404` `LeaveDomainService._resolve_leave_type` exercised by `http:0157-preview-blank-leave-type`."
+
+[[bind]]
+obligation = "error:src/hr_leave_mcp/domain.py#LeaveDomainService._resolve_leave_type:raise ValidationError(f\"Unknown leave_type: {leave_type_inpu"
+cases = ["http:0159-preview-unknown-leave-type"]
+reason = "`domain.py:414` `LeaveDomainService._resolve_leave_type` exercised by `http:0159-preview-unknown-leave-type`."
+
+[[bind]]
+obligation = "error:src/hr_leave_mcp/domain.py#LeaveDomainService.preview_leave_request:raise ValidationError( \"Requested dates contain no working d"
+cases = ["http:0168-preview-weekend"]
+reason = "`domain.py:583` `LeaveDomainService.preview_leave_request` exercised by `http:0168-preview-weekend`."
+
+[[bind]]
+obligation = "error:src/hr_leave_mcp/domain.py#LeaveDomainService.preview_leave_request:raise ValidationError( \"Requested dates overlap with an exis"
+cases = ["http:0173-preview-overlapping-own-request"]
+reason = "`domain.py:593` `LeaveDomainService.preview_leave_request` exercised by `http:0173-preview-overlapping-own-request`."
+
+[[bind]]
+obligation = "error:src/hr_leave_mcp/domain.py#LeaveDomainService.preview_leave_request:raise ValidationError( f\"No {lt['display_name']} balance con"
+cases = ["http:0174-preview-without-balance-row"]
+reason = "`domain.py:606` `LeaveDomainService.preview_leave_request` exercised by `http:0174-preview-without-balance-row`."
+
+[[bind]]
+obligation = "error:src/hr_leave_mcp/domain.py#LeaveDomainService.preview_leave_request:raise ValidationError( f\"Insufficient balance: {remaining_be"
+cases = ["http:0175-preview-over-balance"]
+reason = "`domain.py:615` `LeaveDomainService.preview_leave_request` exercised by `http:0175-preview-over-balance`."
+
+[[bind]]
+obligation = "error:src/hr_leave_mcp/domain.py#LeaveDomainService.preview_leave_request:raise"
+cases = ["http:0159-preview-unknown-leave-type"]
+reason = "`domain.py:688` `LeaveDomainService.preview_leave_request` exercised by `http:0159-preview-unknown-leave-type`."
+
+[[bind]]
+obligation = "error:src/hr_leave_mcp/domain.py#LeaveDomainService.submit_leave_request:raise"
+cases = ["http:0196-submit-bad-preview-id"]
+reason = "`domain.py:723` `LeaveDomainService.submit_leave_request` exercised by `http:0196-submit-bad-preview-id`."
+
+[[bind]]
+obligation = "error:src/hr_leave_mcp/domain.py#LeaveDomainService.submit_leave_request:raise ForbiddenError()"
+cases = ["http:0187-submit-used-preview-of-another-employee"]
+reason = "`domain.py:743` `LeaveDomainService.submit_leave_request` exercised by `http:0187-submit-used-preview-of-another-employee`."
+
+[[bind]]
+obligation = "error:src/hr_leave_mcp/domain.py#LeaveDomainService.submit_leave_request:raise ForbiddenError()~2"
+cases = ["http:0190-submit-preview-of-another-employee"]
+reason = "`domain.py:785` `LeaveDomainService.submit_leave_request` exercised by `http:0190-submit-preview-of-another-employee`."
+
+[[bind]]
+obligation = "error:src/hr_leave_mcp/domain.py#LeaveDomainService.submit_leave_request:raise ValidationError( \"Preview has expired; please preview "
+cases = ["http:0189-submit-expired-preview"]
+reason = "`domain.py:829` `LeaveDomainService.submit_leave_request` exercised by `http:0189-submit-expired-preview`."
+
+[[bind]]
+obligation = "error:src/hr_leave_mcp/domain.py#LeaveDomainService.submit_leave_request:raise ValidationError( \"Working days changed since preview ("
+cases = ["http:0191-submit-after-holiday-change"]
+reason = "`domain.py:852` `LeaveDomainService.submit_leave_request` exercised by `http:0191-submit-after-holiday-change`."
+
+[[bind]]
+obligation = "error:src/hr_leave_mcp/domain.py#LeaveDomainService.submit_leave_request:raise ValidationError( \"Requested dates contain no working d"
+cases = ["http:0364-submit-weekend-preview"]
+reason = "`domain.py:857` `LeaveDomainService.submit_leave_request` exercised by `http:0364-submit-weekend-preview`."
+
+[[bind]]
+obligation = "error:src/hr_leave_mcp/domain.py#LeaveDomainService.submit_leave_request:raise ValidationError( \"Requested dates overlap with an exis"
+cases = ["http:0188-submit-overlapping-preview"]
+reason = "`domain.py:867` `LeaveDomainService.submit_leave_request` exercised by `http:0188-submit-overlapping-preview`."
+
+[[bind]]
+obligation = "error:src/hr_leave_mcp/domain.py#LeaveDomainService.submit_leave_request:raise ValidationError( f\"No {lt['display_name']} balance con"
+cases = ["http:0365-submit-without-balance"]
+reason = "`domain.py:881` `LeaveDomainService.submit_leave_request` exercised by `http:0365-submit-without-balance`."
+
+[[bind]]
+obligation = "error:src/hr_leave_mcp/domain.py#LeaveDomainService.submit_leave_request:raise ValidationError( f\"Insufficient balance: {remaining} d"
+cases = ["http:0195-submit-over-balance"]
+reason = "`domain.py:889` `LeaveDomainService.submit_leave_request` exercised by `http:0195-submit-over-balance`."
+
+[[bind]]
+obligation = "error:src/hr_leave_mcp/domain.py#LeaveDomainService.submit_leave_request:raise~2"
+cases = ["http:0190-submit-preview-of-another-employee"]
+reason = "`domain.py:993` `LeaveDomainService.submit_leave_request` exercised by `http:0190-submit-preview-of-another-employee`."
+
+[[bind]]
+obligation = "error:src/hr_leave_mcp/domain.py#LeaveDomainService.submit_leave_request:raise~3"
+cases = ["http:0189-submit-expired-preview"]
+reason = "`domain.py:1004` `LeaveDomainService.submit_leave_request` exercised by `http:0189-submit-expired-preview`."
+
+[[bind]]
+obligation = "error:src/hr_leave_mcp/domain.py#LeaveDomainService.list_my_leave_requests:raise ValidationError(f\"Invalid status filter: {status}\")"
+cases = ["http:0201-my-requests-bad-status"]
+reason = "`domain.py:1045` `LeaveDomainService.list_my_leave_requests` exercised by `http:0201-my-requests-bad-status`."
+
+[[bind]]
+obligation = "error:src/hr_leave_mcp/domain.py#LeaveDomainService.cancel_leave_request:raise"
+cases = ["http:0209-cancel-bad-request-id"]
+reason = "`domain.py:1132` `LeaveDomainService.cancel_leave_request` exercised by `http:0209-cancel-bad-request-id`."
+
+[[bind]]
+obligation = "error:src/hr_leave_mcp/domain.py#LeaveDomainService.cancel_leave_request:raise ForbiddenError()"
+cases = ["http:0208-cancel-request-of-another-employee"]
+reason = "`domain.py:1149` `LeaveDomainService.cancel_leave_request` exercised by `http:0208-cancel-request-of-another-employee`."
+
+[[bind]]
+obligation = "error:src/hr_leave_mcp/domain.py#LeaveDomainService.cancel_leave_request:raise ValidationError( \"Only pending leave requests can be c"
+cases = ["http:0206-cancel-again"]
+reason = "`domain.py:1152` `LeaveDomainService.cancel_leave_request` exercised by `http:0206-cancel-again`."
+
+[[bind]]
+obligation = "error:src/hr_leave_mcp/domain.py#LeaveDomainService.cancel_leave_request:raise~2"
+cases = ["http:0208-cancel-request-of-another-employee"]
+reason = "`domain.py:1220` `LeaveDomainService.cancel_leave_request` exercised by `http:0208-cancel-request-of-another-employee`."
+
+[[bind]]
+obligation = "error:src/hr_leave_mcp/domain.py#LeaveDomainService.cancel_leave_request:raise~3"
+cases = ["http:0206-cancel-again"]
+reason = "`domain.py:1231` `LeaveDomainService.cancel_leave_request` exercised by `http:0206-cancel-again`."
+
+[[bind]]
+obligation = "error:src/hr_leave_mcp/domain.py#LeaveDomainService.approve_leave_request:raise"
+cases = ["http:0225-approve-bad-request-id"]
+reason = "`domain.py:1395` `LeaveDomainService.approve_leave_request` exercised by `http:0225-approve-bad-request-id`."
+
+[[bind]]
+obligation = "error:src/hr_leave_mcp/domain.py#LeaveDomainService.approve_leave_request:raise ForbiddenError()"
+cases = ["http:0220-approve-request-of-another-team"]
+reason = "`domain.py:1422` `LeaveDomainService.approve_leave_request` exercised by `http:0220-approve-request-of-another-team`."
+
+[[bind]]
+obligation = "error:src/hr_leave_mcp/domain.py#LeaveDomainService.approve_leave_request:raise ValidationError( \"Leave request must be in PENDING_APP"
+cases = ["http:0218-approve-again"]
+reason = "`domain.py:1425` `LeaveDomainService.approve_leave_request` exercised by `http:0218-approve-again`."
+
+[[bind]]
+obligation = "error:src/hr_leave_mcp/domain.py#LeaveDomainService.approve_leave_request:raise~2"
+cases = ["http:0220-approve-request-of-another-team"]
+reason = "`domain.py:1506` `LeaveDomainService.approve_leave_request` exercised by `http:0220-approve-request-of-another-team`."
+
+[[bind]]
+obligation = "error:src/hr_leave_mcp/domain.py#LeaveDomainService.approve_leave_request:raise~3"
+cases = ["http:0218-approve-again"]
+reason = "`domain.py:1517` `LeaveDomainService.approve_leave_request` exercised by `http:0218-approve-again`."
+
+[[bind]]
+obligation = "error:src/hr_leave_mcp/domain.py#LeaveDomainService.reject_leave_request:raise ValidationError(\"rejection_reason must be non-empty.\")"
+cases = ["http:0228-reject-without-reason"]
+reason = "`domain.py:1553` `LeaveDomainService.reject_leave_request` exercised by `http:0228-reject-without-reason`."
+
+[[bind]]
+obligation = "error:src/hr_leave_mcp/domain.py#LeaveDomainService.reject_leave_request:raise"
+cases = ["http:0228-reject-without-reason"]
+reason = "`domain.py:1564` `LeaveDomainService.reject_leave_request` exercised by `http:0228-reject-without-reason`."
+
+[[bind]]
+obligation = "error:src/hr_leave_mcp/domain.py#LeaveDomainService.reject_leave_request:raise ForbiddenError()"
+cases = ["http:0231-reject-request-of-another-team"]
+reason = "`domain.py:1591` `LeaveDomainService.reject_leave_request` exercised by `http:0231-reject-request-of-another-team`."
+
+[[bind]]
+obligation = "error:src/hr_leave_mcp/domain.py#LeaveDomainService.reject_leave_request:raise ValidationError( \"Decided or cancelled leave requests "
+cases = ["http:0227-reject-again"]
+reason = "`domain.py:1594` `LeaveDomainService.reject_leave_request` exercised by `http:0227-reject-again`."
+
+[[bind]]
+obligation = "error:src/hr_leave_mcp/domain.py#LeaveDomainService.reject_leave_request:raise~2"
+cases = ["http:0231-reject-request-of-another-team"]
+reason = "`domain.py:1668` `LeaveDomainService.reject_leave_request` exercised by `http:0231-reject-request-of-another-team`."
+
+[[bind]]
+obligation = "error:src/hr_leave_mcp/domain.py#LeaveDomainService.reject_leave_request:raise~3"
+cases = ["http:0227-reject-again"]
+reason = "`domain.py:1679` `LeaveDomainService.reject_leave_request` exercised by `http:0227-reject-again`."
+
+[[bind]]
+obligation = "error:src/hr_leave_mcp/domain.py#LeaveDomainService.set_employee_status:raise ValidationError(f\"Invalid employee status: {new_status"
+cases = ["http:0278-admin-employee-status-invalid"]
+reason = "`domain.py:1701` `LeaveDomainService.set_employee_status` exercised by `http:0278-admin-employee-status-invalid`."
+
+[[bind]]
+obligation = "error:src/hr_leave_mcp/domain.py#LeaveDomainService.set_employee_status:raise ForbiddenError()~2"
+cases = ["http:0279-admin-employee-status-unknown-employee"]
+reason = "`domain.py:1729` `LeaveDomainService.set_employee_status` exercised by `http:0279-admin-employee-status-unknown-employee`."
+
+[[bind]]
+obligation = "error:src/hr_leave_mcp/domain.py#LeaveDomainService.set_employee_status:raise"
+cases = ["http:0279-admin-employee-status-unknown-employee"]
+reason = "`domain.py:1765` `LeaveDomainService.set_employee_status` exercised by `http:0279-admin-employee-status-unknown-employee`."
+
+[[bind]]
+obligation = "error:src/hr_leave_mcp/domain.py#LeaveDomainService.mark_document_received:raise ForbiddenError()"
+cases = ["http:0327-admin-document-received-unknown-request"]
+reason = "`domain.py:1804` `LeaveDomainService.mark_document_received` exercised by `http:0327-admin-document-received-unknown-request`."
+
+[[bind]]
+obligation = "error:src/hr_leave_mcp/domain.py#LeaveDomainService.mark_document_received:raise ValidationError( \"Leave request is not awaiting a docu"
+cases = ["http:0326-admin-document-received-again"]
+reason = "`domain.py:1809` `LeaveDomainService.mark_document_received` exercised by `http:0326-admin-document-received-again`."
+
+[[bind]]
+obligation = "error:src/hr_leave_mcp/domain.py#LeaveDomainService.mark_document_received:raise"
+cases = ["http:0327-admin-document-received-unknown-request"]
+reason = "`domain.py:1857` `LeaveDomainService.mark_document_received` exercised by `http:0327-admin-document-received-unknown-request`."
+
+[[bind]]
+obligation = "error:src/hr_leave_mcp/domain.py#LeaveDomainService.mark_document_received:raise~2"
+cases = ["http:0326-admin-document-received-again"]
+reason = "`domain.py:1868` `LeaveDomainService.mark_document_received` exercised by `http:0326-admin-document-received-again`."
+
+[[bind]]
+obligation = "error:src/hr_leave_mcp/domain.py#LeaveDomainService.decide_no_manager_request:raise ValidationError(\"decision must be APPROVED or REJECTED"
+cases = ["http:0321-admin-decide-bad-decision"]
+reason = "`domain.py:1884` `LeaveDomainService.decide_no_manager_request` exercised by `http:0321-admin-decide-bad-decision`."
+
+[[bind]]
+obligation = "error:src/hr_leave_mcp/domain.py#LeaveDomainService.decide_no_manager_request:raise ValidationError(\"A non-empty note is required when rej"
+cases = ["http:0322-admin-reject-without-note"]
+reason = "`domain.py:1909` `LeaveDomainService.decide_no_manager_request` exercised by `http:0322-admin-reject-without-note`."
+
+[[bind]]
+obligation = "error:src/hr_leave_mcp/domain.py#LeaveDomainService.decide_no_manager_request:raise ForbiddenError()"
+cases = ["http:0323-admin-decide-request-with-manager"]
+reason = "`domain.py:1935` `LeaveDomainService.decide_no_manager_request` exercised by `http:0323-admin-decide-request-with-manager`."
+
+[[bind]]
+obligation = "error:src/hr_leave_mcp/domain.py#LeaveDomainService.decide_no_manager_request:raise ValidationError( \"Leave request must be in PENDING_APP"
+cases = ["http:0320-admin-decide-again"]
+reason = "`domain.py:1940` `LeaveDomainService.decide_no_manager_request` exercised by `http:0320-admin-decide-again`."
+
+[[bind]]
+obligation = "error:src/hr_leave_mcp/domain.py#LeaveDomainService.decide_no_manager_request:raise ValidationError( \"Decided or cancelled leave requests "
+cases = ["http:0363-admin-reject-approved"]
+reason = "`domain.py:1961` `LeaveDomainService.decide_no_manager_request` exercised by `http:0363-admin-reject-approved`."
+
+[[bind]]
+obligation = "error:src/hr_leave_mcp/domain.py#LeaveDomainService.decide_no_manager_request:raise"
+cases = ["http:0323-admin-decide-request-with-manager"]
+reason = "`domain.py:2033` `LeaveDomainService.decide_no_manager_request` exercised by `http:0323-admin-decide-request-with-manager`."
+
+[[bind]]
+obligation = "error:src/hr_leave_mcp/domain.py#LeaveDomainService.decide_no_manager_request:raise~2"
+cases = ["http:0320-admin-decide-again"]
+reason = "`domain.py:2044` `LeaveDomainService.decide_no_manager_request` exercised by `http:0320-admin-decide-again`."
+
+[[bind]]
+obligation = "error:src/hr_leave_mcp/domain.py#LeaveDomainService.download_payslip_pdf:raise ForbiddenError()"
+cases = ["http:0235-payslip-not-found"]
+reason = "`domain.py:2148` `LeaveDomainService.download_payslip_pdf` exercised by `http:0235-payslip-not-found`."
+
+[[bind]]
+obligation = "error:src/hr_leave_mcp/domain.py#LeaveDomainService.download_payslip_pdf:raise DomainError( \"Payslip file is unavailable in private s"
+cases = ["http:0234-payslip-file-missing"]
+reason = "`domain.py:2153` `LeaveDomainService.download_payslip_pdf` exercised by `http:0234-payslip-file-missing`."
+
+[[bind]]
+obligation = "error:src/hr_leave_mcp/domain.py#LeaveDomainService.download_payslip_pdf:raise"
+cases = ["http:0235-payslip-not-found"]
+reason = "`domain.py:2185` `LeaveDomainService.download_payslip_pdf` exercised by `http:0235-payslip-not-found`."
+
+[[bind]]
+obligation = "error:src/hr_leave_mcp/domain.py#LeaveDomainService.get_document_upload_context:raise ForbiddenError() from None"
+cases = ["http:0245-document-page-bad-id"]
+reason = "`domain.py:2217` `LeaveDomainService.get_document_upload_context` exercised by `http:0245-document-page-bad-id`."
+
+[[bind]]
+obligation = "error:src/hr_leave_mcp/domain.py#LeaveDomainService.get_document_upload_context:raise ForbiddenError()"
+cases = ["http:0244-document-page-of-another-employee"]
+reason = "`domain.py:2234` `LeaveDomainService.get_document_upload_context` exercised by `http:0244-document-page-of-another-employee`."
+
+[[bind]]
+obligation = "error:src/hr_leave_mcp/domain.py#LeaveDomainService.get_document_upload_context:raise"
+cases = ["http:0244-document-page-of-another-employee"]
+reason = "`domain.py:2269` `LeaveDomainService.get_document_upload_context` exercised by `http:0244-document-page-of-another-employee`."
+
+[[bind]]
+obligation = "error:src/hr_leave_mcp/domain.py#LeaveDomainService.upload_leave_document:raise ForbiddenError() from None"
+cases = ["http:0252-document-upload-bad-id"]
+reason = "`domain.py:2304` `LeaveDomainService.upload_leave_document` exercised by `http:0252-document-upload-bad-id`."
+
+[[bind]]
+obligation = "error:src/hr_leave_mcp/domain.py#LeaveDomainService.upload_leave_document:raise ForbiddenError()"
+cases = ["http:0249-document-upload-by-another-employee"]
+reason = "`domain.py:2324` `LeaveDomainService.upload_leave_document` exercised by `http:0249-document-upload-by-another-employee`."
+
+[[bind]]
+obligation = "error:src/hr_leave_mcp/domain.py#LeaveDomainService.upload_leave_document:raise ValidationError( \"Leave request is not awaiting a docu"
+cases = ["http:0257-document-upload-again"]
+reason = "`domain.py:2327` `LeaveDomainService.upload_leave_document` exercised by `http:0257-document-upload-again`."
+
+[[bind]]
+obligation = "error:src/hr_leave_mcp/domain.py#LeaveDomainService.upload_leave_document:raise"
+cases = ["http:0249-document-upload-by-another-employee"]
+reason = "`domain.py:2397` `LeaveDomainService.upload_leave_document` exercised by `http:0249-document-upload-by-another-employee`."
+
+[[bind]]
+obligation = "error:src/hr_leave_mcp/domain.py#LeaveDomainService.upload_leave_document:raise~2"
+cases = ["http:0257-document-upload-again"]
+reason = "`domain.py:2408` `LeaveDomainService.upload_leave_document` exercised by `http:0257-document-upload-again`."
+
+[[bind]]
+obligation = "error:src/hr_leave_mcp/mcp_server.py#BodySizeLimitMiddleware.__call__:raise"
+cases = ["http:0369-admin-zip-bad-crc"]
+reason = "`mcp_server.py:231` `BodySizeLimitMiddleware.__call__` exercised by `http:0369-admin-zip-bad-crc`."
+
+[[bind]]
+obligation = "error:src/hr_leave_mcp/mcp_server.py#_call_domain:raise ToolError(f\"403: {exc.message}\") from None"
+cases = ["http:0208-cancel-request-of-another-employee"]
+reason = "`mcp_server.py:258` `_call_domain` exercised by `http:0208-cancel-request-of-another-employee`."
+
+[[bind]]
+obligation = "error:src/hr_leave_mcp/mcp_server.py#_call_domain:raise ToolError(f\"400: {exc.message}\") from None"
+cases = ["http:0160-preview-loose-date"]
+reason = "`mcp_server.py:260` `_call_domain` exercised by `http:0160-preview-loose-date`."
+
+[[bind]]
+obligation = "error:src/hr_leave_mcp/oauth.py#validate_redirect_uri:raise OAuthError(\"invalid_redirect_uri\", \"redirect_uri must "
+cases = ["http:0053-register-redirect-uri-not-a-string"]
+reason = "`oauth.py:109` `validate_redirect_uri` exercised by `http:0053-register-redirect-uri-not-a-string`."
+
+[[bind]]
+obligation = "error:src/hr_leave_mcp/oauth.py#validate_redirect_uri:raise OAuthError(\"invalid_redirect_uri\", \"redirect_uri must ~2"
+cases = ["http:0054-register-redirect-uri-with-fragment"]
+reason = "`oauth.py:112` `validate_redirect_uri` exercised by `http:0054-register-redirect-uri-with-fragment`."
+
+[[bind]]
+obligation = "error:src/hr_leave_mcp/oauth.py#validate_redirect_uri:raise OAuthError( \"invalid_redirect_uri\", \"redirect_uri must"
+cases = ["http:0055-register-plain-http-redirect"]
+reason = "`oauth.py:117` `validate_redirect_uri` exercised by `http:0055-register-plain-http-redirect`."
+
+[[bind]]
+obligation = "error:src/hr_leave_mcp/oauth.py#_assert_public_hostname:raise OAuthError( \"invalid_client\", f\"Could not resolve CIMD"
+cases = ["http:0074-authorize-unresolvable-cimd-client"]
+reason = "`oauth.py:189` `_assert_public_hostname` exercised by `http:0074-authorize-unresolvable-cimd-client`."
+
+[[bind]]
+obligation = "error:src/hr_leave_mcp/oauth.py#_assert_public_hostname:raise OAuthError( \"invalid_client\", \"CIMD client_id URL must"
+cases = ["http:0075-authorize-loopback-cimd-client"]
+reason = "`oauth.py:207` `_assert_public_hostname` exercised by `http:0075-authorize-loopback-cimd-client`."
+
+[[bind]]
+obligation = "error:src/hr_leave_mcp/oauth.py#LiveGoogleOIDCClient.verify_callback_code:raise OAuthError(\"access_denied\", \"Google OIDC nonce mismatc"
+cases = ["http:0088-google-callback-nonce-mismatch"]
+reason = "`oauth.py:343` `LiveGoogleOIDCClient.verify_callback_code` exercised by `http:0088-google-callback-nonce-mismatch`."
+
+[[bind]]
+obligation = "error:src/hr_leave_mcp/oauth.py#OAuthService.register_client:raise OAuthError( \"invalid_redirect_uri\", \"redirect_uris mus"
+cases = ["http:0051-register-without-redirect-uris"]
+reason = "`oauth.py:459` `OAuthService.register_client` exercised by `http:0051-register-without-redirect-uris`."
+
+[[bind]]
+obligation = "error:src/hr_leave_mcp/oauth.py#OAuthService.register_client:raise OAuthError( \"invalid_client_metadata\", f\"Unsupported t"
+cases = ["http:0056-register-unsupported-auth-method"]
+reason = "`oauth.py:467` `OAuthService.register_client` exercised by `http:0056-register-unsupported-auth-method`."
+
+[[bind]]
+obligation = "error:src/hr_leave_mcp/oauth.py#OAuthService.register_client:raise OAuthError( \"invalid_client_metadata\", \"grant_types mu"
+cases = ["http:0058-register-implicit-grant"]
+reason = "`oauth.py:478` `OAuthService.register_client` exercised by `http:0058-register-implicit-grant`."
+
+[[bind]]
+obligation = "error:src/hr_leave_mcp/oauth.py#OAuthService.register_client:raise OAuthError( \"invalid_client_metadata\", \"Only response_"
+cases = ["http:0059-register-token-response-type"]
+reason = "`oauth.py:485` `OAuthService.register_client` exercised by `http:0059-register-token-response-type`."
+
+[[bind]]
+obligation = "error:src/hr_leave_mcp/oauth.py#OAuthService.register_client:raise OAuthError(\"invalid_client_metadata\", \"client_name mus"
+cases = ["http:0060-register-numeric-client-name"]
+reason = "`oauth.py:492` `OAuthService.register_client` exercised by `http:0060-register-numeric-client-name`."
+
+[[bind]]
+obligation = "error:src/hr_leave_mcp/oauth.py#OAuthService.resolve_client:raise OAuthError(\"invalid_client\", \"client_id is required.\","
+cases = ["http:0095-token-code-without-client"]
+reason = "`oauth.py:549` `OAuthService.resolve_client` exercised by `http:0095-token-code-without-client`."
+
+[[bind]]
+obligation = "error:src/hr_leave_mcp/oauth.py#OAuthService.resolve_client:raise OAuthError(\"invalid_client\", \"Unknown client_id.\", sta"
+cases = ["http:0065-authorize-unknown-client"]
+reason = "`oauth.py:566` `OAuthService.resolve_client` exercised by `http:0065-authorize-unknown-client`."
+
+[[bind]]
+obligation = "error:src/hr_leave_mcp/oauth.py#OAuthService._verify_private_key_jwt:raise OAuthError( \"invalid_client\", \"Client missing jwks_uri"
+cases = ["http:0118-token-key-client-without-keys"]
+reason = "`oauth.py:662` `OAuthService._verify_private_key_jwt` exercised by `http:0118-token-key-client-without-keys`."
+
+[[bind]]
+obligation = "error:src/hr_leave_mcp/oauth.py#OAuthService._verify_private_key_jwt:raise OAuthError(\"invalid_client\", \"Invalid client jwks_uri."
+cases = ["http:0366-token-jwks-without-host"]
+reason = "`oauth.py:667` `OAuthService._verify_private_key_jwt` exercised by `http:0366-token-jwks-without-host`."
+
+[[bind]]
+obligation = "error:src/hr_leave_mcp/oauth.py#OAuthService._authenticate_client:raise OAuthError( \"invalid_client\", \"private_key_jwt client_"
+cases = ["http:0117-token-key-client-without-assertion"]
+reason = "`oauth.py:732` `OAuthService._authenticate_client` exercised by `http:0117-token-key-client-without-assertion`."
+
+[[bind]]
+obligation = "error:src/hr_leave_mcp/oauth.py#OAuthService._authenticate_client:raise OAuthError( \"invalid_client\", \"Client authentication f"
+cases = ["http:0109-token-secret-client-without-secret"]
+reason = "`oauth.py:736` `OAuthService._authenticate_client` exercised by `http:0109-token-secret-client-without-secret`."
+
+[[bind]]
+obligation = "error:src/hr_leave_mcp/oauth.py#OAuthService._authenticate_client:raise OAuthError( \"invalid_client\", \"Client authentication f~2"
+cases = ["http:0110-token-secret-client-wrong-secret"]
+reason = "`oauth.py:742` `OAuthService._authenticate_client` exercised by `http:0110-token-secret-client-wrong-secret`."
+
+[[bind]]
+obligation = "error:src/hr_leave_mcp/oauth.py#OAuthService._create_mcp_login_state:raise OAuthError( \"invalid_redirect_uri\", \"redirect_uri does"
+cases = ["http:0066-authorize-redirect-not-registered"]
+reason = "`oauth.py:768` `OAuthService._create_mcp_login_state` exercised by `http:0066-authorize-redirect-not-registered`."
+
+[[bind]]
+obligation = "error:src/hr_leave_mcp/oauth.py#OAuthService._create_mcp_login_state:raise OAuthError( \"unsupported_response_type\", \"Only respons"
+cases = ["http:0069-authorize-token-response-type"]
+reason = "`oauth.py:773` `OAuthService._create_mcp_login_state` exercised by `http:0069-authorize-token-response-type`."
+
+[[bind]]
+obligation = "error:src/hr_leave_mcp/oauth.py#OAuthService._create_mcp_login_state:raise OAuthError( \"invalid_request\", \"PKCE with code_challen"
+cases = ["http:0070-authorize-plain-pkce"]
+reason = "`oauth.py:777` `OAuthService._create_mcp_login_state` exercised by `http:0070-authorize-plain-pkce`."
+
+[[bind]]
+obligation = "error:src/hr_leave_mcp/oauth.py#OAuthService._create_mcp_login_state:raise OAuthError( \"invalid_target\", \"Requested resource does"
+cases = ["http:0072-authorize-other-resource"]
+reason = "`oauth.py:785` `OAuthService._create_mcp_login_state` exercised by `http:0072-authorize-other-resource`."
+
+[[bind]]
+obligation = "error:src/hr_leave_mcp/oauth.py#OAuthService.handle_google_callback:raise OAuthError(\"invalid_request\", \"Missing state or code p"
+cases = ["http:0085-google-callback-without-code"]
+reason = "`oauth.py:995` `OAuthService.handle_google_callback` exercised by `http:0085-google-callback-without-code`."
+
+[[bind]]
+obligation = "error:src/hr_leave_mcp/oauth.py#OAuthService.handle_google_callback:raise OAuthError( \"invalid_request\", \"Login state is invalid"
+cases = ["http:0087-google-callback-expired-state"]
+reason = "`oauth.py:1022` `OAuthService.handle_google_callback` exercised by `http:0087-google-callback-expired-state`."
+
+[[bind]]
+obligation = "error:src/hr_leave_mcp/oauth.py#OAuthService.exchange_authorization_code:raise OAuthError( \"invalid_request\", \"code, redirect_uri, an"
+cases = ["http:0094-token-code-without-verifier"]
+reason = "`oauth.py:1156` `OAuthService.exchange_authorization_code` exercised by `http:0094-token-code-without-verifier`."
+
+[[bind]]
+obligation = "error:src/hr_leave_mcp/oauth.py#OAuthService.exchange_authorization_code:raise OAuthError(\"invalid_grant\", \"Invalid authorization cod"
+cases = ["http:0097-token-unknown-code"]
+reason = "`oauth.py:1191` `OAuthService.exchange_authorization_code` exercised by `http:0097-token-unknown-code`."
+
+[[bind]]
+obligation = "error:src/hr_leave_mcp/oauth.py#OAuthService.exchange_authorization_code:raise OAuthError( \"invalid_grant\", \"Authorization code has a"
+cases = ["http:0098-token-used-code"]
+reason = "`oauth.py:1204` `OAuthService.exchange_authorization_code` exercised by `http:0098-token-used-code`."
+
+[[bind]]
+obligation = "error:src/hr_leave_mcp/oauth.py#OAuthService.exchange_authorization_code:raise OAuthError( \"invalid_grant\", \"Authorization code valid"
+cases = ["http:0100-token-wrong-verifier"]
+reason = "`oauth.py:1223` `OAuthService.exchange_authorization_code` exercised by `http:0100-token-wrong-verifier`."
+
+[[bind]]
+obligation = "error:src/hr_leave_mcp/oauth.py#OAuthService.exchange_authorization_code:raise OAuthError(\"invalid_grant\", \"Access denied.\", status_c"
+cases = ["http:0114-token-suspended-employee"]
+reason = "`oauth.py:1249` `OAuthService.exchange_authorization_code` exercised by `http:0114-token-suspended-employee`."
+
+[[bind]]
+obligation = "error:src/hr_leave_mcp/oauth.py#OAuthService.refresh_access_token:raise OAuthError(\"invalid_request\", \"refresh_token is requir"
+cases = ["http:0120-refresh-without-token"]
+reason = "`oauth.py:1310` `OAuthService.refresh_access_token` exercised by `http:0120-refresh-without-token`."
+
+[[bind]]
+obligation = "error:src/hr_leave_mcp/oauth.py#OAuthService.refresh_access_token:raise revoked_chain_error"
+cases = ["http:0124-refresh-token-reused"]
+reason = "`oauth.py:1450` `OAuthService.refresh_access_token` exercised by `http:0124-refresh-token-reused`."
+
+[[bind]]
+obligation = "error:src/hr_leave_mcp/oauth.py#OAuthService.authenticate_browser_session:raise ForbiddenError()"
+cases = ["http:0130-session-without-cookie"]
+reason = "`oauth.py:1486` `OAuthService.authenticate_browser_session` exercised by `http:0130-session-without-cookie`."
+
+[[bind]]
+obligation = "error:src/hr_leave_mcp/oauth.py#OAuthService.authenticate_browser_session:raise ForbiddenError()~2"
+cases = ["http:0132-session-expired"]
+reason = "`oauth.py:1514` `OAuthService.authenticate_browser_session` exercised by `http:0132-session-expired`."
+
+[[bind]]
+obligation = "error:src/hr_leave_mcp/oauth_routes.py#token_endpoint:raise OAuthError( \"unsupported_grant_type\", \"Only authorizat"
+cases = ["http:0093-token-password-grant"]
+reason = "`oauth_routes.py:369` `token_endpoint` exercised by `http:0093-token-password-grant`."
+
+[[bind]]
+obligation = "error:src/hr_leave_mcp/storage.py#LocalPrivateStorage.get_bytes:raise ObjectNotFoundError(f\"Object not found: {key}\")"
+cases = ["http:0234-payslip-file-missing"]
+reason = "`storage.py:55` `LocalPrivateStorage.get_bytes` exercised by `http:0234-payslip-file-missing`."

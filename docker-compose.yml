@@ -1,0 +1,52 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-hr_admin}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-hr_admin_dev_password}
+      POSTGRES_DB: ${POSTGRES_DB:-hr_leave}
+      HR_APP_USER: ${HR_APP_USER:-hr_app}
+      HR_APP_PASSWORD: ${HR_APP_PASSWORD:-hr_app_dev_password}
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5439}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./docker/postgres/init-roles.sh:/docker-entrypoint-initdb.d/01-init-roles.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U ${POSTGRES_USER:-hr_admin} -d ${POSTGRES_DB:-hr_leave}"]
+      interval: 2s
+      timeout: 5s
+      retries: 20
+
+  app:
+    build: .
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      ADMIN_DATABASE_URL: postgresql://${POSTGRES_USER:-hr_admin}:${POSTGRES_PASSWORD:-hr_admin_dev_password}@postgres:5432/${POSTGRES_DB:-hr_leave}
+      DATABASE_URL: postgresql://${HR_APP_USER:-hr_app}:${HR_APP_PASSWORD:-hr_app_dev_password}@postgres:5432/${POSTGRES_DB:-hr_leave}
+      TOKEN_SECRET: ${TOKEN_SECRET:-dev-only-secret-change-in-production-32bytes!}
+      TOKEN_ISSUER: ${TOKEN_ISSUER:-http://localhost:8090}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+      GOOGLE_WORKSPACE_DOMAIN: ${GOOGLE_WORKSPACE_DOMAIN:-}
+      DEV_LOGIN_ENABLED: ${DEV_LOGIN_ENABLED:-true}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USERNAME: ${SMTP_USERNAME:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      SMTP_USE_TLS: ${SMTP_USE_TLS:-true}
+      SMTP_FROM_EMAIL: ${SMTP_FROM_EMAIL:-hr-leave@localhost}
+      APP_BASE_URL: ${APP_BASE_URL:-}
+      STORAGE_LOCAL_DIR: /data/storage
+      HOST: 0.0.0.0
+      PORT: 8000
+    ports:
+      - "127.0.0.1:${APP_PORT:-8090}:8000"
+    volumes:
+      - private_storage:/data/storage
+
+volumes:
+  postgres_data:
+  private_storage:

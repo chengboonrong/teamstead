@@ -1,0 +1,12 @@
+[request]
+method = "GET"
+path = "/login?next=%2Fadmin%3Fq%3D%22%3C%27%26%3E"
+
+[response]
+status = 200
+optional_headers = []
+
+[response.headers]
+cache-control = "no-store"
+content-type = "text/html; charset=utf-8"
+pragma = "no-cache"

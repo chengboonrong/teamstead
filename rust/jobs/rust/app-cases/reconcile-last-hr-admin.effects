@@ -1,0 +1,9 @@
+http POST http://oauth2.googleapis.test/token
+content-type: application/x-www-form-urlencoded
+
+grant_type=urn%3Aietf%3Aparams%3Aoauth%3Agrant-type%3Ajwt-bearer&assertion=[..]
+http GET http://admin.googleapis.test/last-hr-admin/users?domain=acme.test&projection=basic&maxResults=500
+db
++audit_log,[..],[..]+00,SYSTEM,set_employee_status,,,,emp-hr,VALIDATION_ERROR
++audit_log,[..],[..]+00,SYSTEM,google_directory_reconcile,,,,checked=7:suspended=0,OK
+-browser_sessions,160d64a7022bcb95b81679f4de5625d2e64b401dd38d098c70acf83492b26060,emp-hr,[..]+00,,[..]+00,[..]+00

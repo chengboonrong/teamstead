@@ -1,0 +1,2 @@
+db
++audit_log,[..],[..]+00,WEB_ROUTE,dev_browser_login,emp-tess,tess@acme.test,127.0.0.1,,FORBIDDEN

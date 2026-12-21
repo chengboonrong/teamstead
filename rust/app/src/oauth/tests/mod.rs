@@ -1,0 +1,188 @@
+//! Expected values from generate.py under the reference Python 3.12 install.
+use super::*;
+use jsonwebtoken::{DecodingKey, Validation, decode};
+use serde::Deserialize;
+type Test = std::result::Result<(), Box<dyn std::error::Error>>;
+#[derive(Deserialize)]
+struct Fixtures {
+    gate: Vec<(bool, String, bool, bool)>,
+    tokens: Vec<(String, Option<String>, Value)>,
+    metadata_errors: Vec<(u16, String, usize, Value)>,
+    addresses: Vec<(std::net::IpAddr, bool)>,
+    cimd: (Value, String, String, Value),
+    google: Vec<(String, Value)>,
+    assertions: Vec<(String, Value)>,
+    jwks: Value,
+}
+fn fixtures() -> serde_json::Result<Fixtures> {
+    serde_json::from_str(include_str!("expected.json"))
+}
+fn settings() -> std::result::Result<Settings, String> {
+    Settings::from_vars(
+        [
+            ("database_url", "postgresql://127.0.0.1:1/test"),
+            ("admin_database_url", "postgresql://127.0.0.1:1/test"),
+            (
+                "token_secret",
+                "test-key-test-key-test-key-test-key-test-key-",
+            ),
+            ("token_issuer", "https://issuer.test//"),
+            ("access_token_ttl_seconds", "927"),
+            ("google_client_id", "google-id"),
+            ("google_workspace_domain", "work.test"),
+            ("google_jwks_uri", "https://keys.test/google"),
+        ]
+        .map(|(k, v)| (k.into(), v.into())),
+    )
+}
+fn service(s: Settings) -> Service {
+    let pool = PgPool::connect_lazy_with(
+        sqlx::postgres::PgConnectOptions::new()
+            .host("127.0.0.1")
+            .port(1),
+    );
+    Service::new(Arc::new(s), pool)
+}
+fn outcome<T: serde::Serialize>(result: Result<T>) -> Value {
+    match result {
+        Ok(v) => json!(v),
+        Err(OAuthError::Protocol(status, code, msg)) => json!([status.as_u16(), code, msg]),
+        Err(other) => json!(format!("{other:?}")),
+    }
+}
+#[tokio::test]
+async fn dev_gate_all_combinations() -> Test {
+    for (enabled, client, secure, expected) in fixtures()?.gate {
+        let mut s = settings()?;
+        s.dev_login_enabled = enabled;
+        s.google_client_id = client;
+        s.session_cookie_secure = secure;
+        assert_eq!(service(s).dev_login(), expected);
+    }
+    Ok(())
+}
+#[test]
+fn signed_claims_match_python() -> Test {
+    for (base, client, expected) in fixtures()?.tokens {
+        let mut s = settings()?;
+        s.app_base_url = base;
+        let params = access::AccessToken::new(&s);
+        let issued = DateTime::from_timestamp(1700000000, 700000000).ok_or("invalid fixture")?;
+        let token = params
+            .issue("emp-é", client.as_deref(), "read write", issued)
+            .map_err(|e| format!("{e:?}"))?;
+        let mut validation = Validation::new(jsonwebtoken::Algorithm::HS256);
+        validation.validate_exp = false;
+        validation.set_audience(&[expected["aud"].as_str().ok_or("no audience")?]);
+        let actual = decode::<Value>(
+            token,
+            &DecodingKey::from_secret(s.token_secret.as_bytes())?,
+            &validation,
+        )?;
+        assert_eq!(actual.claims, expected);
+    }
+    Ok(())
+}
+#[test]
+fn bracketed_host_needs_a_port_or_nothing_after_it() {
+    // urlparse raises "Invalid IPv6 URL" (a 500) on text after `]` that is not a port.
+    assert!(urls::validate_redirect("http://[::1]x/cb").is_err());
+    assert!(urls::validate_redirect("http://[::1]:8080/cb").is_ok());
+    assert!(urls::validate_redirect("http://[::1]/cb").is_ok());
+}
+#[test]
+fn public_address_guard() -> Test {
+    for (ip, expected) in fixtures()?.addresses {
+        assert_eq!(urls::public(ip), expected, "{ip}")
+    }
+    Ok(())
+}
+#[tokio::test]
+async fn first_cimd_document_request_and_insert_parameters() -> Test {
+    let (doc, url, accept, expected) = fixtures()?.cimd;
+    let bytes = serde_json::to_vec(&doc)?;
+    let r = clients::fetch_metadata(&settings()?, &url, async |builder| {
+        let request = builder.build().map_err(|_| Internal)?;
+        assert_eq!(request.url().as_str(), url);
+        assert_eq!(request.headers()["accept"], accept);
+        Ok((200, bytes))
+    })
+    .await
+    .map_err(|e| format!("{e:?}"))?;
+    assert_eq!(
+        json!([url, r.name, r.redirects, r.grants, r.method, r.metadata]),
+        expected
+    );
+    Ok(())
+}
+#[tokio::test]
+async fn google_signature_and_claims_with_cached_keys() -> Test {
+    let f = fixtures()?;
+    let service = service(settings()?);
+    let mut keys = Some(serde_json::to_vec(&f.jwks)?);
+    for (token, expected) in f.google {
+        let actual = service
+            .google_email(&token, "nonce", async |builder| {
+                let request = builder.build().map_err(|_| Internal)?;
+                assert_eq!(request.url().as_str(), service.settings.google_jwks_uri);
+                Ok((200, keys.take().ok_or(Internal)?))
+            })
+            .await;
+        assert_eq!(outcome(actual.map(|identity| identity.email)), expected);
+    }
+    Ok(())
+}
+#[tokio::test]
+async fn client_keys_fetched_per_assertion() -> Test {
+    let f = fixtures()?;
+    let (doc, id, _, _) = f.cimd;
+    let settings = settings()?;
+    for (token, expected) in f.assertions {
+        let mut fetched = None;
+        let bytes = serde_json::to_vec(&f.jwks)?;
+        let actual = oidc::verify_assertion(&settings, &id, &doc, &token, async |builder| {
+            let request = builder.build().map_err(|_| Internal)?;
+            fetched = Some(request.url().to_string());
+            Ok((200, bytes))
+        })
+        .await;
+        assert_eq!(json!(fetched), doc["jwks_uri"]);
+        assert_eq!(outcome(actual), expected);
+    }
+    Ok(())
+}
+
+#[tokio::test]
+async fn cimd_document_failures() -> Test {
+    let f = fixtures()?;
+    for (status, body, len, expected) in f.metadata_errors {
+        let mut bytes = body.into_bytes();
+        bytes.resize(len, b'x');
+        let result =
+            clients::fetch_metadata(&settings()?, &f.cimd.1, async |_| Ok((status, bytes))).await;
+        assert_eq!(outcome(result.map(|_| ())), expected);
+    }
+    Ok(())
+}
+
+#[tokio::test]
+async fn production_rejects_unapproved_metadata_before_fetch() -> Test {
+    let mut s = settings()?;
+    s.oauth_clients = Some(Default::default());
+    let mut fetched = false;
+    let result = clients::fetch_metadata(&s, &fixtures()?.cimd.1, async |_| {
+        fetched = true;
+        Err(Internal)
+    })
+    .await;
+    assert!(matches!(
+        result,
+        Err(OAuthError::Protocol(
+            StatusCode::UNAUTHORIZED,
+            "invalid_client",
+            _
+        ))
+    ));
+    assert!(!fetched);
+    Ok(())
+}

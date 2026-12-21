@@ -1,0 +1,20 @@
+[request]
+method = "POST"
+path = "/admin/employees"
+body = "csrf_token=12f2a8f75f6c47bd8089d58d568f2bf651aeb2b779785a2c393de67c379f5972&employee_id=emp-eli&action=grant"
+
+[request.headers]
+content-type = "application/x-www-form-urlencoded"
+cookie = "hr_session=rec-session-hr"
+
+[response]
+status = 303
+literal = ["effects"]
+optional_headers = []
+
+[response.headers]
+cache-control = "no-store"
+location = "/admin/employees"
+pragma = "no-cache"
+referrer-policy = "same-origin"
+x-content-type-options = "nosniff"

@@ -1,0 +1,5 @@
+db
++audit_log,[..],[..]+00,MCP_TOOL,submit_leave_request,emp-alice,alice@acme.test,127.0.0.1,[..],OK
+-leave_balances,emp-alice,ANNUAL,2026,18.0,1.0,3.0
++leave_balances,emp-alice,ANNUAL,2026,18.0,1.0,6.0
++leave_requests,[..],emp-alice,ANNUAL,2026-03-02,2026-03-04,f,3.0,Spring break,PENDING_APPROVAL,,,,5eed0000-0000-8000-8000-000000000001,[..]+00

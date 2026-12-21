@@ -1,0 +1,19 @@
+[request]
+method = "POST"
+path = "/mcp/employee"
+body = '{"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {"name": "approve_leave_request", "arguments": {"request_id": "5eed0000-0000-8000-8000-00000000010d"}}}'
+
+[request.headers]
+accept = "application/json, text/event-stream"
+authorization = "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJlbXAtbWdyLWEiLCJpc3MiOiJodHRwOi8vaHIuZXhhbXBsZS50ZXN0IiwiYXVkIjoiaHR0cDovL2hyLmV4YW1wbGUudGVzdC9tY3AvZW1wbG95ZWUiLCJzY29wZSI6Im1jcDplbXBsb3llZSIsImlhdCI6MTc2NzIyNTYwMCwiZXhwIjo0MTAyNDQ0ODAwfQ.IsQWcnzVZaujIwR3kcd5DQvu_KQ1yWDOWUpqs7C-gL4"
+content-type = "application/json"
+
+[response]
+status = 200
+literal = ["effects"]
+optional_headers = []
+
+[response.headers]
+cache-control = "no-cache, no-transform"
+content-type = "text/event-stream"
+x-accel-buffering = "no"

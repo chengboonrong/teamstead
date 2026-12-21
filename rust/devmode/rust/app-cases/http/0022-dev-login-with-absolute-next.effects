@@ -1,0 +1,3 @@
+db
++audit_log,[..],[..]+00,WEB_ROUTE,dev_browser_login,emp-bob,bob@acme.test,127.0.0.1,emp-bob,OK
++browser_sessions,[..],emp-bob,[..]+00,,[..]+00,[..]+00

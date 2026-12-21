@@ -1,0 +1,18 @@
+smtp from <hr-leave@acme.test> to <alice@acme.test>
+From: hr-leave@acme.test
+To: alice@acme.test
+Subject: Leave request approved: 5eed0000-0000-8000-8000-000000000101
+part text/plain
+Your leave request has been APPROVED.
+
+Request ID: 5eed0000-0000-8000-8000-000000000101
+Status: APPROVED
+Decided by: Priya Nair
+Remaining balance: 10.5 days
+Note: Enjoy
+db
++audit_log,[..],[..]+00,MCP_TOOL,approve_leave_request,emp-mgr-a,mgr.a@acme.test,127.0.0.1,5eed0000-0000-8000-8000-000000000101,OK
+-leave_balances,emp-alice,ANNUAL,2026,18.0,1.0,6.5
++leave_balances,emp-alice,ANNUAL,2026,18.0,3.0,4.5
+-leave_requests,5eed0000-0000-8000-8000-000000000101,emp-alice,ANNUAL,2026-01-12,2026-01-13,f,2.0,Family trip,PENDING_APPROVAL,,,,5eed0000-0000-8000-8000-000000000201,[..]+00
++leave_requests,5eed0000-0000-8000-8000-000000000101,emp-alice,ANNUAL,2026-01-12,2026-01-13,f,2.0,Family trip,APPROVED,,emp-mgr-a,Enjoy,5eed0000-0000-8000-8000-000000000201,[..]+00

@@ -1,0 +1,4 @@
+db
+-browser_sessions,77da27f1b262347e983de1f3f36e9a0df41302ce51726aa11c44e97e13c2a9f5,emp-alice,[..]+00,,[..]+00,[..]+00
++audit_log,[..],[..]+00,WEB_ROUTE,browser_sso_logout,emp-alice,,127.0.0.1,,OK
++browser_sessions,77da27f1b262347e983de1f3f36e9a0df41302ce51726aa11c44e97e13c2a9f5,emp-alice,[..]+00,[..]+00,[..]+00,[..]+00

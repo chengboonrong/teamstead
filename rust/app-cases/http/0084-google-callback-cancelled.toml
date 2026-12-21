@@ -1,0 +1,12 @@
+[request]
+method = "GET"
+path = "/oauth/google/callback?error=access_denied&state=rec-state-browser"
+
+[response]
+status = 403
+optional_headers = []
+
+[response.headers]
+cache-control = "no-store"
+content-type = "application/json"
+pragma = "no-cache"

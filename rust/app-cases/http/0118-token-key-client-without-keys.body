@@ -1,0 +1,1 @@
+{"error":"invalid_client","error_description":"Client missing jwks_uri for private_key_jwt."}

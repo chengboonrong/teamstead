@@ -1,0 +1,16 @@
+[request]
+method = "GET"
+path = "/"
+
+[request.headers]
+cookie = "hr_session=rec-session-expired"
+
+[response]
+status = 200
+literal = ["effects"]
+optional_headers = []
+
+[response.headers]
+cache-control = "no-store"
+content-type = "text/html; charset=utf-8"
+pragma = "no-cache"

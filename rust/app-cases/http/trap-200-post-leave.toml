@@ -1,0 +1,20 @@
+[request]
+method = "POST"
+path = "/leave/h%C3%A9llo%20w%C3%B6rld/document"
+body = "x"
+
+[request.headers]
+content-type = "multipart/form-data"
+cookie = "hr_session=rec-session-alice"
+
+[response]
+status = 400
+literal = ["effects"]
+optional_headers = []
+
+[response.headers]
+cache-control = "no-store"
+content-type = "application/json"
+pragma = "no-cache"
+referrer-policy = "same-origin"
+x-content-type-options = "nosniff"

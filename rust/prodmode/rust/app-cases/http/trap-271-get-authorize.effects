@@ -1,0 +1,3 @@
+db
++audit_log,[..],[..]+00,WEB_ROUTE,oauth_authorize_start,,,127.0.0.1,,OK
++oauth_login_states,[..],MCP_OAUTH,rec-public-client,http://127.0.0.1:41000/callback,client-state-2,13QMMIJtH9CDpRlj-SUHoYAaIEVxRWBOdnaTwlvDJVY,S256,mcp:employee,https://hr.example.test/portal/mcp/employee,,[..]+00,[..]+00

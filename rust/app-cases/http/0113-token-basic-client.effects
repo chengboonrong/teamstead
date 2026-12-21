@@ -1,0 +1,5 @@
+db
++audit_log,[..],[..]+00,SYSTEM,oauth_token_exchange,emp-carol,carol@acme.test,127.0.0.1,rec-basic-client,OK
+-oauth_authorization_codes,3baad06ff1bd350222623a91cd292323e7fa6e9670dbd7606f14704f51fd2da9,rec-basic-client,emp-carol,https://client.example.test/cb,13QMMIJtH9CDpRlj-SUHoYAaIEVxRWBOdnaTwlvDJVY,S256,mcp:employee,http://hr.example.test/mcp/employee,[..]+00,,[..]+00
++oauth_authorization_codes,3baad06ff1bd350222623a91cd292323e7fa6e9670dbd7606f14704f51fd2da9,rec-basic-client,emp-carol,https://client.example.test/cb,13QMMIJtH9CDpRlj-SUHoYAaIEVxRWBOdnaTwlvDJVY,S256,mcp:employee,http://hr.example.test/mcp/employee,[..]+00,[..]+00,[..]+00
++oauth_refresh_tokens,[..],[..],emp-carol,rec-basic-client,mcp:employee,[..]+00,,,,[..]+00

@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Leave Document Upload</title>
+</head>
+<body>
+  <h1>Leave Supporting Document</h1>
+  
+  <dl>
+    <dt>Leave type</dt><dd>Annual Leave</dd>
+    <dt>Dates</dt><dd>2026-01-05 to 2026-01-05 (1.0 working days)</dd>
+    <dt>Status</dt><dd>APPROVED</dd>
+    <dt>Document status</dt><dd>NONE</dd>
+  </dl>
+  <p>No document upload is currently required for this request.</p>
+</body>
+</html>

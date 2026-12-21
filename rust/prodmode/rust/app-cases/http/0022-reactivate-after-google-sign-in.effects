@@ -1,0 +1,6 @@
+db
++audit_log,[..],[..]+00,HR_ADMIN,set_employee_status,emp-hr,hr.admin@acme.test,127.0.0.1,emp-alice:ACTIVE,OK
+-browser_sessions,160d64a7022bcb95b81679f4de5625d2e64b401dd38d098c70acf83492b26060,emp-hr,[..]+00,,[..]+00,[..]+00
++browser_sessions,160d64a7022bcb95b81679f4de5625d2e64b401dd38d098c70acf83492b26060,emp-hr,[..]+00,,[..]+00,[..]+00
+-employees,emp-alice,alice@acme.test,Alice Chong,Engineering,SUSPENDED,emp-mgr-a,f,[..]+00
++employees,emp-alice,alice@acme.test,Alice Chong,Engineering,ACTIVE,emp-mgr-a,f,[..]+00

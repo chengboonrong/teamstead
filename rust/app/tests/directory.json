@@ -1,0 +1,78 @@
+{
+  "pages": [
+    {
+      "users": [
+        {
+          "primaryEmail": " \u001f\u0130DA@example.test",
+          "aliases": [
+            "ada@test",
+            " ",
+            5,
+            null
+          ]
+        },
+        {
+          "primaryEmail": "Archived@test",
+          "archived": "false",
+          "aliases": [
+            "ada@test"
+          ]
+        },
+        {
+          "primaryEmail": "Bob@test",
+          "suspended": 0,
+          "archived": [],
+          "aliases": null
+        },
+        {
+          "aliases": [
+            "Another@test"
+          ],
+          "suspended": 1
+        },
+        {
+          "primaryEmail": null,
+          "aliases": [
+            "\tAlias@example.test"
+          ]
+        }
+      ],
+      "nextPageToken": "~* +/?"
+    },
+    {
+      "users": [
+        {
+          "primaryEmail": "ADA@test",
+          "aliases": [
+            " Bob@test  "
+          ]
+        },
+        {
+          "aliases": [
+            "CAROL@test"
+          ],
+          "archived": {
+            "set": true
+          }
+        }
+      ]
+    }
+  ],
+  "states": {
+    "i\u0307da@example.test": true,
+    "ada@test": true,
+    "archived@test": false,
+    "bob@test": true,
+    "another@test": false,
+    "alias@example.test": true,
+    "carol@test": false
+  },
+  "claims": {
+    "iss": "sa@example.test",
+    "sub": "it@example.test",
+    "scope": "https://www.googleapis.com/auth/admin.directory.user.readonly",
+    "aud": "https://example.test/token",
+    "iat": 0,
+    "exp": 300
+  }
+}

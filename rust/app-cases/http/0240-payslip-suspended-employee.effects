@@ -1,0 +1,4 @@
+db
++audit_log,[..],[..]+00,WEB_ROUTE,browser_session_gate,emp-sam,sam@acme.test,127.0.0.1,,FORBIDDEN
+-browser_sessions,bfb4754fe32adeac4498b2f99a8205e3ca41e35af290489dc4ffe9921b091fe9,emp-sam,[..]+00,,[..]+00,[..]+00
++browser_sessions,bfb4754fe32adeac4498b2f99a8205e3ca41e35af290489dc4ffe9921b091fe9,emp-sam,[..]+00,,[..]+00,[..]+00

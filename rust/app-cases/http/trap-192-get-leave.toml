@@ -1,0 +1,17 @@
+[request]
+method = "GET"
+path = "/leave/h%C3%A9llo%20w%C3%B6rld/document"
+
+[request.headers]
+accept = "text/html"
+
+[response]
+status = 302
+optional_headers = []
+
+[response.headers]
+cache-control = "no-store"
+location = "/login?next=/leave/h%C3%A9llo%20w%C3%B6rld/document"
+pragma = "no-cache"
+referrer-policy = "same-origin"
+x-content-type-options = "nosniff"

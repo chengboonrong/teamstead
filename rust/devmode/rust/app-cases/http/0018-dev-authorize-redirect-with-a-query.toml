@@ -1,0 +1,17 @@
+[request]
+method = "POST"
+path = "/dev/authorize"
+body = "state=rec-dev-query&employee_id=emp-mgr-a"
+
+[request.headers]
+content-type = "application/x-www-form-urlencoded"
+
+[response]
+status = 302
+literal = ["header location"]
+optional_headers = []
+
+[response.headers]
+cache-control = "no-store"
+location = "https://client.example.test/cb?tenant=acme&code=[..]&state=dev-state-7"
+pragma = "no-cache"

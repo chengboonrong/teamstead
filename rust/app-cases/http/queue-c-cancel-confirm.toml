@@ -1,0 +1,21 @@
+[request]
+method = "POST"
+path = "/admin/leave-requests/5eed0000-0000-8000-8000-000000000107/cancel"
+body = 'csrf_token=12f2a8f75f6c47bd8089d58d568f2bf651aeb2b779785a2c393de67c379f5972&step=confirm&version=776d3cc9b4a985db268f6ab93ca41feb&note=Plans+changed'
+
+[request.headers]
+accept = "text/html"
+content-type = "application/x-www-form-urlencoded"
+cookie = "hr_session=rec-session-hr"
+
+[response]
+status = 200
+literal = ["body", "effects"]
+optional_headers = []
+
+[response.headers]
+cache-control = "no-store"
+content-type = "text/html; charset=utf-8"
+pragma = "no-cache"
+referrer-policy = "same-origin"
+x-content-type-options = "nosniff"

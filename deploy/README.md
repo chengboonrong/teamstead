@@ -1,0 +1,168 @@
+# Deploy Teamstead on one host
+
+This example runs Teamstead on one encrypted host with Docker Compose.
+Rehearse on an isolated host with synthetic accounts. Complete the
+[production checklist](OPERATIONS.md#before-using-employee-data) before loading any employee data.
+
+This standalone [Compose stack](compose.yaml) runs the Rust binary in a scratch image. Never merge it with the development stack. Use a dedicated host, private Docker socket, Compose 2.24.4+ and a trusted image built from a clean checkout. Pin reviewed image digests before launch. Keep the same project name across upgrades. On a Mac, run the stack in a bridged Colima VM, as described in [Mac host](MAC-HOST.md).
+
+## Build and rehearse
+
+From a clean checkout, build for the local Docker host and run the isolated release check.
+The smoke test needs Bash, OpenSSL 3 and jq. It uses a fresh project, synthetic secrets, an
+internal network with no host ports or external access, and removes its volumes.
+It checks that an HR alert reaches Mailpit over authenticated STARTTLS only when the app trusts the SMTP certificate.
+It checks the deployed profile, migration, app permissions, HTTPS, Directory key loading,
+storage across app recreation and refusal of an incompatible schema.
+
+```sh
+docker buildx build -f rust/Dockerfile --load -t teamstead:rehearsal .
+TEAMSTEAD_IMAGE=teamstead:rehearsal bash deploy/smoke.sh
+```
+
+For deployment, supply the reviewed Rust image digest built from the same Dockerfile
+for the target architecture. For upgrades, keep the previous release’s image digest and Compose
+definition for [rollback](OPERATIONS.md#upgrade-and-rollback).
+
+## Provision
+
+Inject these values from a secret manager into the deployment shell. Keep keys, environment files and rendered configuration outside Git and logs. Docker administrators can read container environment variables.
+
+| Inputs | Required value |
+|---|---|
+| `TEAMSTEAD_IMAGE`, `PUBLIC_HOST` | Reviewed image reference and a lowercase public DNS name without scheme, port or path. Register `https://<host>/oauth/google/callback` with Google. |
+| `TLS_DIR` | Absolute path containing only `fullchain.pem` and `privkey.pem`. Renew externally, then test and reload nginx. |
+| `POSTGRES_PASSWORD`, `HR_APP_PASSWORD`, `TOKEN_SECRET` | Three independent random secrets, each generated from 32 bytes and encoded as 64 lowercase hex characters for safe interpolation. DB initialization runs only on an empty volume. Rotate DB roles and injected credentials together. |
+| `GOOGLE_WORKSPACE_DOMAIN`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Lowercase corporate DNS domain and Workspace OIDC credentials. |
+| `OAUTH_CLIENTS` | Nonempty JSON array of IT-approved client IDs, recipient names and exact callbacks. See below. |
+| `DIRECTORY_KEY_FILE`, `GOOGLE_DIRECTORY_DELEGATED_ADMIN` | Absolute path to delegated service-account JSON and admin email. Grant Directory users read-only scope. Confirm the returned domain covers every active employee before starting hourly sync. |
+| `SMTP_HOST`, `SMTP_PORT` (default 587), `SMTP_USERNAME`, `SMTP_PASSWORD`, `SMTP_FROM_EMAIL` | Authenticated STARTTLS relay with a lowercase DNS name and verified sender. Test delivery to a controlled inbox. |
+
+Compose sets `APP_PROFILE=production` for the three Rust commands. The app accepts only
+the canonical origin `https://<host>` for both issuer and base URL. Its MCP audience
+is that origin plus `/mcp/employee`. Keep Google endpoints at their defaults. The
+profile rejects seed, insecure cookies, development login and missing credentials.
+
+### OAuth client registry
+
+For an isolated synthetic rehearsal only, a registry entry looks like this.
+
+```sh
+export OAUTH_CLIENTS='[{"client_id":"test-client","name":"Synthetic recipient","redirect_uris":["https://client.example.test/cb"]}]'
+```
+
+IT must supply the real IDs, recipient names and callback URLs. Enter each client
+ID once. Use exact canonical HTTPS URLs, or an exact HTTP loopback URL for a
+local client. Include any port and path. Wildcards and fragments are rejected.
+For a static client, provision its matching `oauth_clients` row and authentication
+method separately before testing. For a client ID metadata document, list the
+exact document URL as the ID. Every registered or cached callback must be in the
+registry. Production disables dynamic registration.
+
+After editing the registry, load the new environment and run
+`teamstead_compose up -d --force-recreate app`. Changing the recipient name or
+callback list requires fresh consent for code exchange or renewal. Existing
+access tokens can remain valid until expiry. Use one sign-in at a time. A new
+start replaces the browser cookie. Each verified MCP login replaces that
+employee’s pending consent page across all browsers. An app restart clears
+pending decisions, so start again if a decision fails.
+
+### Database transport
+
+The bundled single-host stack uses a private Docker network for Postgres.
+For Postgres on another host, set `PGSSLMODE=verify-full` and
+`PGSSLROOTCERT=/run/secrets/postgres-ca.pem` in the environment of **each**
+service (`migrate`, `app` and `reconcile`). Mount the trusted CA certificate
+read-only at that path in all three and use the database hostname on the
+certificate. SQLx reads these variables directly. Production DSNs must use
+the path `/teamstead` and reject all query parameters, including `sslmode`. The bundled stack needs neither variable.
+
+### Deployment shell
+
+From the repository root, use this shell function throughout the runbooks. The operator
+can compare the three independently generated secrets before Compose separates them
+by role. Use lowercase hex and a confidential shell without command tracing.
+
+```sh
+teamstead_compose() {
+    if [ "${POSTGRES_PASSWORD:?}" = "${HR_APP_PASSWORD:?}" ] ||
+       [ "$POSTGRES_PASSWORD" = "${TOKEN_SECRET:?}" ] ||
+       [ "$HR_APP_PASSWORD" = "$TOKEN_SECRET" ]; then
+        echo 'Generate independent production secrets' >&2
+        return 1
+    fi
+    docker compose -p teamstead -f deploy/compose.yaml "$@"
+}
+teamstead_compose config -q
+teamstead_compose up -d --wait postgres
+teamstead_compose up -d app
+```
+
+Keep public ingress closed. [Create and enrol the first admin](OPERATIONS.md#first-admin).
+Use HR1 from the [acceptance walkthrough](WALKTHROUGH.md) for a rehearsal.
+Validate Directory coverage before starting the gateway and hourly worker.
+
+```sh
+teamstead_compose up -d --wait gateway reconcile
+teamstead_compose exec gateway nginx -t
+teamstead_compose ps -a
+```
+
+[Compose dependencies](https://docs.docker.com/compose/how-tos/startup-order/) gate `serve` and
+`reconcile --interval-seconds 3600` on a successful one-shot `migrate`. Only that command
+gets the admin DSN. The app reads the migration stamp as `hr_app` before binding and
+never receives the Directory key. Only reconcile mounts the key. The gateway checks
+`http://app:8000/health` with wget, outside the shell-free app image.
+
+### Operator readiness
+
+- [ ] Check that `migrate` exited with status 0, the gateway is healthy and nginx
+  accepts its configuration. Keep public ingress closed during these checks.
+- [ ] Allow a test client to run `PUBLIC_HOST=hr.example.com deploy/readiness.sh`
+  from outside the host. Substitute your hostname. Verify the client's IP in audit.
+- [ ] Restrict the rehearsal to testers and complete the synthetic
+  [acceptance walkthrough](WALKTHROUGH.md).
+- [ ] Use a separate database and storage volume, fresh secrets and a verified
+  admin account for the live deployment. Repeat the readiness checks before
+  opening access.
+
+Never point seed or pytest at this stack. Drain writers and [back up](RECOVERY.md)
+before changing images or schema.
+
+## Gateway contract
+
+The [gateway](nginx.conf.template) must see the real client socket. Only TCP 443
+is published. The supplied nginx Alpine image includes the HTTP njs module.
+[The Origin check in Compose](compose.yaml) uses raw header fields so an empty or duplicate
+field cannot disappear on the way to Rust. Both the gateway and the MCP endpoint
+allow an absent Origin or the exact configured HTTPS origin. All other values get
+403 before authentication or any slash redirect. Verify with `deploy/readiness.sh`.
+
+The app trusts no proxy by default. Compose reserves `NETWORK_GATEWAY_IP`
+(default `172.30.247.254`) for nginx on `NETWORK_SUBNET` (default
+`172.30.247.0/24`) and passes just that address to the app as
+`TRUSTED_INGRESS_IPS`. Choose a non-overlapping subnet and set `NETWORK_IP_RANGE`
+(default `172.30.247.0/25`) to a range within it for dynamic container addresses.
+`NETWORK_GATEWAY_IP` must be free and inside the subnet but outside that range.
+This keeps temporary containers from receiving the trusted address while nginx
+is down.
+
+When upgrading an existing stack, stop the stack and recreate the project network
+with the new subnet, preserving both named volumes. Use `teamstead_compose down`
+without `-v` after taking a paired backup. Restrict network membership.
+
+For other deployments, list only exact, comma-separated ingress IPs. Each ingress
+must overwrite `X-Forwarded-For` with one bare IP and `X-Forwarded-Proto` with
+the verified scheme. Untrusted peers, missing addresses, chains, duplicates and
+malformed addresses use the actual TCP peer for audit and source limits. Check
+the IP in audit before opening ingress, especially behind NAT.
+
+The gateway and production server apply [source limits](https://nginx.org/en/docs/http/ngx_http_limit_req_module.html)
+of 2 requests/s for registration, authorization and login, 10/s for tokens and
+10/min for uploads, with bursts of 10, 30 and 5 respectively. Rust also limits
+accounts with live sessions on registration and authorization, and signed-in employees
+across all three upload endpoints. Token requests consume the client and account
+allowances only after successful PKCE or refresh token validation. Exhaustion
+returns 429. The app keeps limits in memory and resets them on restart.
+Keep buffering and retries disabled, preserve authorization and MCP headers,
+allow 101 MiB multipart bodies and keep the read timeout at least 300 s.

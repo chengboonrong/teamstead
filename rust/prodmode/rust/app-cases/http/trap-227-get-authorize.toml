@@ -1,0 +1,12 @@
+[request]
+method = "GET"
+path = "/authorize?client_id=rec-public-client&redirect_uri=http%3A%2F%2F127.0.0.1%3A41000%2Fcallback&response_type=&code_challenge=13QMMIJtH9CDpRlj-SUHoYAaIEVxRWBOdnaTwlvDJVY&code_challenge_method=S256&state=client-state-2&resource=https%3A%2F%2Fhr.example.test%2Fportal%2F"
+
+[response]
+status = 400
+optional_headers = []
+
+[response.headers]
+cache-control = "no-store"
+content-type = "application/json"
+pragma = "no-cache"

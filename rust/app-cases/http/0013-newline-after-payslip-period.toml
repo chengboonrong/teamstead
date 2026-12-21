@@ -1,0 +1,13 @@
+[request]
+method = "GET"
+path = "/payslips/2026-11%0A"
+
+[request.headers]
+cookie = "hr_session=rec-session-alice"
+
+[response]
+status = 404
+optional_headers = []
+
+[response.headers]
+content-type = "text/plain; charset=utf-8"

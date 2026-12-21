@@ -1,0 +1,14 @@
+[request]
+method = "POST"
+path = "/dev/%C4%B1l%C4%B1k%20%C4%B1rmak"
+body = "state=rec-dev-nostate&employee_id=emp-ceo"
+
+[request.headers]
+content-type = "application/x-www-form-urlencoded"
+
+[response]
+status = 404
+optional_headers = []
+
+[response.headers]
+content-type = "text/plain; charset=utf-8"

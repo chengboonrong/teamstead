@@ -1,0 +1,14 @@
+[request]
+method = "GET"
+path = "/payslips/2026-08"
+
+[request.headers]
+cookie = "hr_session=rec-session-alice"
+
+[response]
+status = 500
+literal = ["effects"]
+optional_headers = []
+
+[response.headers]
+content-type = "text/plain; charset=utf-8"

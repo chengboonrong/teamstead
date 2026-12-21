@@ -1,0 +1,13 @@
+[request]
+method = "GET"
+path = "/authorize?client_id=rec-public-client&redirect_uri=http%3A%2F%2F127.0.0.1%3A41000%2Fcallback&response_type=code&code_challenge=13QMMIJtH9CDpRlj-SUHoYAaIEVxRWBOdnaTwlvDJVY&code_challenge_method=S256&state=%E6%97%A5%E6%9C%AC%E8%AA%9E&scope=mcp%3Aemployee&resource=http%3A%2F%2Fhr.example.test%2Fmcp%2Femployee"
+
+[response]
+status = 200
+literal = ["body"]
+optional_headers = []
+
+[response.headers]
+cache-control = "no-store"
+content-type = "text/html; charset=utf-8"
+pragma = "no-cache"

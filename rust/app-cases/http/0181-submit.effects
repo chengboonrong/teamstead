@@ -1,0 +1,22 @@
+smtp from <hr-leave@acme.test> to <mgr.a@acme.test>
+From: hr-leave@acme.test
+To: mgr.a@acme.test
+Subject: Leave request submitted: Alice Chong (2026-03-02 to 2026-03-04)
+part text/plain
+A new leave request has been submitted.
+
+Employee: Alice Chong
+Leave type: Annual Leave
+Dates: 2026-03-02 to 2026-03-04
+Working days: 3.0
+Document status: Not required
+
+Managers: to approve or reject, ask Claude or ChatGPT:
+Review my team's pending leave
+
+HR admins (no-manager requests): review in the HR admin UI (http://hr.example.test/admin/leave-requests).
+db
++audit_log,[..],[..]+00,MCP_TOOL,submit_leave_request,emp-alice,alice@acme.test,127.0.0.1,[..],OK
+-leave_balances,emp-alice,ANNUAL,2026,18.0,1.0,3.0
++leave_balances,emp-alice,ANNUAL,2026,18.0,1.0,6.0
++leave_requests,[..],emp-alice,ANNUAL,2026-03-02,2026-03-04,f,3.0,Spring break,PENDING_APPROVAL,,,,5eed0000-0000-8000-8000-000000000001,[..]+00

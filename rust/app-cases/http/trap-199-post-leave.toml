@@ -1,0 +1,19 @@
+[request]
+method = "POST"
+path = "/leave/h%C3%A9llo%20w%C3%B6rld/document"
+body_base64 = "LS1yZWMtYm91bmRhcnktN2QyZg0KQ29udGVudC1EaXNwb3NpdGlvbjogZm9ybS1kYXRhOyBuYW1lPSJjc3JmX3Rva2VuIg0KDQowMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwDQotLXJlYy1ib3VuZGFyeS03ZDJmDQpDb250ZW50LURpc3Bvc2l0aW9uOiBmb3JtLWRhdGE7IG5hbWU9ImZpbGUiOyBmaWxlbmFtZT0iZG9jLnBkZiINCkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vb2N0ZXQtc3RyZWFtDQoNCiVQREYtMS40CiUgZG9jCiUlRU9GCg0KLS1yZWMtYm91bmRhcnktN2QyZi0tDQo="
+
+[request.headers]
+content-type = "multipart/form-data; boundary=rec-boundary-7d2f"
+
+[response]
+status = 403
+literal = ["effects"]
+optional_headers = []
+
+[response.headers]
+cache-control = "no-store"
+content-type = "application/json"
+pragma = "no-cache"
+referrer-policy = "same-origin"
+x-content-type-options = "nosniff"

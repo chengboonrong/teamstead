@@ -1,0 +1,3 @@
+event: message
+data: {"jsonrpc":"2.0","id":1,"result":{"content":[{"type":"text","text":"{\"request_id\":\"[..]\",\"status\":\"PENDING_DOCUMENT\",\"leave_type\":\"Sick Leave\",\"start_date\":\"2026-02-16\",\"end_date\":\"2026-02-17\",\"half_day\":false,\"working_days\":\"2.0\",\"reason\":\"Clinic visit\",\"document_status\":\"MISSING\",\"upload_url\":\"/leave/[..]/document\"}"}],"structuredContent":{"request_id":"[..]","status":"PENDING_DOCUMENT","leave_type":"Sick Leave","start_date":"2026-02-16","end_date":"2026-02-17","half_day":false,"working_days":"2.0","reason":"Clinic visit","document_status":"MISSING","upload_url":"/leave/[..]/document"},"isError":false}}
+

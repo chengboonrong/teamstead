@@ -1,0 +1,8 @@
+bin.name = "app"
+args = ["reconcile", "--interval-seconds", "x"]
+env.add.GOOGLE_DIRECTORY_DELEGATED_ADMIN = "it-admin@acme.test"
+env.add.GOOGLE_DIRECTORY_SERVICE_ACCOUNT_JSON = "service-account.json"
+env.add.GOOGLE_DIRECTORY_USERS_URL = "http://admin.googleapis.test/all-active/users"
+env.add.REC_EXCHANGE_PATH = "token"
+status.code = 2
+fs.sandbox = true

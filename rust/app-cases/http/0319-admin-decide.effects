@@ -1,0 +1,20 @@
+smtp from <hr-leave@acme.test> to <ceo@acme.test>
+From: hr-leave@acme.test
+To: ceo@acme.test
+Subject: Leave request approved: 5eed0000-0000-8000-8000-000000000107
+part text/plain
+Your leave request has been APPROVED.
+
+Request ID: 5eed0000-0000-8000-8000-000000000107
+Status: APPROVED
+Decided by: Daniel Lim
+Remaining balance: 15.0 days
+Note: Approved by HR
+db
++audit_log,[..],[..]+00,HR_ADMIN,decide_no_manager_request,emp-hr,hr.admin@acme.test,127.0.0.1,5eed0000-0000-8000-8000-000000000107,OK
+-browser_sessions,160d64a7022bcb95b81679f4de5625d2e64b401dd38d098c70acf83492b26060,emp-hr,[..]+00,,[..]+00,[..]+00
++browser_sessions,160d64a7022bcb95b81679f4de5625d2e64b401dd38d098c70acf83492b26060,emp-hr,[..]+00,,[..]+00,[..]+00
+-leave_balances,emp-ceo,ANNUAL,2026,18.0,0.0,3.0
++leave_balances,emp-ceo,ANNUAL,2026,18.0,1.0,2.0
+-leave_requests,5eed0000-0000-8000-8000-000000000107,emp-ceo,ANNUAL,2026-02-16,2026-02-16,f,1.0,Board travel,PENDING_APPROVAL,,,,5eed0000-0000-8000-8000-000000000207,[..]+00
++leave_requests,5eed0000-0000-8000-8000-000000000107,emp-ceo,ANNUAL,2026-02-16,2026-02-16,f,1.0,Board travel,APPROVED,,emp-hr,Approved by HR,5eed0000-0000-8000-8000-000000000207,[..]+00

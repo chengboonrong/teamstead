@@ -1,0 +1,3 @@
+# Left by the recorder: the server runs in this folder (db.sh state, the app's storage root).
+.recording-state*
+storage/

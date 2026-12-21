@@ -1,0 +1,3 @@
+event: message
+data: {"jsonrpc":"2.0","id":1,"result":{"content":[{"type":"text","text":"400: Insufficient balance: 30.0 days remaining, 31.0 days requested."}],"isError":true}}
+

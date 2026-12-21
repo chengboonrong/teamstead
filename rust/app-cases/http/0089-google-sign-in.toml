@@ -1,0 +1,14 @@
+[request]
+method = "GET"
+path = "/oauth/google/callback?state=rec-state-browser&code=rec-google-code"
+
+[response]
+status = 302
+literal = ["header set-cookie"]
+optional_headers = []
+
+[response.headers]
+cache-control = "no-store"
+location = "/admin"
+pragma = "no-cache"
+set-cookie = "hr_session=[..]; HttpOnly; Max-Age=604800; Path=/; SameSite=lax"

@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Leave Balances — HR Admin</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 1100px; margin: 24px auto; padding: 0 16px; }
+    table { border-collapse: collapse; width: 100%; margin: 12px 0; }
+    th, td { border: 1px solid #ddd; padding: 6px 8px; text-align: left; font-size: 14px; }
+    th { background: #f5f5f5; }
+    form.inline { display: inline; }
+    .card { border: 1px solid #ddd; padding: 12px; margin: 12px 0; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Leave Balances</h1>
+    <p>Signed in as Daniel Lim (hr.admin@acme.test)</p>
+    <nav style="margin-bottom:16px"><a href="/admin">Dashboard</a> | <a href="/admin/employees">Employees</a> | <a href="/admin/leave-types">Leave Types</a> | <a href="/admin/balances">Balances &amp; CSV</a> | <a href="/admin/holidays">Holidays</a> | <a href="/admin/leave-requests">Leave Requests</a> | <a href="/admin/payslips">Payslips Zip</a> | <a href="/admin/audit">Audit Log</a></nav>
+  </header>
+  
+        <div class="card">
+          <h2>Import Opening Balances (CSV)</h2>
+          <p>CSV template (UTF-8)</p>
+          <pre>employee_id,leave_type,year,entitled_days,used_days
+emp-alice,ANNUAL,2027,18,</pre>
+          <p>Leave used days blank to keep the current total or start with approved leave. Duplicate employee, type and year combinations block the batch. Review before saving.</p>
+          <form method="post" action="/admin/balances/import-csv" enctype="multipart/form-data">
+            <input type="hidden" name="csrf_token" value="12f2a8f75f6c47bd8089d58d568f2bf651aeb2b779785a2c393de67c379f5972" />
+            <input type="file" name="file" accept=".csv,text/csv" required />
+            <input type="hidden" name="step" value="preview" />
+            <button type="submit">Review CSV</button>
+          </form>
+        </div>
+        <div class="card">
+          <h2>Set Single Balance</h2>
+          <form method="post" action="/admin/balances">
+            <input type="hidden" name="csrf_token" value="12f2a8f75f6c47bd8089d58d568f2bf651aeb2b779785a2c393de67c379f5972" />
+            <input name="employee_id" placeholder="employee_id" required />
+            <input name="leave_type" placeholder="ANNUAL" required />
+            <input name="year" type="number" value="2026" required />
+            <input name="entitled_days" placeholder="18.0" required />
+            <input name="used_days" placeholder="used (optional)" />
+            <button type="submit">Save</button>
+          </form>
+        </div>
+        <table>
+          <thead><tr><th>Employee ID</th><th>Name</th><th>Type</th><th>Year</th><th>Entitled</th><th>Used</th><th>Held</th><th>Remaining</th></tr></thead>
+          <tbody><tr><td>emp-bob</td><td>Bob Ismail</td><td>UNPAID</td><td>2027</td><td>10.0</td><td>2.5</td><td>0.0</td><td>7.5</td></tr><tr><td>emp-carol</td><td>Carol Wong</td><td>UNPAID</td><td>2027</td><td>10.0</td><td>0.0</td><td>0.0</td><td>10.0</td></tr></tbody>
+        </table>
+        
+</body>
+</html>

@@ -1,0 +1,5 @@
+db
++audit_log,[..],[..]+00,SYSTEM,oauth_token_refresh,emp-alice,alice@acme.test,127.0.0.1,rec-public-client,OK
+-oauth_refresh_tokens,5b62af0f71afaf336336a7b729399917f70408a9932938c79552e5a58ae667e5,5eed0000-0000-8000-8000-000000000301,emp-alice,rec-public-client,mcp:employee,[..]+00,,,,[..]+00
++oauth_refresh_tokens,5b62af0f71afaf336336a7b729399917f70408a9932938c79552e5a58ae667e5,5eed0000-0000-8000-8000-000000000301,emp-alice,rec-public-client,mcp:employee,[..]+00,[..]+00,,[..],[..]+00
++oauth_refresh_tokens,[..],5eed0000-0000-8000-8000-000000000301,emp-alice,rec-public-client,mcp:employee,[..]+00,,,,[..]+00

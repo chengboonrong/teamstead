@@ -1,0 +1,17 @@
+[request]
+method = "POST"
+path = "/dev/authorize"
+body = "state=rec-dev-alice&employee_id=emp-alice"
+
+[request.headers]
+content-type = "application/x-www-form-urlencoded"
+
+[response]
+status = 302
+literal = ["header location"]
+optional_headers = []
+
+[response.headers]
+cache-control = "no-store"
+location = "http://127.0.0.1:33418/callback?code=[..]&state=dev-state-1"
+pragma = "no-cache"

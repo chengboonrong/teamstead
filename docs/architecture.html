@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<!-- stack-diagram template
+MIT License
+
+Copyright (c) 2026 caru-ini
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+-->
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Teamstead</title>
+<style>
+/* engineered-paper theme (cool near-white, one accent, mono labels)
+ * All colors/fonts flow through the :root tokens — tweak tokens, not scattered values. */
+:root {
+  color-scheme: light;
+  --color-paper:   oklch(98.5% 0.004 250);
+  --color-rule:    oklch(93% 0.007 255);    /* graph-paper grid */
+  --color-rule-2:  oklch(83% 0.011 255);    /* hairline borders */
+  --color-muted:   oklch(56% 0.013 255);
+  --color-neutral: oklch(46% 0.015 255);    /* neutral edges */
+  --color-ink:     oklch(24% 0.020 258);
+  --color-accent:  oklch(58% 0.20 256);     /* primary-flow edges, one signal color */
+  --color-g1:      oklch(68% 0.15 55);
+  --color-g1-ink:  oklch(52% 0.14 50);
+  --color-g1-tint: oklch(96.5% 0.015 60 / .5);
+  --font-body: system-ui, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --space-xs: 4px; --space-sm: 8px; --space-md: 16px; --space-lg: 24px; --space-xl: 40px; --space-2xl: 64px;
+  --radius-card: 10px; --radius-tile: 12px;
+  --color-node: white;
+}
+[data-theme="dark"] {
+  color-scheme: dark;
+  --color-paper:   oklch(18% 0.012 255);
+  --color-rule:    oklch(24% 0.013 255);
+  --color-rule-2:  oklch(38% 0.018 255);
+  --color-muted:   oklch(65% 0.014 255);
+  --color-neutral: oklch(72% 0.012 255);
+  --color-ink:     oklch(94% 0.008 255);
+  --color-accent:  oklch(70% 0.16 256);
+  --color-g1:      oklch(70% 0.14 55);
+  --color-g1-ink:  oklch(78% 0.12 55);
+  --color-g1-tint: oklch(26% 0.030 60 / .40);
+  --color-node: oklch(24% 0.016 255);
+}
+.kicker, .node .role, .el, .legend, .foot { letter-spacing: 0.04em; }
+* { margin:0; padding:0; box-sizing:border-box; }
+html, body { overflow-x: clip; }
+body { background: var(--color-paper); color: var(--color-ink); font-family: var(--font-body); padding: var(--space-xl) var(--space-lg) var(--space-2xl); }
+.page { width: fit-content; max-width: 100%; margin: 0 auto; }
+
+.head { display:grid; grid-template-columns: 1fr auto; gap: var(--space-lg); align-items:end;
+  padding-bottom: var(--space-md); border-bottom: 1px solid var(--color-rule-2); margin-bottom: var(--space-lg); }
+.kicker { font-family: var(--font-mono); font-size: 11px;
+  color: var(--color-accent); margin-bottom: var(--space-sm); }
+h1 { font-family: var(--font-body); font-weight: 700; font-size: clamp(22px, 4vw, 30px);
+  letter-spacing: -0.005em; line-height: 1.2; }
+.lede { max-width: 300px; font-size: 12px; line-height: 1.7; color: var(--color-neutral); padding-bottom: 2px; }
+@media (max-width: 680px) { .head { grid-template-columns: 1fr; align-items:start; } .lede { max-width:none; } }
+
+.scroller { overflow-x: auto; border: 1px solid var(--color-rule-2); border-radius: var(--radius-card); }
+/* CANVAS SIZE: set width/height here AND on svg.edges AND its viewBox — keep the three in sync */
+.canvas { position: relative; width: 1220px; height: 680px; background: var(--color-paper);
+  background-image:
+    linear-gradient(var(--color-rule) 1px, transparent 1px),
+    linear-gradient(90deg, var(--color-rule) 1px, transparent 1px);
+  background-size: 24px 24px; background-position: -1px -1px; }
+
+.group { position:absolute; border-radius: var(--radius-tile);
+  border:1.5px solid var(--color-g1); background:var(--color-g1-tint); }
+.g-label { position:absolute; top:14px; left:16px; font-size:13px; font-weight:600;
+  color:var(--color-g1-ink); }
+
+.node { position:absolute; width:134px; height:76px; text-align:center;
+  display:flex; flex-direction:column; justify-content:center; gap:5px;
+  background:var(--color-node); border:1px solid var(--color-rule-2);
+  border-radius:var(--radius-card); }
+.node.primary { border-color:var(--color-accent); }
+.node .name { font-weight:650; font-size:14px; }
+.node .role { font-family:var(--font-mono); font-size:10px; color:var(--color-neutral); }
+
+svg.edges { position:absolute; inset:0; width:1220px; height:680px; pointer-events:none; }
+.e  { stroke: var(--color-accent); stroke-width:1.6; fill:none; }   /* primary flow */
+.n  { stroke: var(--color-neutral); stroke-width:1.4; fill:none; }  /* internal */
+.dash { stroke-dasharray:4 5; }                                     /* dev / deploy */
+.el { font-family: var(--font-mono); font-size:10.5px; fill: var(--color-neutral);
+  paint-order: stroke; stroke: var(--color-paper); stroke-width:4px; stroke-linejoin:round; }  /* halo */
+.el.a { fill: var(--color-accent); }
+
+.legend { display:flex; gap: var(--space-lg); align-items:center; margin-top: var(--space-md);
+  font-family: var(--font-mono); font-size:10px; color: var(--color-muted); flex-wrap:wrap; }
+.legend .sw { display:inline-block; width:30px; vertical-align:middle; margin-right:6px;
+  border-top:1.6px solid var(--color-accent); }
+.legend .sw.n { border-color: var(--color-neutral); border-top-width:1.4px; }
+.legend .sw.dash { border-top-style: dashed; }
+
+.foot { margin-top: var(--space-xl); padding-top: var(--space-md); border-top: 1px solid var(--color-rule-2);
+  display:flex; justify-content:space-between; gap: var(--space-md); flex-wrap:wrap;
+  font-family: var(--font-mono); font-size:10px; color: var(--color-muted); }
+.foot a { color: inherit; text-decoration-color: var(--color-rule-2); text-underline-offset: 2px; }
+.foot a:hover { color: var(--color-accent); }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header class="head">
+    <div>
+      <div class="kicker">Teamstead / example deployment</div>
+      <h1>Teamstead</h1>
+    </div>
+    <p class="lede">One Rust binary (axum + sqlx) serves MCP, OAuth 2.1, browser SSO and the HR admin UI behind an nginx TLS gateway.</p>
+  </header>
+
+  <div class="scroller">
+  <div class="canvas">
+
+    <!-- GROUPS ============================================================ -->
+    <div class="group" style="left:200px; top:76px; width:786px; height:410px;">
+      <div class="g-label">Host · Docker Compose</div>
+    </div>
+
+    <!-- EDGES ============================================================= -->
+    <svg class="edges" viewBox="0 0 1220 680" aria-hidden="true">
+      <defs>
+        <marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+          <path d="M0 0 L10 5 L0 10 z" fill="context-stroke"/>
+        </marker>
+      </defs>
+      <path class="e" d="M172 190 H238" marker-end="url(#ar)"/>
+      <text class="el a" x="205" y="165" text-anchor="middle">MCP</text>
+      <text class="el a" x="205" y="180" text-anchor="middle">OAuth 2.1</text>
+      <path class="e" d="M382 190 H428" marker-end="url(#ar)"/>
+      <text class="el a" x="405" y="181" text-anchor="middle">proxy</text>
+      <path class="e" d="M572 190 H618" marker-end="url(#ar)"/>
+      <text class="el a" x="595" y="181" text-anchor="middle">sqlx</text>
+      <path class="n" d="M172 380 H310 V234" marker-end="url(#ar)"/>
+      <text class="el" x="320" y="312">SSO · admin</text>
+      <path class="n dash" d="M808 190 H762" marker-end="url(#ar)"/>
+      <text class="el" x="785" y="181" text-anchor="middle">schema</text>
+      <path class="n" d="M500 234 V336" marker-end="url(#ar)"/>
+      <text class="el" x="490" y="284" text-anchor="end">files</text>
+      <path class="n" d="M690 336 V234" marker-end="url(#ar)"/>
+      <text class="el" x="700" y="284">suspend</text>
+      <path class="n" d="M550 234 V300 H1110 V336" marker-end="url(#ar)"/>
+      <text class="el" x="1035" y="292" text-anchor="middle">Google sign-in</text>
+      <path class="n" d="M762 380 H1024" marker-end="url(#ar)"/>
+      <text class="el" x="933" y="371" text-anchor="middle">Directory</text>
+      <path class="n" d="M500 146 V110 H1110 V146" marker-end="url(#ar)"/>
+      <text class="el" x="800" y="101" text-anchor="middle">leave emails</text>
+      <path class="n dash" d="M880 536 V386 M880 374 V306 M880 294 V234" marker-end="url(#ar)"/>
+      <text class="el" x="890" y="519">reviewed image</text>
+    </svg>
+
+    <!-- NODES ============================================================= -->
+    <div class="node primary" style="left:33px; top:152px">
+      <div class="name">MCP client</div>
+      <div class="role">AI assistant</div>
+    </div>
+    <div class="node" style="left:33px; top:342px">
+      <div class="name">Employee / HR</div>
+      <div class="role">web browser</div>
+    </div>
+    <div class="node primary" style="left:243px; top:152px">
+      <div class="name">nginx</div>
+      <div class="role">TLS gateway :443</div>
+    </div>
+    <div class="node primary" style="left:433px; top:152px">
+      <div class="name">teamstead serve</div>
+      <div class="role">MCP · OAuth · admin</div>
+    </div>
+    <div class="node primary" style="left:623px; top:152px">
+      <div class="name">PostgreSQL 16</div>
+      <div class="role">app role · audit</div>
+    </div>
+    <div class="node" style="left:813px; top:152px">
+      <div class="name">migrate</div>
+      <div class="role">one-shot · hr_admin</div>
+    </div>
+    <div class="node" style="left:433px; top:342px">
+      <div class="name">Private storage</div>
+      <div class="role">payslips · MC docs</div>
+    </div>
+    <div class="node" style="left:623px; top:342px">
+      <div class="name">reconcile</div>
+      <div class="role">hourly job</div>
+    </div>
+    <div class="node" style="left:1043px; top:152px">
+      <div class="name">SMTP relay</div>
+      <div class="role">STARTTLS emails</div>
+    </div>
+    <div class="node" style="left:1029px; top:342px; width:162px">
+      <div class="name">Google Workspace</div>
+      <div class="role">OIDC + Directory</div>
+    </div>
+    <div class="node" style="left:813px; top:542px">
+      <div class="name">GitHub Actions</div>
+      <div class="role">CI · test · buildx</div>
+    </div>
+
+  </div>
+  </div>
+
+  <div class="legend">
+    <span><span class="sw"></span>request path</span>
+    <span><span class="sw n"></span>internal</span>
+    <span><span class="sw n dash"></span>dev / deploy</span>
+  </div>
+
+  <div class="foot">
+    <span>Teamstead · single-host deployment</span>
+    <span>Made with <a href="https://github.com/caru-ini/stack-diagram" target="_blank" rel="noopener">stack-diagram</a></span>
+  </div>
+
+</div>
+</body>
+</html>

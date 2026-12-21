@@ -1,0 +1,5 @@
+db
++audit_log,[..],[..]+00,HR_ADMIN,admin_review_payslips,emp-hr,hr.admin@acme.test,127.0.0.1,2026-12:count=2,OK
+-browser_sessions,160d64a7022bcb95b81679f4de5625d2e64b401dd38d098c70acf83492b26060,emp-hr,[..]+00,,[..]+00,[..]+00
++browser_sessions,160d64a7022bcb95b81679f4de5625d2e64b401dd38d098c70acf83492b26060,emp-hr,[..]+00,,[..]+00,[..]+00
++import_reviews,[..],emp-hr,\x69015235c4df3251b662b9f39754293a4a7d0ac61faf8d832f1e993b9272d8b7,[..]+00

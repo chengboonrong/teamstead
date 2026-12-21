@@ -1,0 +1,3 @@
+db
++audit_log,[..],[..]+00,WEB_ROUTE,dev_oauth_authorize,,,127.0.0.1,,VALIDATION_ERROR
+-oauth_login_states,52bd870fe8432b67126d0728baf7b789b74b4df086e7548a5a822ebcb2f84650,rec-nonce-dev,MCP_OAUTH,rec-public-client,http://127.0.0.1:33418/callback,dev-state-2,13QMMIJtH9CDpRlj-SUHoYAaIEVxRWBOdnaTwlvDJVY,S256,mcp:employee,http://hr.example.test/mcp/employee,,[..]+00,[..]+00

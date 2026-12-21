@@ -1,0 +1,17 @@
+[request]
+method = "GET"
+path = "/leave/5eed0000-0000-8000-8000-000000000103/document"
+
+[request.headers]
+accept = "text/html"
+
+[response]
+status = 302
+optional_headers = []
+
+[response.headers]
+cache-control = "no-store"
+location = "/login?next=/leave/5eed0000-0000-8000-8000-000000000103/document"
+pragma = "no-cache"
+referrer-policy = "same-origin"
+x-content-type-options = "nosniff"

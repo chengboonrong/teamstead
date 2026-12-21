@@ -1,0 +1,3 @@
+db
++audit_log,[..],[..]+00,WEB_ROUTE,dev_oauth_authorize,emp-sam,sam@acme.test,127.0.0.1,,FORBIDDEN
+-oauth_login_states,d1cb02521c248148c3accaf547c16e7139bc0289151a9b39949c3f2662fbbe7f,rec-nonce-dev,MCP_OAUTH,rec-public-client,http://127.0.0.1:33418/callback,dev-state-3,13QMMIJtH9CDpRlj-SUHoYAaIEVxRWBOdnaTwlvDJVY,S256,mcp:employee,http://hr.example.test/mcp/employee,,[..]+00,[..]+00

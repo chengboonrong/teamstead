@@ -1,0 +1,15 @@
+[request]
+method = "GET"
+path = "/payslips/2026-11"
+
+[response]
+status = 403
+literal = ["effects"]
+optional_headers = []
+
+[response.headers]
+cache-control = "no-store"
+content-type = "application/json"
+pragma = "no-cache"
+referrer-policy = "same-origin"
+x-content-type-options = "nosniff"

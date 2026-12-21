@@ -1,0 +1,18 @@
+smtp from <hr-leave@acme.test> to <alice@acme.test>
+From: hr-leave@acme.test
+To: alice@acme.test
+Subject: Leave request rejected: 5eed0000-0000-8000-8000-000000000102
+part text/plain
+Your leave request has been REJECTED.
+
+Request ID: 5eed0000-0000-8000-8000-000000000102
+Status: REJECTED
+Decided by: Priya Nair
+Remaining balance: 11.5 days
+Note: Busy week
+db
++audit_log,[..],[..]+00,MCP_TOOL,reject_leave_request,emp-mgr-a,mgr.a@acme.test,127.0.0.1,5eed0000-0000-8000-8000-000000000102,OK
+-leave_balances,emp-alice,ANNUAL,2026,18.0,3.0,4.5
++leave_balances,emp-alice,ANNUAL,2026,18.0,3.0,3.5
+-leave_requests,5eed0000-0000-8000-8000-000000000102,emp-alice,ANNUAL,2026-01-19,2026-01-19,f,1.0,Errands,PENDING_APPROVAL,,,,5eed0000-0000-8000-8000-000000000202,[..]+00
++leave_requests,5eed0000-0000-8000-8000-000000000102,emp-alice,ANNUAL,2026-01-19,2026-01-19,f,1.0,Errands,REJECTED,,emp-mgr-a,Busy week,5eed0000-0000-8000-8000-000000000202,[..]+00

@@ -1,0 +1,1 @@
+{"error":"unsupported_grant_type","error_description":"Only authorization_code and refresh_token grants are supported."}

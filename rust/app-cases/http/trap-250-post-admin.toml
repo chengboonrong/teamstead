@@ -1,0 +1,17 @@
+[request]
+method = "POST"
+path = "/admin/h%C3%A9llo%20w%C3%B6rld"
+body = '{"date": "2026/10/20", "name": "x"}'
+
+[request.headers]
+accept = "application/json"
+content-type = "application/json"
+cookie = "hr_session=rec-session-hr"
+x-csrf-token = "12f2a8f75f6c47bd8089d58d568f2bf651aeb2b779785a2c393de67c379f5972"
+
+[response]
+status = 404
+optional_headers = []
+
+[response.headers]
+content-type = "text/plain; charset=utf-8"

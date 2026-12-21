@@ -1,0 +1,17 @@
+[request]
+method = "POST"
+path = "/mcp/employee"
+body = '{"jsonrpc": "2.0", "id": 1, "method": "tools/list"}'
+
+[request.headers]
+accept = "application/json, text/event-stream"
+authorization = "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJlbXAtbm9ib2R5IiwiaXNzIjoiaHR0cDovL2hyLmV4YW1wbGUudGVzdCIsImF1ZCI6Imh0dHA6Ly9oci5leGFtcGxlLnRlc3QvbWNwL2VtcGxveWVlIiwic2NvcGUiOiJtY3A6ZW1wbG95ZWUiLCJpYXQiOjE3NjcyMjU2MDAsImV4cCI6NDEwMjQ0NDgwMH0.05l0xsvVTW6FBqeMmdOrUacorcTurWJAqu5d59OvpZA"
+content-type = "application/json"
+
+[response]
+status = 403
+literal = ["effects"]
+optional_headers = []
+
+[response.headers]
+content-type = "application/json"

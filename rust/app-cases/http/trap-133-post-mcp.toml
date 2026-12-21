@@ -1,0 +1,16 @@
+[request]
+method = "POST"
+path = "/mcp/h%C3%A9llo%20w%C3%B6rld"
+body = '{"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {"name": "submit_leave_request", "arguments": {"preview_id": "5eed0000-0000-8000-8000-000000000001"}}}'
+
+[request.headers]
+accept = "application/json, text/event-stream"
+authorization = "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJlbXAtYm9iIiwiaXNzIjoiaHR0cDovL2hyLmV4YW1wbGUudGVzdCIsImF1ZCI6Imh0dHA6Ly9oci5leGFtcGxlLnRlc3QvbWNwL2VtcGxveWVlIiwic2NvcGUiOiJtY3A6ZW1wbG95ZWUiLCJpYXQiOjE3NjcyMjU2MDAsImV4cCI6NDEwMjQ0NDgwMH0.8tUawPcdbfjVFhToum8NE-w--21XOK7uwM5v7VbbCGM"
+content-type = "application/json"
+
+[response]
+status = 404
+optional_headers = []
+
+[response.headers]
+content-type = "text/plain; charset=utf-8"

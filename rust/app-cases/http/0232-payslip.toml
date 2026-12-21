@@ -1,0 +1,19 @@
+[request]
+method = "GET"
+path = "/payslips/2026-11"
+
+[request.headers]
+cookie = "hr_session=rec-session-alice"
+
+[response]
+status = 200
+literal = ["effects"]
+optional_headers = []
+
+[response.headers]
+cache-control = "no-store"
+content-disposition = 'inline; filename="payslip-2026-11.pdf"'
+content-type = "application/pdf"
+pragma = "no-cache"
+referrer-policy = "same-origin"
+x-content-type-options = "nosniff"
