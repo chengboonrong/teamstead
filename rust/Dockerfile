@@ -13,8 +13,12 @@ RUN xx-apk add --no-cache musl-dev gcc && xx-cargo --setup-target-triple
 COPY rust/app/ rust/app/
 WORKDIR /build/rust/app
 ENV CARGO_PROFILE_RELEASE_STRIP=symbols
+# Every checkout on a machine shares this target cache, and Cargo compares file times, not
+# contents. The touch makes it rebuild the app. The lock makes a parallel build wait before
+# its touch; otherwise the other build's binary would look newer and be reused.
 RUN --mount=type=cache,target=/usr/local/cargo/registry \
-    --mount=type=cache,target=/build/rust/app/target,id=hr-lift-${TARGETARCH} \
+    --mount=type=cache,target=/build/rust/app/target,id=hr-lift-${TARGETARCH},sharing=locked \
+    touch src/main.rs && \
     xx-cargo build --locked --release --bin teamstead && \
     cp target/$(xx-cargo --print-target-triple)/release/teamstead /teamstead && \
     xx-verify --static /teamstead && file /teamstead
