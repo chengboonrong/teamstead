@@ -21,7 +21,9 @@ TEAMSTEAD_IMAGE=teamstead:rehearsal bash deploy/smoke.sh
 ```
 
 For deployment, supply the reviewed Rust image digest built from the same Dockerfile
-for the target architecture. For upgrades, keep the previous release’s image digest and Compose
+for the target architecture. Each [release](https://github.com/chengboonrong/teamstead/releases)
+publishes that image as `ghcr.io/chengboonrong/teamstead:<version>` for linux/amd64 and
+linux/arm64, with its digest in the release notes. For upgrades, keep the previous release’s image digest and Compose
 definition for [rollback](OPERATIONS.md#upgrade-and-rollback).
 
 ## Provision

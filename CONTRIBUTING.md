@@ -101,6 +101,26 @@ A new dependency also needs approval before you add it (ADR-010 in
 - Never put real personal data in code, tests, fixtures or docs. Use synthetic
   data only.
 
+## Releasing
+
+A version tag on main publishes a release.
+
+1. Set `version` in `rust/app/Cargo.toml` to the release version without any
+   `-rc.N` suffix, and merge that change.
+2. Once CI has passed on main, tag that commit and push the tag:
+   `git tag -a v0.1.0-rc.1 -m "Teamstead 0.1.0-rc.1"`, then
+   `git push origin v0.1.0-rc.1`.
+3. The [release workflow](.github/workflows/release.yml) checks that the tag is
+   on main and matches the Cargo version. It pushes
+   `ghcr.io/chengboonrong/teamstead:<version>` for linux/amd64 and linux/arm64.
+   It then creates a GitHub release with the static musl binaries for both,
+   `SHA256SUMS` and the image digest. A tag with a `-` suffix makes a
+   prerelease and does not move `latest`. Each tag publishes once: the workflow
+   refuses a tag whose release already exists.
+
+The first push creates the image package as private. Make it public once in the
+package settings on GitHub.
+
 ## Licence
 
 Teamstead is licensed under the
