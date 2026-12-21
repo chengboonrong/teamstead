@@ -1,0 +1,132 @@
+{
+  "name": "pre-adr147",
+  "notes": "Teamstead MCP contract at 2ec935d. Replace input property schemas to remove metadata added in ADR-147.",
+  "instructions": "Internal Teamstead HR assistant for leave and payslips. All employee leave requests require a preview_id from preview_leave_request before submitting. Show the employee the preview's dates, half day, working days, remaining balance before and after, document rule, expiry and teammate overlap (advisory only), wait for their explicit agreement, then submit that exact preview_id. A submission whose balance or document rule changed since the preview is rejected; preview again.",
+  "tools": {
+    "get_leave_balance": {
+      "description": "Return entitled, used, held, and remaining leave days per leave type for the year.",
+      "replace_properties": {
+        "year": {
+          "type": "integer"
+        }
+      }
+    },
+    "preview_leave_request": {
+      "description": "Preview a leave request and return a preview_id valid for 10 minutes.\n\nDates must be strict ISO YYYY-MM-DD.\n\nShow the employee every quoted term: dates, half_day, working_days, remaining balance before and after, requires_document, expires_at and the advisory teammate_overlap_count. Wait for their explicit agreement before submit_leave_request.",
+      "replace_properties": {
+        "leave_type": {
+          "type": "string"
+        },
+        "start_date": {
+          "type": "string"
+        },
+        "end_date": {
+          "type": "string"
+        },
+        "half_day": {
+          "default": false,
+          "type": "boolean"
+        }
+      }
+    },
+    "submit_leave_request": {
+      "description": "Submit a leave request from a server-issued preview_id (idempotent).\n\nCall only after the employee explicitly agrees to that preview's terms, and pass its exact preview_id. If the remaining balance or document rule changed since the preview, the submission is rejected; preview again.",
+      "replace_properties": {
+        "preview_id": {
+          "type": "string"
+        },
+        "reason": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      }
+    },
+    "list_my_leave_requests": {
+      "description": "List the authenticated employee's own leave requests for the given year.",
+      "replace_properties": {
+        "year": {
+          "type": "integer"
+        },
+        "status": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      }
+    },
+    "cancel_leave_request": {
+      "description": "Cancel own pending leave request and release held days.",
+      "replace_properties": {
+        "request_id": {
+          "type": "string"
+        },
+        "reason": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      }
+    },
+    "list_payslips": {
+      "description": "List payslip periods, pay dates, and SSO browser links for the given year.",
+      "replace_properties": {
+        "year": {
+          "type": "integer"
+        }
+      }
+    },
+    "list_pending_team_leave": {
+      "description": "List pending leave requests for direct reports (empty list for non-managers).",
+      "replace_properties": {}
+    },
+    "approve_leave_request": {
+      "description": "Approve a direct report's PENDING_APPROVAL leave request.",
+      "replace_properties": {
+        "request_id": {
+          "type": "string"
+        },
+        "comment": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      }
+    },
+    "reject_leave_request": {
+      "description": "Reject a direct report's pending leave request with a required non-empty reason.",
+      "replace_properties": {
+        "request_id": {
+          "type": "string"
+        },
+        "rejection_reason": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

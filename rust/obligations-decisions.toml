@@ -572,6 +572,13 @@ reason = "deploy/synthetic.py writes the synthetic walkthrough kit (deploy/WALKT
 pattern = "export:deploy/synthetic.py#*, flag:deploy/synthetic.py#*, error:deploy/synthetic.py#*"
 items = ['error:deploy/synthetic.py#main:parser.error("--period must be YYYY-MM")', 'error:deploy/synthetic.py#main:sys.exit(f"Leave dates from {days[0]} to {days[-1]} leave {a', "export:deploy/synthetic.py#ENTITLEMENTS", "export:deploy/synthetic.py#PEOPLE", "export:deploy/synthetic.py#REISSUED", "export:deploy/synthetic.py#digests", "export:deploy/synthetic.py#main", "export:deploy/synthetic.py#payslips", "export:deploy/synthetic.py#pdf", "export:deploy/synthetic.py#write_csv", "export:deploy/synthetic.py#write_zip", "flag:deploy/synthetic.py#--period", "flag:deploy/synthetic.py#--start", "flag:deploy/synthetic.py#--year", "flag:deploy/synthetic.py#<out>"]
 
+[[waive]]
+adr = "ADR-148"
+date = "2026-12-21"
+reason = "Like the walkthrough generator in ADR-145, evals/mcp/harness.py stays in Python outside the Teamstead service. Its offline synthetic MCP checks and optional Claude probes have no Rust service cases to replay. Only tempfile.TemporaryDirectory in evals/mcp/harness.py accounts for env:TEMP and env:TMP. The harness rejects PGHOSTADDR and PGSERVICE to prevent database redirection. Run the offline checks in evals/mcp/README.md to exercise the harness."
+pattern = "export:evals/mcp/harness.py#*, flag:evals/mcp/harness.py#*, error:evals/mcp/harness.py#*"
+items = ["env:PGHOSTADDR", "env:PGSERVICE", "env:TEMP", "env:TMP", "error:evals/mcp/harness.py#(module):raise SystemExit(main())", "error:evals/mcp/harness.py#ManagedLocalStack.__enter__:raise", 'error:evals/mcp/harness.py#ManagedLocalStack.__enter__:raise RuntimeError("Timed out waiting for teamstead /health"', 'error:evals/mcp/harness.py#ManagedLocalStack.__enter__:raise RuntimeError(f"teamstead exited early (exit {self._ser', "error:evals/mcp/harness.py#ManagedLocalStack.__enter__:raise last_err", 'error:evals/mcp/harness.py#ManagedLocalStack.__exit__:raise RuntimeError(f"Compose teardown failed for {self.proje', """error:evals/mcp/harness.py#apply_overlay_to_tools:raise ValueError( f"Overlay targets unknown property {tool['""", 'error:evals/mcp/harness.py#check_pg_environment:raise RuntimeError("Unset PGHOSTADDR and PGSERVICE before ru', 'error:evals/mcp/harness.py#direct_mcp_rpc:raise RuntimeError(f"Unexpected MCP response for {method}: {', 'error:evals/mcp/harness.py#direct_tool_call:raise RuntimeError(f"Setup tool {name} failed: {res}")', 'error:evals/mcp/harness.py#load_variant:raise FileNotFoundError(f"Variant not found: {spec}")', """error:evals/mcp/harness.py#main:raise RuntimeError(f"{sc['id']}: setup left {disc} balance d""", 'error:evals/mcp/harness.py#main:raise RuntimeError(f"{vname}: initialize overlay mismatch")', 'error:evals/mcp/harness.py#main:raise RuntimeError(f"{vname}: tools/list overlay mismatch")', 'error:evals/mcp/harness.py#main:raise SystemExit( f"Variants {contracts[contract]} and {vnam', 'error:evals/mcp/harness.py#main:raise SystemExit(f"Unknown scenario IDs: {sorted(missing)}")', 'error:evals/mcp/harness.py#resolve_binary:raise FileNotFoundError( "Rust debug binary not found. Build', 'error:evals/mcp/harness.py#resolve_binary:raise FileNotFoundError(f"Binary not found: {path}")', 'error:evals/mcp/harness.py#run_claude_conversation:raise RuntimeError(f"Claude turn {turn_idx} ended without re', 'error:evals/mcp/harness.py#run_claude_conversation:raise RuntimeError(f"Claude turn {turn_idx} error: {event}")', """error:evals/mcp/harness.py#run_claude_conversation:raise RuntimeError(f"{exc}. stderr={''.join(stderr_tail)[-20""", 'error:evals/mcp/harness.py#run_claude_conversation:raise TimeoutError(f"Claude turn {turn_idx} timed out after ', "error:evals/mcp/harness.py#run_claude_conversation:raise queue.Empty", 'error:evals/mcp/harness.py#run_setup_actions:raise ValueError(f"Unknown setup action: {kind}")', 'error:evals/mcp/harness.py#validate_overlay:raise ValueError( f"Overlay prose contains forbidden eval te', 'error:evals/mcp/harness.py#validate_overlay:raise ValueError( f"instructions too long ({len(instructions', 'error:evals/mcp/harness.py#validate_overlay:raise ValueError( f"tools/list too long ({len(tools_serializ', 'error:evals/mcp/harness.py#validate_overlay:raise ValueError("Overlay must preserve the exact 9 PRD v1.2', 'error:evals/mcp/harness.py#validate_overlay:raise ValueError(f"Overlay references unknown tool: {name}")', 'error:evals/mcp/harness.py#validate_overlay:raise ValueError(f"{name}: forbidden input property {forbidd', 'error:evals/mcp/harness.py#validate_overlay:raise ValueError(f"{name}: inputSchema.additionalProperties ', 'error:evals/mcp/harness.py#validate_overlay:raise ValueError(f"{name}: overlay may not add or remove inp', 'error:evals/mcp/harness.py#validate_overlay:raise ValueError(f"{name}: overlay may not alter ToolAnnotat', 'error:evals/mcp/harness.py#validate_overlay:raise ValueError(f"{name}: overlay may not alter outputSchem', 'error:evals/mcp/harness.py#validate_overlay:raise ValueError(f"{name}: overlay may not alter required pa', "export:evals/mcp/harness.py#DISPOSABLE_MARKER", "export:evals/mcp/harness.py#EVAL_DIR", "export:evals/mcp/harness.py#FORBIDDEN_OVERLAY_TERMS", "export:evals/mcp/harness.py#MAX_INSTRUCTIONS_CHARS", "export:evals/mcp/harness.py#MAX_TOOLS_JSON_CHARS", "export:evals/mcp/harness.py#MCPOverlayProxy", "export:evals/mcp/harness.py#ManagedLocalStack", "export:evals/mcp/harness.py#NEUTRAL_SYSTEM_PROMPT", "export:evals/mcp/harness.py#ProxyState", "export:evals/mcp/harness.py#ProxyState.bearer_token", "export:evals/mcp/harness.py#ProxyState.current_turn", "export:evals/mcp/harness.py#ProxyState.lock", "export:evals/mcp/harness.py#ProxyState.methods_seen", "export:evals/mcp/harness.py#ProxyState.overlay", "export:evals/mcp/harness.py#ProxyState.tool_calls", "export:evals/mcp/harness.py#ProxyState.upstream_url", "export:evals/mcp/harness.py#REPO_ROOT", "export:evals/mcp/harness.py#SCENARIOS_PATH", "export:evals/mcp/harness.py#ToolCallRecord", "export:evals/mcp/harness.py#ToolCallRecord.arguments", "export:evals/mcp/harness.py#ToolCallRecord.http_status", "export:evals/mcp/harness.py#ToolCallRecord.is_error", "export:evals/mcp/harness.py#ToolCallRecord.latency_ms", "export:evals/mcp/harness.py#ToolCallRecord.structured_content", "export:evals/mcp/harness.py#ToolCallRecord.text", "export:evals/mcp/harness.py#ToolCallRecord.tool", "export:evals/mcp/harness.py#ToolCallRecord.turn", "export:evals/mcp/harness.py#VARIANTS_DIR", "export:evals/mcp/harness.py#apply_overlay_to_initialize", "export:evals/mcp/harness.py#apply_overlay_to_tools", "export:evals/mcp/harness.py#check_balance_invariants", "export:evals/mcp/harness.py#check_pg_environment", "export:evals/mcp/harness.py#direct_mcp_rpc", "export:evals/mcp/harness.py#direct_tool_call", "export:evals/mcp/harness.py#encode_mcp_payload", "export:evals/mcp/harness.py#evaluate_scenario", "export:evals/mcp/harness.py#free_port", "export:evals/mcp/harness.py#load_variant", "export:evals/mcp/harness.py#main", "export:evals/mcp/harness.py#mint_token", "export:evals/mcp/harness.py#parse_mcp_payload", "export:evals/mcp/harness.py#reset_disposable_db", "export:evals/mcp/harness.py#resolve_binary", "export:evals/mcp/harness.py#run_claude_conversation", "export:evals/mcp/harness.py#run_setup_actions", "export:evals/mcp/harness.py#validate_overlay", "export:evals/mcp/harness.py#write_blind_packet", "flag:evals/mcp/harness.py#--allow-identical", "flag:evals/mcp/harness.py#--binary", "flag:evals/mcp/harness.py#--check-only", "flag:evals/mcp/harness.py#--model", "flag:evals/mcp/harness.py#--no-fail", "flag:evals/mcp/harness.py#--out-dir", "flag:evals/mcp/harness.py#--scenarios", "flag:evals/mcp/harness.py#--seed", "flag:evals/mcp/harness.py#--variants"]
+
 [[attest]]
 adr = "ADR-135"
 date = "2026-12-20"
@@ -621,3 +628,53 @@ state = "partial"
 obligations = 230
 unlisted = 0
 fingerprint = "38ee824791d59ae9"
+
+[[attest]]
+adr = "ADR-149"
+date = "2026-12-21"
+family = "command"
+reason = "The service interfaces reviewed in ADR-113, ADR-114, ADR-135 and ADR-146 are unchanged. The harness imports psycopg, changing the first unresolved import site even for command. Its loopback proxy adds two unresolved route sites and its Compose environment adds one unresolved environment site. ADR-148 covers all nine new flags, four environment variables and 35 explicit failure paths."
+state = "partial"
+obligations = 3
+unlisted = 6
+fingerprint = "5c2f0fde8cc4508f"
+
+[[attest]]
+adr = "ADR-149"
+date = "2026-12-21"
+family = "flag"
+reason = "The service interfaces reviewed in ADR-113, ADR-114, ADR-135 and ADR-146 are unchanged. The harness imports psycopg, changing the first unresolved import site even for command. Its loopback proxy adds two unresolved route sites and its Compose environment adds one unresolved environment site. ADR-148 covers all nine new flags, four environment variables and 35 explicit failure paths."
+state = "partial"
+obligations = 20
+unlisted = 6
+fingerprint = "73bc53acc98e4e10"
+
+[[attest]]
+adr = "ADR-149"
+date = "2026-12-21"
+family = "route"
+reason = "The service interfaces reviewed in ADR-113, ADR-114, ADR-135 and ADR-146 are unchanged. The harness imports psycopg, changing the first unresolved import site even for command. Its loopback proxy adds two unresolved route sites and its Compose environment adds one unresolved environment site. ADR-148 covers all nine new flags, four environment variables and 35 explicit failure paths."
+state = "unknown"
+obligations = 0
+unlisted = 10
+fingerprint = "1db0ec6dbdd50203"
+
+[[attest]]
+adr = "ADR-149"
+date = "2026-12-21"
+family = "env"
+reason = "The service interfaces reviewed in ADR-113, ADR-114, ADR-135 and ADR-146 are unchanged. The harness imports psycopg, changing the first unresolved import site even for command. Its loopback proxy adds two unresolved route sites and its Compose environment adds one unresolved environment site. ADR-148 covers all nine new flags, four environment variables and 35 explicit failure paths."
+state = "partial"
+obligations = 38
+unlisted = 7
+fingerprint = "29964da4de3af95c"
+
+[[attest]]
+adr = "ADR-149"
+date = "2026-12-21"
+family = "error-path"
+reason = "The service interfaces reviewed in ADR-113, ADR-114, ADR-135 and ADR-146 are unchanged. The harness imports psycopg, changing the first unresolved import site even for command. Its loopback proxy adds two unresolved route sites and its Compose environment adds one unresolved environment site. ADR-148 covers all nine new flags, four environment variables and 35 explicit failure paths."
+state = "partial"
+obligations = 265
+unlisted = 0
+fingerprint = "2a81f62d3112d838"

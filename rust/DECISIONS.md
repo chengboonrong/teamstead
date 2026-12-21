@@ -2648,3 +2648,71 @@ Decision: attested by a person, because Both families grew only through deploy/s
 Consequences: `app lift` accepts the families as they are listed today; the attestation stops holding as soon as the ledger of any of them changes, and a new one is then needed
 
 The maintainer approved this decision on 2026-12-21.
+
+## ADR-147: Tighten MCP instructions and tool schemas (U6, F1)
+Status: accepted (2026-12-21)
+Context: Synthetic multi-turn MCP evaluations (`evals/mcp/harness.py`) against the compiled Rust
+server caught three recurring client failure modes across Claude Haiku and Sonnet on the baseline
+`initialize.json` and `tools.json` contract:
+1. Relative dates near midnight Malaysia time (`Asia/Kuala_Lumpur`, UTC+8) resolved to the wrong UTC
+   date (F1).
+2. Asking for "all pending leave requests" passed `status="PENDING_APPROVAL"` and silently hid
+   `PENDING_DOCUMENT` requests because `list_my_leave_requests.status` lacked valid enum values and
+   omission guidance (U6).
+3. On Haiku, asking to approve both a ready request and a `PENDING_DOCUMENT` request fired an
+   erroneous `approve_leave_request` call against the missing-document request. The `400:`
+   prefix is domain error text inside an MCP `isError` result (`rust/app/src/mcp/mod.rs`).
+   The HTTP response status is 200.
+Decision: Adopt the tested candidate overlay into `rust/app/src/mcp/initialize.json` and
+`rust/app/src/mcp/tools.json`:
+- State `Asia/Kuala_Lumpur (UTC+8)` date resolution, MYT+UTC preview expiry display, single-beat
+  post-confirmation submission, manager numbered lists without raw UUIDs, `PENDING_DOCUMENT`
+  non-approval, required manager-supplied rejection reasons, untrusted-data handling for free-text
+  fields (`reason`, `decision_note`), and no pay figures in chat.
+- Add concise parameter `description`, `format` (`date`, `uuid`), and `status` enum metadata to
+  `tools.json` without changing tool names, `required` arrays, `additionalProperties: false`,
+  `outputSchema`, `ToolAnnotations`, or server-side validation (`rust/app/src/mcp/validation.rs`).
+Consequences: Requests, statuses, headers, validation behavior and DB effects are unchanged.
+`mcp::tests::python_transport` continues to map Python's instructions dynamically.
+
+### Recording approval
+
+On 2026-12-21 the maintainer approved changes to five main HTTP recording bodies.
+Only the `initialize` instructions in `0035-initialize` and the `tools/list` metadata in
+`0034-supported-protocol-version`, `0038-tools-list`, `0039-string-request-id` and
+`0042-lowercase-bearer-scheme` change. All five entries in `rust/approved-changes.txt`
+include ADR-147.
+
+## ADR-148: Waive 95 synthetic MCP harness obligations
+Status: accepted (2026-12-21)
+
+The maintainer approved this waiver on 2026-12-21. Like the walkthrough generator in ADR-145,
+`evals/mcp/harness.py` stays in Python outside the Teamstead service. Its offline synthetic
+MCP checks and optional Claude probes have no Rust service cases to replay.
+
+The 95 items in `rust/obligations-decisions.toml` cover 47 exports, 9 flags, 35 error paths
+and 4 environment variables. Only `tempfile.TemporaryDirectory` in `evals/mcp/harness.py`
+accounts for `env:TEMP` and `env:TMP`. The harness rejects `env:PGHOSTADDR` and `env:PGSERVICE`
+to prevent database redirection.
+
+`app lift` no longer blocks on these items or verifies their behavior. Run the
+[offline checks](../evals/mcp/README.md#offline-checks) to exercise the harness.
+
+## ADR-149: Re-attest command, flag, route, env and error-path
+Status: accepted (2026-12-21)
+
+The maintainer approved these five attestations on 2026-12-21. The service interfaces reviewed
+in ADR-113, ADR-114, ADR-135 and ADR-146 are unchanged. The harness imports `psycopg`,
+changing the first unresolved import site even for the command family. Its loopback proxy
+adds two unresolved route sites and its Compose environment adds one unresolved environment
+site. ADR-148 covers the new flags, environment variables and explicit failure paths.
+
+| Family | State | Listed | Unlisted |
+|---|---|---:|---:|
+| `command` | partial | 3 | 6 |
+| `flag` | partial | 20 | 6 |
+| `route` | unknown | 0 | 10 |
+| `env` | partial | 38 | 7 |
+| `error-path` | partial | 265 | 0 |
+
+`app lift` accepts each family until its ledger fingerprint changes and requires fresh review.

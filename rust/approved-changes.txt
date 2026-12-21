@@ -183,11 +183,11 @@ rust/prodmode trap-271-get-authorize ADR-123,ADR-138
 rust/prodmode trap-272-get-authorize ADR-123,ADR-138
 rust/prodmode trap-297-get-authorize ADR-123,ADR-138
 rust/prodmode trap-300-get-authorize ADR-123,ADR-138
-. 0034-supported-protocol-version ADR-126,ADR-130
-. 0035-initialize ADR-126,ADR-130,ADR-140
-. 0038-tools-list ADR-126,ADR-130
-. 0039-string-request-id ADR-126,ADR-130
-. 0042-lowercase-bearer-scheme ADR-126,ADR-130
+. 0034-supported-protocol-version ADR-126,ADR-130,ADR-147
+. 0035-initialize ADR-126,ADR-130,ADR-140,ADR-147
+. 0038-tools-list ADR-126,ADR-130,ADR-147
+. 0039-string-request-id ADR-126,ADR-130,ADR-147
+. 0042-lowercase-bearer-scheme ADR-126,ADR-130,ADR-147
 . 0154-preview ADR-126,ADR-130
 . 0155-preview-by-display-name ADR-126,ADR-130
 . 0158-preview-leave-type-with-control-padding ADR-126,ADR-130
