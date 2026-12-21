@@ -69,6 +69,64 @@ start replaces the browser cookie. Each verified MCP login replaces that
 employee’s pending consent page across all browsers. An app restart clears
 pending decisions, so start again if a decision fails.
 
+### Connect AI clients
+
+Each user adds `https://<host>/mcp/employee` to their client as a remote MCP
+server. Register every client in `OAUTH_CLIENTS` before users connect it.
+
+A client with a client ID metadata document uses the document's URL as its
+client ID. Register that URL with every `redirect_uris` entry the document
+lists, plus the exact callback the client sends, port included. Teamstead
+rejects the client if the document lists a callback that the registry entry
+lacks, or if the client sends one that the entry does not list exactly.
+
+**Claude Code** has a metadata document, but it picks a new callback port at
+each sign-in unless told otherwise. Choose one free local port for all users,
+such as 8765, and add this entry to `OAUTH_CLIENTS`:
+
+```json
+{"client_id":"https://claude.ai/oauth/claude-code-client-metadata","name":"Claude Code","redirect_uris":["http://localhost/callback","http://127.0.0.1/callback","http://localhost:8765/callback"]}
+```
+
+Each user runs `claude mcp add --transport http --callback-port 8765 teamstead https://<host>/mcp/employee`,
+then signs in with `claude mcp login teamstead`, or with `/mcp` in a session.
+A user whose port 8765 is taken needs another port added to the entry. Like any
+callback change, that makes every Claude Code user consent again.
+
+**Claude on the web, Desktop and mobile** connects from Anthropic's servers, so
+the host must be reachable from the internet on port 443. Its metadata document
+URL is not published, so register a public client with a fixed ID instead.
+After `migrate` exits 0, insert its row from the [deployment shell](#deployment-shell),
+then add the matching entry to `OAUTH_CLIENTS`:
+
+```sh
+teamstead_compose exec -T postgres psql -X -U hr_admin -d teamstead -v ON_ERROR_STOP=1 \
+    -c "INSERT INTO oauth_clients (client_id, client_name, redirect_uris, registration_type)
+        VALUES ('claude-connector', 'Claude', ARRAY['https://claude.ai/api/mcp/auth_callback'], 'STATIC')"
+```
+
+```json
+{"client_id":"claude-connector","name":"Claude","redirect_uris":["https://claude.ai/api/mcp/auth_callback"]}
+```
+
+When adding the custom connector in Claude, choose **Your own OAuth client**
+under advanced settings. Enter `claude-connector` and leave the secret blank.
+On Team and Enterprise plans, an Owner adds connectors for the organization.
+
+**ChatGPT** gives each connector its own callback, because Teamstead does not
+return the `iss` authorization response parameter (RFC 9207). Create the
+connector, then copy its redirect URI,
+`https://chatgpt.com/connector/oauth/<callback_id>`, from its management page.
+Register `https://chatgpt.com/oauth/<callback_id>/client.json` with the
+`redirect_uris` that document lists.
+
+Claude Code 2.1.353 signed in, called tools and refreshed tokens against a local
+development server. A production-profile server started sign-in for the Claude
+Code and Claude entries above. The steps for hosted Claude and ChatGPT follow
+[Anthropic's](https://claude.com/docs/connectors/building/authentication) and
+[OpenAI's](https://developers.openai.com/plugins/build/auth) documentation and
+are not yet tested against Teamstead.
+
 ### Database transport
 
 The bundled single-host stack uses a private Docker network for Postgres.
