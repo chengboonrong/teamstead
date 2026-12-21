@@ -3,8 +3,8 @@
 # when recording, every build when replaying. These values exist only for recording; none is a
 # secret anywhere. The recorder sets PORT, SMTP_HOST, SMTP_PORT and the proxy variables itself.
 recording_db_port=$(sh "$(dirname "$0")/db.sh" port) || exit 2
-export DATABASE_URL=postgresql://hr_app:hr_app_dev_password@localhost:$recording_db_port/hr_leave
-export ADMIN_DATABASE_URL=postgresql://hr_admin:hr_admin_dev_password@localhost:$recording_db_port/hr_leave
+export DATABASE_URL=postgresql://hr_app:hr_app_dev_password@127.0.0.1:$recording_db_port/hr_leave
+export ADMIN_DATABASE_URL=postgresql://hr_admin:hr_admin_dev_password@127.0.0.1:$recording_db_port/hr_leave
 export TOKEN_SECRET=recording-only-token-secret-not-used-anywhere-else
 export TOKEN_ISSUER=http://hr.example.test
 # Dev login stays off while GOOGLE_CLIENT_ID is set: this is a Google-mode recording.

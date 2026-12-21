@@ -12,7 +12,7 @@ case "$port" in
   55439|5544[0-9]) ;;
   *) echo "Unknown recording database port" >&2; exit 2 ;;
 esac
-admin=postgresql://hr_admin:hr_admin_dev_password@localhost:$port/hr_leave
+admin=postgresql://hr_admin:hr_admin_dev_password@127.0.0.1:$port/hr_leave
 
 # One psql session checks its own database before running any supplied files.
 guarded_psql() {

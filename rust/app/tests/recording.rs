@@ -94,11 +94,11 @@ fn unmarked_database_refuses_recording_reset() {
             .env_clear()
             .env(
                 "DATABASE_URL",
-                format!("postgresql://hr_app:hr_app_dev_password@localhost:{port}/hr_leave"),
+                format!("postgresql://hr_app:hr_app_dev_password@127.0.0.1:{port}/hr_leave"),
             )
             .env(
                 "ADMIN_DATABASE_URL",
-                format!("postgresql://hr_admin:hr_admin_dev_password@localhost:{port}/hr_leave"),
+                format!("postgresql://hr_admin:hr_admin_dev_password@127.0.0.1:{port}/hr_leave"),
             )
             .env("RECORDING_POSTGRES_PORT", port)
             .env("HR_ALLOW_TEST_TRUNCATE", if opt_in { "1" } else { "0" })

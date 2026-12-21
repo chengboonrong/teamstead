@@ -7,8 +7,8 @@
 # which are not part of the port's contract; the exit code, standard output, database changes
 # and outbound calls are.
 recording_db_port=$(sh "$(dirname "$0")/../recording/db.sh" port) || exit 2
-export DATABASE_URL=postgresql://hr_app:hr_app_dev_password@localhost:$recording_db_port/hr_leave
-export ADMIN_DATABASE_URL=postgresql://hr_admin:hr_admin_dev_password@localhost:$recording_db_port/hr_leave
+export DATABASE_URL=postgresql://hr_app:hr_app_dev_password@127.0.0.1:$recording_db_port/hr_leave
+export ADMIN_DATABASE_URL=postgresql://hr_admin:hr_admin_dev_password@127.0.0.1:$recording_db_port/hr_leave
 export GOOGLE_WORKSPACE_DOMAIN=acme.test
 export GOOGLE_TOKEN_ENDPOINT="http://oauth2.googleapis.test/${REC_EXCHANGE_PATH:-token}"
 # Exercise a transport error before the client can send anything to the sink.
