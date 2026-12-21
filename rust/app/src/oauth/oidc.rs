@@ -8,14 +8,16 @@ use jsonwebtoken::{Algorithm, DecodingKey, crypto, jwk::Jwk};
 use reqwest::{Client, RequestBuilder, redirect};
 use std::time::{Duration, Instant};
 
-pub(super) fn http(seconds: u64) -> Result<Client> {
+pub(super) fn client(seconds: u64) -> reqwest::ClientBuilder {
     let timeout = Duration::from_secs(seconds);
     Client::builder()
         .redirect(redirect::Policy::none())
         .connect_timeout(timeout)
         .read_timeout(timeout)
-        .build()
-        .map_err(|_| Internal)
+}
+
+pub(super) fn http(seconds: u64) -> Result<Client> {
+    client(seconds).build().map_err(|_| Internal)
 }
 
 pub(super) async fn send(builder: RequestBuilder) -> Result<(u16, Vec<u8>)> {
@@ -174,12 +176,10 @@ pub(super) async fn verify_assertion(
         .as_str()
         .filter(|s| s.starts_with("https://"))
         .ok_or_else(|| invalid_client("Client missing jwks_uri for private_key_jwt."))?;
-    let url = urls::public_url(uri).await?;
+    let request = urls::public_get(uri, 3).await?;
     let failed = || invalid_client("Client JWT assertion verification failed.");
     let jwt = Signed::parse(token).ok_or_else(failed)?;
-    let (status, bytes) = send(http(3).map_err(|_| failed())?.get(url))
-        .await
-        .map_err(|_| failed())?;
+    let (status, bytes) = send(request).await.map_err(|_| failed())?;
     // urllib raises only on a status outside 2xx.
     let keys = KeySet::parse(&bytes).ok().flatten();
     if !(200..300).contains(&status) || !keys.is_some_and(|keys| jwt.verify(&keys, false)) {

@@ -2744,3 +2744,18 @@ error paths that ADR-150 waives, from 265 to 267 listed obligations. Without the
 | `error-path` | partial | 267 | 0 |
 
 `app lift` accepts the family until its ledger fingerprint changes and requires fresh review.
+
+## ADR-152: Reject backslash redirects and pin client-URL fetches
+Status: accepted (2026-12-22)
+
+The maintainer approved these two fixes on 2026-12-22, after an OpenHack source scan. Both
+depart from the Python reference on purpose. No recorded case changes.
+
+- Browsers read `\` as `/` in http and https URLs, so `http://evil.example\@127.0.0.1/cb`
+  goes to `evil.example`, while the redirect parser saw a loopback host and matched it
+  against a registered `http://127.0.0.1/cb`. Registration now rejects a `redirect_uri` with a
+  backslash, and authorization never matches one, not even a URI registered before this change.
+- CIMD and `jwks_uri` fetches checked the host's addresses, then let the HTTP client resolve
+  the host again, so DNS could rebind it to a private address between the two. The client now
+  connects only to the addresses that passed the check, and ignores `HTTPS_PROXY` and the other
+  proxy variables, because a proxy would resolve the host itself. Redirects were already off.

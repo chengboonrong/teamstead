@@ -86,6 +86,10 @@ pub(super) fn validate_redirect(uri: &str) -> Result<()> {
     if p.fragment {
         return Err(invalid("redirect_uri must not contain a fragment."));
     }
+    // Browsers read `\` as `/`, so they would see a different host than `parts`.
+    if uri.contains('\\') {
+        return Err(invalid("redirect_uri must not contain a backslash."));
+    }
     if (p.scheme == "https" && !p.host.is_empty()) || p.loopback() {
         return Ok(());
     }
@@ -95,6 +99,10 @@ pub(super) fn validate_redirect(uri: &str) -> Result<()> {
 }
 
 pub(super) fn matches_redirect(uri: &str, registered: &[String]) -> Result<bool> {
+    // Also refuses a backslash URI registered before validate_redirect rejected it.
+    if uri.contains('\\') {
+        return Ok(false);
+    }
     if registered.iter().any(|s| s == uri) {
         return Ok(true);
     }
@@ -156,7 +164,9 @@ pub(super) fn public(ip: IpAddr) -> bool {
     }
 }
 
-pub(super) async fn public_url(uri: &str) -> Result<reqwest::Url> {
+/// GET request for a client-supplied URL. The client connects only to the
+/// addresses checked here, so DNS cannot rebind the host to a private one.
+pub(super) async fn public_get(uri: &str, seconds: u64) -> Result<reqwest::RequestBuilder> {
     let host = parts(uri)?.host;
     if host.is_empty() {
         return Err(invalid_client("Invalid client jwks_uri."));
@@ -171,16 +181,24 @@ pub(super) async fn public_url(uri: &str) -> Result<reqwest::Url> {
     // Check the host the HTTP client will actually connect to (incl. IDNA
     // and alternate IPv4 spellings), never just the unnormalized authority.
     let actual = url.host_str().ok_or_else(failure)?.trim_matches(['[', ']']);
-    let addresses = tokio::net::lookup_host((actual, 443))
+    let addresses: Vec<_> = tokio::net::lookup_host((actual, 443))
         .await
-        .map_err(|_| failure())?;
-    for addr in addresses {
-        if !public(addr.ip()) {
-            return Err(bad(
-                "invalid_client",
-                "CIMD client_id URL must resolve to a public IP address.",
-            ));
-        }
+        .map_err(|_| failure())?
+        .collect();
+    if addresses.is_empty() {
+        return Err(failure());
     }
-    Ok(url)
+    if addresses.iter().any(|addr| !public(addr.ip())) {
+        return Err(bad(
+            "invalid_client",
+            "CIMD client_id URL must resolve to a public IP address.",
+        ));
+    }
+    // A proxy would resolve the host itself and defeat the pin.
+    let client = oidc::client(seconds)
+        .no_proxy()
+        .resolve_to_addrs(actual, &addresses)
+        .build()
+        .map_err(|_| Internal)?;
+    Ok(client.get(url))
 }

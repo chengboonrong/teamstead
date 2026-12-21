@@ -91,6 +91,18 @@ fn bracketed_host_needs_a_port_or_nothing_after_it() {
     assert!(urls::validate_redirect("http://[::1]/cb").is_ok());
 }
 #[test]
+fn backslash_redirect_is_never_loopback() -> Test {
+    // Browsers read `\` as `/`, so this URL sends the code to evil.example.
+    let uri = "http://evil.example\\@127.0.0.1/cb";
+    let registered = ["http://127.0.0.1/cb".to_owned()];
+    let matches = |uri| urls::matches_redirect(uri, &registered).map_err(|e| format!("{e:?}"));
+    assert!(matches("http://127.0.0.1/cb")?);
+    assert!(!matches(uri)?);
+    assert!(!urls::matches_redirect(uri, &[uri.to_owned()]).map_err(|e| format!("{e:?}"))?);
+    assert!(urls::validate_redirect(uri).is_err());
+    Ok(())
+}
+#[test]
 fn public_address_guard() -> Test {
     for (ip, expected) in fixtures()?.addresses {
         assert_eq!(urls::public(ip), expected, "{ip}")

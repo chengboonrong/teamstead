@@ -187,17 +187,15 @@ pub(super) async fn fetch_metadata(
     send: impl AsyncFnOnce(reqwest::RequestBuilder) -> Result<(u16, Vec<u8>)>,
 ) -> Result<Registration> {
     settings.approval(id)?;
-    let url = urls::public_url(id).await?;
+    let request = urls::public_get(id, 3)
+        .await?
+        .header("Accept", "application/json");
     let failed = || {
         bad(
             "invalid_client",
             "Failed to fetch client metadata document.",
         )
     };
-    let request = oidc::http(3)
-        .map_err(|_| failed())?
-        .get(url)
-        .header("Accept", "application/json");
     let (status, bytes) = send(request).await.map_err(|_| failed())?;
     if status != 200 {
         return Err(bad(
