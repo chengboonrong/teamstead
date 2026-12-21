@@ -108,6 +108,9 @@ jobs:
         if: github.event_name == 'workflow_dispatch'
         run: |
           cargo build --locked --manifest-path rust/app/Cargo.toml
+          # pytest left the Python schema. Migrate to the Rust schema, as CONTRIBUTING.md does,
+          # before the first reset loads the fixtures.
+          rust/app/target/debug/teamstead migrate
           RECORDING_POSTGRES_PORT="$POSTGRES_PORT" sh rust/replay.sh drift
       - name: Stop Postgres
         if: always()
