@@ -173,7 +173,7 @@ async fn client_keys_fetched_per_assertion() -> Test {
         })
         .await;
         assert_eq!(json!(fetched), doc["jwks_uri"]);
-        assert_eq!(outcome(actual), expected);
+        assert_eq!(outcome(actual.map(|_| ())), expected);
     }
     Ok(())
 }
@@ -189,6 +189,76 @@ async fn cimd_document_failures() -> Test {
         assert_eq!(outcome(result.map(|_| ())), expected);
     }
     Ok(())
+}
+
+#[tokio::test]
+async fn client_assertion_works_once_and_expires_within_an_hour() -> Test {
+    use aws_lc_rs::signature::{ECDSA_P256_SHA256_FIXED_SIGNING, EcdsaKeyPair, KeyPair};
+    use base64::{Engine, engine::general_purpose::URL_SAFE_NO_PAD as B64};
+    let rng = aws_lc_rs::rand::SystemRandom::new();
+    let pkcs8 = EcdsaKeyPair::generate_pkcs8(&ECDSA_P256_SHA256_FIXED_SIGNING, &rng)?;
+    let pair = EcdsaKeyPair::from_pkcs8(&ECDSA_P256_SHA256_FIXED_SIGNING, pkcs8.as_ref())?;
+    // An uncompressed point: 0x04, x, y.
+    let (x, y) = pair.public_key().as_ref()[1..].split_at(32);
+    let jwks = json!({"keys": [
+        {"kty": "EC", "crv": "P-256", "kid": "k", "x": B64.encode(x), "y": B64.encode(y)}
+    ]});
+    let (doc, id, _, _) = fixtures()?.cimd;
+    let service = service(settings()?);
+    let sign = |claims: Value| -> std::result::Result<String, aws_lc_rs::error::Unspecified> {
+        let header = json!({"alg": "ES256", "kid": "k"}).to_string();
+        let message = format!("{}.{}", B64.encode(header), B64.encode(claims.to_string()));
+        let signature = pair.sign(&rng, message.as_bytes())?;
+        Ok(format!("{message}.{}", B64.encode(signature)))
+    };
+    let claims = |lifetime: i64| {
+        json!({"iss": id, "sub": id, "aud": "https://issuer.test",
+            "exp": now().timestamp() + lifetime})
+    };
+    let accept = async |token: &str| {
+        let send = async |_| Ok((200, jwks.to_string().into_bytes()));
+        outcome(service.accept_assertion(&id, &doc, token, send).await)
+    };
+    let used = json!([
+        401,
+        "invalid_client",
+        "Client JWT assertion was already used."
+    ]);
+
+    let first = claims(300);
+    let token = sign(first.clone())?;
+    assert_eq!(accept(&token).await, Value::Null);
+    assert_eq!(accept(&token).await, used);
+    // Another valid signature on the same text is still the same assertion.
+    let resigned = sign(first.clone())?;
+    assert_ne!(resigned, token);
+    assert_eq!(accept(&resigned).await, used);
+    let mut second = first;
+    second["jti"] = json!("second");
+    assert_eq!(accept(&sign(second)?).await, Value::Null);
+    assert_eq!(
+        accept(&sign(claims(3700))?).await,
+        json!([
+            401,
+            "invalid_client",
+            "Client JWT assertion must expire within one hour."
+        ])
+    );
+    Ok(())
+}
+
+#[test]
+fn used_assertions_are_kept_until_they_cannot_verify() {
+    let mut used = oidc::UsedAssertions::default();
+    let mut accept = |message, exp, now| used.accept(message, exp, now).is_ok();
+    assert!(accept("a", 1000, 900));
+    // Still inside the 5 seconds allowed after the expiry.
+    assert!(!accept("a", 1000, 1004));
+    // Forgotten later, when `verify` refuses it. The memory is freed.
+    assert!(accept("b", 1100, 1060));
+    assert!(accept("a", 1000, 1060));
+    assert!(accept("hour", 4665, 1060));
+    assert!(!accept("longer", 4666, 1060));
 }
 
 /// The largest document accepted, in bytes.
@@ -242,7 +312,7 @@ async fn oversized_key_sets_are_refused() -> Test {
         let keys = padded(&f.jwks, LIMIT + extra);
         let send = async |_| Ok((200, keys));
         let actual = oidc::verify_assertion(&settings()?, &id, &doc, token, send).await;
-        assert_eq!(outcome(actual), expected);
+        assert_eq!(outcome(actual.map(|_| ())), expected);
     }
     Ok(())
 }

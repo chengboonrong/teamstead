@@ -179,13 +179,42 @@ impl KeySet {
     }
 }
 
-pub(super) async fn verify_assertion(
+/// The longest accepted time to an assertion's expiry, in seconds (ADR-158): one hour, and the
+/// 5 seconds that `verify` allows for a client with a fast clock.
+const ASSERTION_LIFETIME: i64 = 3600 + 5;
+/// `verify` accepts an assertion for 5 seconds after its expiry. Remember it for longer.
+const EXPIRY_MARGIN: i64 = 60;
+
+/// Accepted client assertions and their expiry times (ADR-158).
+#[derive(Default)]
+pub(super) struct UsedAssertions(std::collections::HashMap<String, i64>);
+
+impl UsedAssertions {
+    /// `message` is the signed text. It identifies an assertion without a `jti`, and unlike an
+    /// ECDSA signature it has only one valid form.
+    pub(super) fn accept(&mut self, message: &str, exp: i64, now: i64) -> Result<()> {
+        if exp > now + ASSERTION_LIFETIME {
+            return Err(invalid_client(
+                "Client JWT assertion must expire within one hour.",
+            ));
+        }
+        // ponytail: scans all entries. Add an expiry index if thousands are live at once.
+        self.0.retain(|_, exp| *exp + EXPIRY_MARGIN > now);
+        if self.0.insert(hash(message), exp).is_some() {
+            return Err(invalid_client("Client JWT assertion was already used."));
+        }
+        Ok(())
+    }
+}
+
+/// Returns the signed text and expiry time of a valid assertion.
+pub(super) async fn verify_assertion<'a>(
     settings: &Settings,
     id: &str,
     meta: &Value,
-    token: &str,
+    token: &'a str,
     send: impl AsyncFnOnce(RequestBuilder) -> Result<(u16, Vec<u8>)>,
-) -> Result<()> {
+) -> Result<(&'a str, i64)> {
     let uri = meta["jwks_uri"]
         .as_str()
         .filter(|s| s.starts_with("https://"))
@@ -215,7 +244,7 @@ pub(super) async fn verify_assertion(
     {
         return Err(invalid_client("Client JWT assertion claims mismatch."));
     }
-    Ok(())
+    Ok((jwt.message, seconds(&jwt.claims["exp"]).ok_or(Internal)?))
 }
 
 fn google_error(status: StatusCode, description: &str) -> OAuthError {
@@ -241,6 +270,21 @@ pub(super) struct GoogleIdentity {
 }
 
 impl Service {
+    /// Verifies a client assertion and accepts it only once.
+    pub(super) async fn accept_assertion(
+        &self,
+        id: &str,
+        meta: &Value,
+        token: &str,
+        send: impl AsyncFnOnce(RequestBuilder) -> Result<(u16, Vec<u8>)>,
+    ) -> Result<()> {
+        let (message, exp) = verify_assertion(&self.settings, id, meta, token, send).await?;
+        self.used_assertions
+            .lock()
+            .map_err(|_| Internal)?
+            .accept(message, exp, now().timestamp())
+    }
+
     fn callback(&self) -> String {
         format!("{}/oauth/google/callback", self.settings.public_issuer())
     }

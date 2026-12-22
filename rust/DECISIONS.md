@@ -2854,3 +2854,24 @@ In production only the clients in `OAUTH_CLIENTS` can cause these fetches.
   which protects the memory and leaves room for key sets.
 
 No recorded case changes.
+
+## ADR-158: Accept each client assertion once
+Status: accepted (2026-12-22). Closes the open item on replay protection in ADR-013.
+
+The maintainer asked for this on 2026-12-22, after an OpenHack source scan. A client that uses
+`private_key_jwt` signs an assertion for each token request. The server accepted the same
+assertion until it expired, with no limit on the expiry, so a stolen one could be used again. A
+thief would also need an authorization code or a refresh token. RFC 7523 leaves this protection
+to the server. The Python reference does not have it.
+
+- The server remembers each accepted assertion until it expires and refuses it a second time. It
+  compares the signed text and not the `jti`, because a client may leave out the `jti`. A client
+  must therefore sign a new assertion to retry a request.
+- An assertion must expire within one hour, plus 5 seconds for a client with a fast clock. This
+  limits the memory used.
+- The record is in memory, like the request limits, because one process serves the application. A
+  restart clears it, so an assertion can be used again until it expires, about one hour later at
+  most. A database table would close that gap, but it needs a migration for a small risk.
+
+Both rules depart from the Python reference on purpose. No recorded case changes, because none
+contains an accepted assertion.

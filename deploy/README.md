@@ -83,6 +83,9 @@ client ID. Register that URL with every `redirect_uris` entry the document
 lists. Teamstead rejects the client if the document lists a callback that the
 registry entry does not cover.
 
+A client that authenticates with `private_key_jwt` must sign a new assertion for
+each token request, with an expiry at most one hour ahead.
+
 **Claude Code** has a metadata document. Add this entry to `OAUTH_CLIENTS`:
 
 ```json

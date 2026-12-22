@@ -73,6 +73,7 @@ pub struct Service {
     pub quotas: Option<Quotas>,
     pending: std::sync::Mutex<std::collections::HashMap<String, login::Pending>>,
     google_keys: tokio::sync::Mutex<Option<oidc::KeySet>>,
+    used_assertions: std::sync::Mutex<oidc::UsedAssertions>,
 }
 
 impl Service {
@@ -83,6 +84,7 @@ impl Service {
             quotas: None,
             pending: Default::default(),
             google_keys: Default::default(),
+            used_assertions: Default::default(),
         }
     }
 

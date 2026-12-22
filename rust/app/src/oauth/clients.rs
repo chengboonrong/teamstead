@@ -338,14 +338,8 @@ impl Service {
             "none" => {}
             "private_key_jwt" => {
                 if let Some(token) = assertion {
-                    oidc::verify_assertion(
-                        &self.settings,
-                        &id,
-                        &client.metadata,
-                        token,
-                        oidc::send,
-                    )
-                    .await?;
+                    self.accept_assertion(&id, &client.metadata, token, oidc::send)
+                        .await?;
                 } else if !client.metadata["token_endpoint_auth_methods_supported"]
                     .as_array()
                     .is_some_and(|list| list.iter().any(|v| v == "none"))
