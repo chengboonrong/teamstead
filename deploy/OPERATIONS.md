@@ -117,6 +117,10 @@ and have HR review the ZIP again with the new ID.
    app, restart the gateway and reconcile worker and repeat readiness before
    reopening. Never use `down -v` in production.
 
+Postgres and nginx are pinned by digest, so `pull` never brings in their security fixes. They
+change only when a release updates the pins in `compose.yaml` and `recovery.py`. Check for
+new Postgres 16 and stable nginx releases monthly.
+
 ### Migration failures
 
 Keep ingress closed if `migrate` fails. Read `teamstead_compose logs migrate`.

@@ -14,7 +14,8 @@ x-db: &db
 
 services:
   postgres:
-    image: postgres:16-alpine
+    # deploy/recovery.py uses the same image. Change both together.
+    image: postgres:16.16-alpine@sha256:e7642ac3e515e24afb33f63eb6a21f3326e4c0ae6110129f5ef206ee48502c93
     restart: unless-stopped
     environment:
       POSTGRES_DB: teamstead
@@ -77,7 +78,7 @@ services:
     secrets: [directory]
 
   gateway:
-    image: nginx:stable-alpine
+    image: nginx:1.30.9-alpine@sha256:83cc137be6094da4a311e2882a048eb15d463ff06250f4c05dd611d27468bdce
     networks:
       default:
         ipv4_address: ${NETWORK_GATEWAY_IP:-172.30.247.254}

@@ -190,7 +190,8 @@ def drill(work, archive):
     container, = output([
         "docker", "run", "--rm", "-d", "--network", "none",
         "--tmpfs", "/var/lib/postgresql/data", "-e", "POSTGRES_HOST_AUTH_METHOD=trust",
-        "-e", "POSTGRES_USER=hr_admin", "-e", "POSTGRES_DB=teamstead", "postgres:16-alpine",
+        "-e", "POSTGRES_USER=hr_admin", "-e", "POSTGRES_DB=teamstead",
+        "postgres:16.16-alpine@sha256:e7642ac3e515e24afb33f63eb6a21f3326e4c0ae6110129f5ef206ee48502c93",
     ])
     db = ["docker", "exec", "-i", container]
     try:

@@ -52,6 +52,13 @@ jobs:
           --offline --include-fragments --no-progress
           README.md CONTRIBUTING.md SECURITY.md THIRD_PARTY_NOTICES.md
           'deploy/*.md' docs/architecture.html rust/recording/README.md
+      # The recovery drill must use production's Postgres.
+      - name: Check production image pins
+        run: |
+          for name in postgres nginx; do
+            pin=$(grep -oE "image: $name:[^ ]+@sha256:[0-9a-f]{64}$" deploy/compose.yaml)
+            test "$name" = nginx || grep -qF "\"${pin#image: }\"" deploy/recovery.py
+          done
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           python-version: "3.12"
