@@ -208,7 +208,7 @@ rust/jobs reconcile-deactivations ADR-132
 rust/jobs reconcile-paging ADR-132
 rust/jobs reconcile-partial-page ADR-132
 rust/jobs reconcile-last-hr-admin ADR-132
-. 0001-index ADR-138,ADR-140
+. 0001-index ADR-138,ADR-140,ADR-159
 . 0029-mcp-text-body ADR-138
 . 0030-mcp-json-only-accept ADR-138
 . 0031-mcp-no-accept ADR-138
@@ -262,8 +262,8 @@ rust/jobs reconcile-last-hr-admin ADR-132
 . 0118-token-key-client-without-keys ADR-138
 . 0120-refresh-without-token ADR-138
 . 0131-session ADR-138
-. 0136-index-signed-in ADR-138,ADR-140
-. 0137-index-signed-in-as-hr ADR-138,ADR-140
+. 0136-index-signed-in ADR-138,ADR-140,ADR-159
+. 0137-index-signed-in-as-hr ADR-138,ADR-140,ADR-159
 . 0141-logout-without-cookie ADR-138
 . 0148-balance-year-not-a-number ADR-138
 . 0149-balance-year-null ADR-138

@@ -38,10 +38,11 @@ pub async fn health() -> impl IntoResponse {
 }
 
 pub async fn index(State(state): State<IndexState>, request: Request) -> Response {
-    crate::audit::operation("WEB_ROUTE", "index");
     let Some(token) = session_cookie(request.headers(), &state.session_cookie_name) else {
+        // Anyone on the internet can open this page, so it leaves no audit row (ADR-159).
         return page(None);
     };
+    crate::audit::operation("WEB_ROUTE", "index");
     let ip = client_ip(&request);
     match browser_session(&state.pool, &token, ip.as_deref(), false).await {
         Ok(actor) => page(actor),
@@ -52,12 +53,12 @@ pub async fn index(State(state): State<IndexState>, request: Request) -> Respons
 fn page(actor: Option<Actor>) -> Response {
     let session_block = if let Some(actor) = actor {
         let admin_link = if actor.is_hr_admin {
-            r#"<li><a href="/admin">HR Admin UI</a></li>"#
+            r#"<ul><li><a href="/admin">HR Admin UI</a></li></ul>"#
         } else {
             ""
         };
         format!(
-            r#"<p>Signed in as <strong>{}</strong> ({})</p><ul><li><a href="/payslips/2026-11">Sample Payslip (2026-11)</a></li>{admin_link}</ul><form method="post" action="/logout"><button type="submit">Sign out</button></form>"#,
+            r#"<p>Signed in as <strong>{}</strong> ({})</p>{admin_link}<form method="post" action="/logout"><button type="submit">Sign out</button></form>"#,
             escape(&actor.full_name),
             escape(&actor.work_email)
         )

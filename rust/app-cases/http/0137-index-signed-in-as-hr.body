@@ -10,7 +10,7 @@
 </head>
 <body>
   <h1>Teamstead MCP Connector</h1>
-  <p>Signed in as <strong>Daniel Lim</strong> (hr.admin@acme.test)</p><ul><li><a href="/payslips/2026-11">Sample Payslip (2026-11)</a></li><li><a href="/admin">HR Admin UI</a></li></ul><form method="post" action="/logout"><button type="submit">Sign out</button></form>
+  <p>Signed in as <strong>Daniel Lim</strong> (hr.admin@acme.test)</p><ul><li><a href="/admin">HR Admin UI</a></li></ul><form method="post" action="/logout"><button type="submit">Sign out</button></form>
   <h2>Endpoints</h2>
   <ul>
     <li>MCP endpoint (Streamable HTTP, Bearer JWT): <code>POST /mcp/employee</code></li>

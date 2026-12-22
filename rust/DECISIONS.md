@@ -2875,3 +2875,27 @@ to the server. The Python reference does not have it.
 
 Both rules depart from the Python reference on purpose. No recorded case changes, because none
 contains an accepted assertion.
+
+## ADR-159: Do not audit anonymous visits to the front page
+Status: accepted (2026-12-22)
+
+The maintainer approved this on 2026-12-22, after a trial deployment on the internet. Scanners
+found it within seconds of its certificate being issued, and each visit to `/` added an audit
+row. Nothing limits these visits, and the audit page shows only the newest 100 rows (500 with
+`?limit=500`), so they could push real events off it. The front page also showed every signed-in
+user a fixed link to a sample payslip for 2026-11, which was meant for development.
+
+- A visit to `/` without a session cookie leaves no audit row. The page it returns is the same
+  for everyone and shows no data. Visits with a session, valid or not, are still recorded.
+- The sample payslip link is gone. HR admins keep their link to the admin pages.
+
+Refused requests without a session or token, such as `GET /admin` and `POST /mcp/employee`, still
+leave one row each, without a limit. They are security events, so this decision keeps them.
+
+### Recording approval
+
+The maintainer approved a change to three main cases, which already differed from the Python
+reference (ADR-138, ADR-140):
+
+- 0001-index: no audit row.
+- 0136-index-signed-in and 0137-index-signed-in-as-hr: no sample payslip link.
