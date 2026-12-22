@@ -169,6 +169,11 @@ async fn google_callback_requires_bound_consent_before_code() -> Test {
         for text in ["Synthetic recipient", uri, "Privacy", "Allow", "Deny"] {
             assert!(html.contains(text), "{text}");
         }
+        assert_eq!(
+            html.contains("program on this computer"),
+            flow == "any-port",
+            "{flow}"
+        );
         assert_eq!(usize::try_from(codes().await?)?, issued.len());
         let csrf = html
             .split_once("name=\"csrf_token\" value=\"")

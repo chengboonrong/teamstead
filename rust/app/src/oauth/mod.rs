@@ -30,7 +30,7 @@ use crate::{
     settings::{Integer, Settings},
 };
 pub use login::{Callback, GoogleResult, GoogleStart, Start};
-pub use urls::safe_next;
+pub use urls::{is_loopback, safe_next};
 
 // Measured with the reference uvicorn request stack and nested lists at
 // /register, /token, Google token exchange and the CIMD fetch.

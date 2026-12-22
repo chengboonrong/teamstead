@@ -2815,3 +2815,22 @@ in UTC, and leave dates have no time.
 
 No recorded case changes, because the default texts stay the same. An installation of
 v0.1.0-rc.1 must set `TIME_ZONE` when it upgrades.
+
+## ADR-156: Write the consent page for every deployment
+Status: accepted (2026-12-22)
+
+The maintainer approved this on 2026-12-22. The consent page told every employee to "Use
+synthetic data only. Real data requires written IT and DPO clearance." That is a rollout rule
+for operators, and employees cannot act on it. The page also treated a loopback callback like a
+hosted one, although any program on the computer can open a loopback port and name an approved
+client. The MCP specification (2025-11-25) says that servers should show an additional warning
+for such callbacks.
+
+- The page no longer states the data rule. Operators have the checks under
+  [Before using employee data](../deploy/OPERATIONS.md#before-using-employee-data).
+- For a loopback callback only, the page adds: "This gives access to a program on this computer,
+  and Teamstead cannot check which one. Choose Allow only if you just started this sign-in
+  yourself."
+
+A consent already given stays valid, because it covers the client's registration and not the
+text of the page. No recorded case changes, because none contains this page.

@@ -27,6 +27,13 @@ use serde_json::{Value, json};
 use std::sync::Arc;
 
 type App = Arc<Service>;
+
+// Any program on the computer can open a loopback port and name an approved client.
+const LOCAL_CALLBACK: &str = "\
+<p><strong>This gives access to a program on this computer, and Teamstead cannot check which one.
+Choose Allow only if you just started this sign-in yourself.</strong></p>
+";
+
 pub fn router<S: Clone + Send + Sync + 'static>(service: Service) -> Router<S> {
     let routes = [
         ("/.well-known/oauth-protected-resource", get(protected)),
@@ -300,6 +307,11 @@ async fn callback(State(s): State<App>, request: Request) -> Result<Response> {
                 recipient = html_escape(&recipient),
                 client_id = html_escape(&client_id),
                 redirect = html_escape(&redirect),
+                local = if is_loopback(&redirect) {
+                    LOCAL_CALLBACK
+                } else {
+                    ""
+                },
                 scope = html_escape(&scope),
                 csrf = csrf
             )),

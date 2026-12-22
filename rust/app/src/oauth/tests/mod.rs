@@ -103,6 +103,20 @@ fn backslash_redirect_is_never_loopback() -> Test {
     Ok(())
 }
 #[test]
+fn loopback_callbacks_get_the_consent_warning() {
+    for uri in [
+        "http://localhost:53712/callback",
+        "http://127.0.0.1/cb",
+        "http://[::1]:8080/cb",
+        "HTTP://LOCALHOST/cb",
+    ] {
+        assert!(is_loopback(uri), "{uri}");
+    }
+    for uri in ["https://client.test/cb", "http://localhost@evil.example/cb"] {
+        assert!(!is_loopback(uri), "{uri}");
+    }
+}
+#[test]
 fn public_address_guard() -> Test {
     for (ip, expected) in fixtures()?.addresses {
         assert_eq!(urls::public(ip), expected, "{ip}")
