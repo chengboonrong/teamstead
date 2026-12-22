@@ -64,8 +64,10 @@ both targets and verify that old credentials fail.
 
 ## Before reopening a recovered service
 
-1. Keep ingress, app and jobs stopped. Confirm the clean, encrypted destination, role setup
-   and deployment version. Restore the verified dump and its matching storage tree together.
+1. Keep ingress, app and jobs stopped. Before decrypting the archive, compare its SHA-256 with
+   the protected register and stop if they differ. Anyone with the public encryption key can
+   make an archive that decrypts and passes `verify`. Confirm the clean, encrypted destination,
+   role setup and deployment version. Restore the verified dump and its matching storage tree together.
    Keep the stopped app container for its volume and run only Postgres. With the restored
    project's environment loaded and space in `TMPDIR` for a second copy of storage, run
    the following on the recovery host before changing any rows.
