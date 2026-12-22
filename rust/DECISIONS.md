@@ -2899,3 +2899,19 @@ reference (ADR-138, ADR-140):
 
 - 0001-index: no audit row.
 - 0136-index-signed-in and 0137-index-signed-in-as-hr: no sample payslip link.
+
+## ADR-160: Limit the work of a payslip ZIP upload
+Status: accepted (2026-12-22)
+
+The maintainer approved this on 2026-12-22, after an OpenHack source scan. The import limits a
+file to 10 MiB and an archive to 100 MiB, but it counts the sizes that the archive states. The
+reader, like CPython's `zipfile`, went on inflating a file past its stated size, up to 1 GiB. It
+also let up to 1,000 entries name the same stored file and inflated it for each one. A small
+archive could therefore keep a server thread busy for a long time. Only an HR admin can upload one.
+
+- The reader inflates a file at most 64 KiB past its stated size. It still keeps only the stated
+  size and checks its CRC. Damage beyond the inflated part is no longer refused.
+- At most one entry can be read from a stored file. Reading any other is refused like other
+  overlapping entries, with a 500.
+
+Both depart from the Python reference on purpose. No recorded case changes.

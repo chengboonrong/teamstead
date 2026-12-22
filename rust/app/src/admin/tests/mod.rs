@@ -310,3 +310,72 @@ fn zip_uploads_match_python() {
     let names: Vec<&str> = differences.iter().map(|(n, _)| n.as_str()).collect();
     assert_eq!(names, ZIP_KNOWN_DIFFERENCES, "{differences:?}");
 }
+
+/// An archive of deflated entries, all described as `size` bytes with the CRC of `crc_of`.
+/// Each entry of `offsets` lists the one local file again at that offset.
+fn deflated_zip(deflated: &[u8], size: u32, crc_of: &[u8], offsets: &[u32]) -> Vec<u8> {
+    let name = b"emp-alice.pdf";
+    // Version, flags, method, time, date, CRC, sizes and name length: the same in both headers.
+    let mut common = vec![20, 0, 0, 0, 8, 0, 0, 0, 0, 0];
+    common.extend(crc32fast::hash(crc_of).to_le_bytes());
+    common.extend((deflated.len() as u32).to_le_bytes());
+    common.extend(size.to_le_bytes());
+    common.extend((name.len() as u16).to_le_bytes());
+    let mut zip = [b"PK\x03\x04", &common[..], &[0; 2], name, deflated].concat();
+    let start = zip.len() as u32;
+    for offset in offsets {
+        zip.extend([b"PK\x01\x02\x14\x00", &common[..], &[0; 12]].concat());
+        zip.extend(offset.to_le_bytes());
+        zip.extend(name);
+    }
+    let (count, length) = (
+        (offsets.len() as u16).to_le_bytes(),
+        zip.len() as u32 - start,
+    );
+    zip.extend([b"PK\x05\x06\0\0\0\0", &count[..], &count[..]].concat());
+    zip.extend([length.to_le_bytes(), start.to_le_bytes()].concat());
+    zip.extend([0, 0]);
+    zip
+}
+
+fn deflate(data: &[u8]) -> Vec<u8> {
+    let mut out = Vec::with_capacity(data.len() + 1024);
+    flate2::Compress::new(flate2::Compression::fast(), false)
+        .compress_vec(data, &mut out, flate2::FlushCompress::Sync)
+        .expect("deflate");
+    out
+}
+
+#[test]
+fn zip_entry_is_not_inflated_past_its_stated_size() {
+    let mut data = b"%PDF-".to_vec();
+    data.resize(1 << 20, 0);
+    // Inflating to the end reaches an invalid block and fails.
+    let mut stream = deflate(&data);
+    stream.push(0b111);
+    let scan = |size: usize| {
+        zip_import::scan(&deflated_zip(&stream, size as u32, &data[..size], &[0]))
+            .map(|scanned| scanned.entries[0].data.len())
+    };
+    assert_eq!(scan(5), Ok(5));
+    assert!(matches!(scan(data.len()), Err(ZipError::Crash(_))));
+}
+
+#[test]
+fn zip_entries_cannot_share_one_file() {
+    let pdf = b"%PDF-1.4";
+    let mut stream = deflate(pdf);
+    // An empty final block.
+    stream.extend([1, 0, 0, 0xff, 0xff]);
+    let scan = |offsets: &[u32]| {
+        zip_import::scan(&deflated_zip(&stream, pdf.len() as u32, pdf, offsets))
+            .map(|scanned| scanned.entries.len())
+    };
+    assert_eq!(scan(&[0]), Ok(1));
+    assert_eq!(
+        scan(&[0, 0]),
+        Err(ZipError::Crash(
+            "BadZipFile: Overlapped entries (possible zip bomb)".into()
+        ))
+    );
+}

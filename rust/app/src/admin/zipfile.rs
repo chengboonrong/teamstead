@@ -314,7 +314,8 @@ impl<'a> ZipFile<'a> {
             ));
         }
         let start = name_at + fname.len() as i128 + extra_len as i128;
-        if start + i128::from(info.compress_size) > info.end_offset && info.end_offset != pos {
+        // CPython lets entries share one local file. Each would inflate it again (ADR-160).
+        if start + i128::from(info.compress_size) > info.end_offset {
             return Err(Error::Crash(
                 "BadZipFile: Overlapped entries (possible zip bomb)",
             ));
@@ -353,6 +354,8 @@ fn cap(n: u64) -> usize {
 
 /// One `decompressobj(-15).decompress(data, MAX_N)` call, then `data[:file_size]`. Returns
 /// the kept output and whether the read ended (stream end, output cap, or all input read).
+/// Unlike CPython, it stops once the output passes `file_size`, because the import's size
+/// limits count the stated sizes (ADR-160).
 fn inflate(input: &[u8], file_size: u64, short: bool) -> Result<(Vec<u8>, bool), Error> {
     use flate2::{Decompress, FlushDecompress, Status};
     // flate2 runs on zlib-rs, which rejects every malformed stream as zlib does.
@@ -371,7 +374,7 @@ fn inflate(input: &[u8], file_size: u64, short: bool) -> Result<(Vec<u8>, bool),
         rest = &rest[consumed..];
         let want = cap(file_size).saturating_sub(kept.len()).min(produced);
         kept.extend_from_slice(&buf[..want]);
-        if status == Status::StreamEnd || z.total_out() >= MAX_N {
+        if status == Status::StreamEnd || z.total_out() > file_size || z.total_out() >= MAX_N {
             return Ok((kept, true));
         }
         if consumed == 0 && produced == 0 {
