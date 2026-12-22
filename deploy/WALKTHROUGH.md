@@ -7,7 +7,7 @@ section and report the step number privately to the operator.
 
 ## Before you start
 
-IT creates six Workspace test accounts and gives each tester one. HR enters these IDs and names exactly, with the addresses from IT. Notices arrive in the testers' own mailboxes.
+IT creates six Workspace test accounts and gives each tester one. HR enters these IDs and names exactly, with the addresses from IT. Notices arrive in the testers' own mailboxes. Their subjects start with the text quoted below, and dates or a request ID may follow.
 
 | Tester | Employee ID | Name | Department | Manager |
 |---|---|---|---|---|
@@ -112,5 +112,5 @@ During provisioning, OPS creates HR1 once as the [first admin](OPERATIONS.md#fir
 
 | Step | Who | Do | Expect |
 |---|---|---|---|
-| 8.1 | HR1 | Open `/admin/audit?limit=500`. | Every write above with its actor, including `bootstrap_hr_admin`, `admin_import_balances_csv`, `admin_bulk_upload_payslips`, `decide_no_manager_request`, `admin_correct_approved_leave`, `admin_cancel_leave_request` and `set_employee_status`. |
+| 8.1 | HR1 | Open `/admin/audit?limit=500`. | Every write above, including `bootstrap_hr_admin`, `load_payroll_roster`, `admin_import_balances_csv`, `admin_bulk_upload_payslips`, `decide_no_manager_request`, `admin_correct_approved_leave`, `admin_cancel_leave_request` and `set_employee_status`. Each names its actor, except the rows that OPS wrote with SQL. Sign-in starts and the hourly Directory check have no actor either. |
 | 8.2 | HR1, PAY | Record the date, image digest, results and any issues privately. | HR and payroll have checked each result. Resolve failures before completing the [production checklist](OPERATIONS.md#before-using-employee-data). |

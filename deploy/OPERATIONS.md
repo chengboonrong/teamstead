@@ -87,6 +87,8 @@ teamstead_compose exec -T postgres psql -X -qAt -1 -U hr_admin -d teamstead -v O
       INSERT INTO batch (period) VALUES ((SELECT DISTINCT period_id FROM incoming));
       INSERT INTO payroll_roster (roster_id, employee_id, period_id, sha256)
         SELECT id, employee_id, period_id, decode(sha256, 'hex') FROM batch CROSS JOIN incoming;
+      INSERT INTO audit_log (source, action_name, target_record_id, outcome)
+        SELECT 'SYSTEM', 'load_payroll_roster', id || ' ' || period, 'OK' FROM batch;
       SELECT id FROM batch" < "${ROSTER_CSV:?}"
 ```
 
