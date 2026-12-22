@@ -61,8 +61,9 @@ because local clients listen on whichever port is free (RFC 8252). Wildcards and
 fragments are rejected.
 For a static client, provision its matching `oauth_clients` row and authentication
 method separately before testing. For a client ID metadata document, list the
-exact document URL as the ID. The registry must cover every registered or cached
-callback. Production disables dynamic registration.
+exact document URL as the ID. The document and the client's key set can be up to
+64 KB each. The registry must cover every registered or cached callback.
+Production disables dynamic registration.
 
 After editing the registry, load the new environment and run
 `teamstead_compose up -d --force-recreate app`. Changing the recipient name or

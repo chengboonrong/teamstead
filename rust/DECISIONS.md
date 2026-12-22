@@ -2834,3 +2834,23 @@ for such callbacks.
 
 A consent already given stays valid, because it covers the client's registration and not the
 text of the page. No recorded case changes, because none contains this page.
+
+## ADR-157: Stop reading OAuth documents at 64 KB
+Status: accepted (2026-12-22)
+
+The maintainer approved this on 2026-12-22, after an OpenHack source scan. The server fetches a
+client's metadata document and signing keys from the client's own host. It read each response
+to the end first, so a huge one could fill the memory. The 64 KB limit on the metadata document
+was checked only afterwards, and the key set had no limit. The Python reference does the same.
+In production only the clients in `OAUTH_CLIENTS` can cause these fetches.
+
+- Every fetch in the OAuth code now stops once it has read more than 64 KB. This includes
+  Google's token and key responses, which use the same function.
+- A longer metadata document gets the same error as before. A longer key set now fails the
+  client's authentication, and a longer Google response fails the sign-in. Both depart from the
+  Python reference on purpose.
+- The client metadata draft (draft-ietf-oauth-client-id-metadata-document-03, section 10.11)
+  asks servers to stop at a limit and recommends 5 KB. The limit stays at the reference's 64 KB,
+  which protects the memory and leaves room for key sets.
+
+No recorded case changes.

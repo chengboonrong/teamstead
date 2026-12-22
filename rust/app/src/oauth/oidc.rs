@@ -20,12 +20,22 @@ pub(super) fn http(seconds: u64) -> Result<Client> {
     client(seconds).build().map_err(|_| Internal)
 }
 
+/// Whether a body is over 64 KB, the most accepted from a client's host or Google (ADR-157).
+pub(super) fn oversized(body: &[u8]) -> bool {
+    body.len() > 64 * 1024
+}
+
+/// Stops reading once the body is oversized, so that it cannot fill the memory. The caller must
+/// refuse an oversized body, because it may be cut off and still parse.
 pub(super) async fn send(builder: RequestBuilder) -> Result<(u16, Vec<u8>)> {
-    let resp = builder.send().await.map_err(|_| Internal)?;
-    Ok((
-        resp.status().as_u16(),
-        resp.bytes().await.map_err(|_| Internal)?.to_vec(),
-    ))
+    let mut resp = builder.send().await.map_err(|_| Internal)?;
+    let mut body = Vec::new();
+    while !oversized(&body)
+        && let Some(chunk) = resp.chunk().await.map_err(|_| Internal)?
+    {
+        body.extend_from_slice(&chunk);
+    }
+    Ok((resp.status().as_u16(), body))
 }
 
 fn object(raw: &[u8]) -> Option<Value> {
@@ -132,8 +142,12 @@ impl KeySet {
     }
 
     /// PyJWKClient: undecodable JSON raises (500); a reply with no usable key is a
-    /// verification failure (`None`) and never replaces the cached set.
+    /// verification failure (`None`) and never replaces the cached set. An oversized reply
+    /// counts as one with no usable key.
     fn parse(bytes: &[u8]) -> Result<Option<Self>> {
+        if oversized(bytes) {
+            return Ok(None);
+        }
         pyjson::loads(bytes, JSON_DEPTH).map_err(|_| Internal)?;
         let keys: Vec<_> = object(bytes)
             .and_then(|doc| {
@@ -281,6 +295,9 @@ impl Service {
         let (status, bytes) = send(request).await.map_err(|_| failed())?;
         if status != 200 {
             return Err(unauthorized("Google rejected the authorization code."));
+        }
+        if oversized(&bytes) {
+            return Err(failed());
         }
         let data = pyjson::loads(&bytes, JSON_DEPTH).map_err(|_| Internal)?;
         let _ = data.items().ok_or(Internal)?;

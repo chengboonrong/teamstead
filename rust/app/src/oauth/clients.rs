@@ -203,7 +203,7 @@ pub(super) async fn fetch_metadata(
             format!("Client metadata document returned HTTP {status}."),
         ));
     }
-    if bytes.len() > 65536 {
+    if oidc::oversized(&bytes) {
         return Err(bad(
             "invalid_client",
             "Client metadata document exceeds size limit.",

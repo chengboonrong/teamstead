@@ -191,6 +191,84 @@ async fn cimd_document_failures() -> Test {
     Ok(())
 }
 
+/// The largest document accepted, in bytes.
+const LIMIT: usize = 65536;
+
+/// The document, padded so that it still parses.
+fn padded(document: &Value, size: usize) -> Vec<u8> {
+    let mut bytes = document.to_string().into_bytes();
+    bytes.resize(size, b' ');
+    bytes
+}
+
+/// Serves a Google token response of the size named in the path.
+async fn sized_responses() -> std::io::Result<String> {
+    use axum::{Router, extract::Path, routing::any};
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await?;
+    let url = format!("http://{}", listener.local_addr()?);
+    let response = any(|Path(size): Path<usize>| async move {
+        padded(&json!({"id_token": "not a token"}), size)
+    });
+    let router = Router::new().route("/{size}", response);
+    tokio::spawn(async move { axum::serve(listener, router).await });
+    Ok(url)
+}
+
+#[tokio::test]
+async fn oversized_documents_are_not_read_to_the_end() -> Test {
+    let url = sized_responses().await?;
+    let read = async |size: usize| {
+        let request = oidc::http(5)?.get(format!("{url}/{size}"));
+        oidc::send(request).await.map(|(_, body)| body.len())
+    };
+    assert_eq!(read(LIMIT).await.map_err(|e| format!("{e:?}"))?, LIMIT);
+    let cut = read(64 * LIMIT).await.map_err(|e| format!("{e:?}"))?;
+    assert!((LIMIT + 1..16 * LIMIT).contains(&cut), "{cut}");
+    Ok(())
+}
+
+#[tokio::test]
+async fn oversized_key_sets_are_refused() -> Test {
+    let f = fixtures()?;
+    let (doc, id, _, _) = f.cimd;
+    let valid = f.assertions.iter().find(|(_, expected)| expected.is_null());
+    let (token, _) = valid.ok_or("no valid assertion")?;
+    let refused = json!([
+        401,
+        "invalid_client",
+        "Client JWT assertion verification failed."
+    ]);
+    for (extra, expected) in [(0, Value::Null), (1, refused)] {
+        let keys = padded(&f.jwks, LIMIT + extra);
+        let send = async |_| Ok((200, keys));
+        let actual = oidc::verify_assertion(&settings()?, &id, &doc, token, send).await;
+        assert_eq!(outcome(actual), expected);
+    }
+    Ok(())
+}
+
+#[tokio::test]
+async fn oversized_google_token_responses_are_refused() -> Test {
+    let url = sized_responses().await?;
+    for (extra, expected) in [
+        (
+            0,
+            json!([401, "access_denied", "Google ID token verification failed."]),
+        ),
+        (
+            1,
+            json!([502, "access_denied", "Google token exchange failed."]),
+        ),
+    ] {
+        let mut s = settings()?;
+        s.google_client_secret = "secret".into();
+        s.google_token_endpoint = format!("{url}/{}", LIMIT + extra);
+        let actual = service(s).verify_callback("code", "nonce").await;
+        assert_eq!(outcome(actual.map(|identity| identity.email)), expected);
+    }
+    Ok(())
+}
+
 #[test]
 fn registry_entry_covers_the_callbacks_of_a_client() -> Test {
     let mut s = settings()?;
