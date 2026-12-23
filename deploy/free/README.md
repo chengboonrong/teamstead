@@ -33,9 +33,9 @@ Set up a free trial of Teamstead on this computer with me.
 My domain: <a spare domain you own, not your company's>
 Talk to me in: <your language>
 
-Clone https://github.com/chengboonrong/teamstead, check out its newest release tag and read
-deploy/free/README.md. Follow its "Steps" in order, one at a time: do the step, run its check, tell
-me the result, then go on. Its "Notes for the agent" are for you.
+Clone https://github.com/chengboonrong/teamstead, check out its latest release (a tag without "-rc")
+and read deploy/free/README.md. Follow its "Steps" in order, one at a time: do the step, run its
+check, tell me the result, then go on. Its "Notes for the agent" are for you.
 
 Rules:
 - Free plans only. If a page asks for a card or a payment, stop and tell me.
@@ -63,7 +63,7 @@ If you have the code already, run only the last line. If Docker is missing, inst
 
 ```sh
 git clone https://github.com/chengboonrong/teamstead && cd teamstead
-git checkout "$(git describe --tags --abbrev=0)"
+git checkout "$(git describe --tags --abbrev=0 --exclude '*-rc*')"
 docker info --format 'Docker {{.ServerVersion}}' && docker compose version && jq --version && python3 --version
 ```
 
