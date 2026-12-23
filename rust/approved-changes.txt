@@ -213,7 +213,6 @@ rust/jobs reconcile-last-hr-admin ADR-132
 . 0030-mcp-json-only-accept ADR-138
 . 0031-mcp-no-accept ADR-138
 . 0032-mcp-body-not-json ADR-138
-. 0033-unsupported-protocol-version ADR-138
 . 0041-unknown-tool ADR-138
 . 0049-register-body-not-json ADR-138
 . 0050-register-body-not-object ADR-138

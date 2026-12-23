@@ -26,16 +26,18 @@ const VERSIONS: [&str; 4] = ["2024-11-05", "2025-03-26", "2025-06-18", "2025-11-
 
 pub enum Reply {
     Http(u16, String),
+    Versions(String),
     Event(String),
     Invoke { id: String, tool: Tool },
 }
 
+fn error_body(code: i32, message: &str) -> String {
+    object!({"jsonrpc":"2.0","id":"server-error","error":{"code":code,"message":message}})
+        .to_string()
+}
+
 pub fn error(status: u16, code: i32, message: &str) -> Reply {
-    Reply::Http(
-        status,
-        object!({"jsonrpc":"2.0","id":"server-error","error":{"code":code,"message":message}})
-            .to_string(),
-    )
+    Reply::Http(status, error_body(code, message))
 }
 
 fn event(id: &str, field: &str, body: &str) -> Reply {
@@ -104,14 +106,13 @@ pub fn post(bytes: &[u8], protocol: Option<&str>, zone: &str) -> Reply {
         && let Some(version) = protocol
         && !VERSIONS.contains(&version)
     {
-        return error(
-            400,
+        return Reply::Versions(error_body(
             -32600,
             &format!(
                 "Bad Request: Unsupported protocol version: {version}. Supported versions: {}",
                 VERSIONS.join(", ")
             ),
-        );
+        ));
     }
     let Some(id) = id else {
         return Reply::Http(202, String::new());
@@ -275,6 +276,7 @@ mod tests {
             let got = match post(data.as_bytes(), None, DEFAULT_TIME_ZONE) {
                 Reply::Event(s) => (200, s),
                 Reply::Http(code, s) => (code, s),
+                Reply::Versions(s) => (400, s),
                 Reply::Invoke { .. } => (0, String::new()),
             };
             assert_eq!(got, (status, body), "{prefix} {n}");
@@ -322,6 +324,7 @@ mod tests {
             let got = match post(&serde_json::to_vec(&msg)?, None, DEFAULT_TIME_ZONE) {
                 Reply::Event(s) => (200, s),
                 Reply::Http(code, s) => (code, s),
+                Reply::Versions(s) => (400, s),
                 Reply::Invoke { .. } => (0, String::new()),
             };
             assert_eq!(got, (status, body), "{msg}");

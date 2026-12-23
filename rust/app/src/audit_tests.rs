@@ -71,6 +71,8 @@ async fn each_handled_operation_has_one_sanitized_audit_event()
         get("/.well-known/oauth-authorization-server"),
         get("/not-a-route"),
         rpc(r#"{"jsonrpc":"2.0","id":1,"method":"resources/list"}"#),
+        rpc(r#"{"jsonrpc":"2.0","id":1,"method":"server/discover"}"#)
+            .header("mcp-protocol-version", "2026-07-28"),
     ] {
         request.send().await?.bytes().await?;
     }

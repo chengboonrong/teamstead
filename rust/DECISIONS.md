@@ -2938,3 +2938,21 @@ Six main cases get the page instead of the JSON. All of them already differed fr
 reference (ADR-125, ADR-133, ADR-138): 0239-payslip-expired-session, 0257-document-upload-again,
 queue-b-cancel-stale-confirm, queue-d-forged-decide-preview, trap-185-get-payslips and
 trap-202-post-leave.
+
+## ADR-162: Do not audit answers about protocol versions
+Status: accepted (2026-12-23)
+
+The maintainer approved this on 2026-12-23. Claude Code 2.1.355 asks for MCP 2026-07-28 first. When
+the server answers with the versions it supports, it goes on with `initialize`. Each answer left a
+row `mcp_parse VALIDATION_ERROR`, and Claude and ChatGPT left the same row. In the walkthrough there
+were 46 of them beside 50 tool calls. They look like failures and push real events off the audit
+page (ADR-159).
+
+- An answer that only names the supported versions leaves no audit row. Like the protocol-only
+  exchanges that ADR-138 excludes, it runs no operation.
+- Malformed messages and refused tokens still leave one row each.
+
+### Recording approval
+
+- 0033-unsupported-protocol-version: no audit row. The case equals the Python reference again, so
+  it is no longer in [approved-changes.txt](approved-changes.txt).

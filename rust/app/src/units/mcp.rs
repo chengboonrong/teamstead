@@ -257,6 +257,16 @@ async fn handle(State(state): State<Arc<Endpoint>>, request: Request) -> Respons
             let code = StatusCode::from_u16(status).unwrap_or(StatusCode::INTERNAL_SERVER_ERROR);
             return (code, [(header::CONTENT_TYPE, "application/json")], body).into_response();
         }
+        // A client asks for a newer version first, then uses one that this answer names. That
+        // is not a failed operation, so it is not audited (ADR-162).
+        Reply::Versions(body) => {
+            return (
+                StatusCode::BAD_REQUEST,
+                [(header::CONTENT_TYPE, "application/json")],
+                body,
+            )
+                .into_response();
+        }
         Reply::Event(frame) => Body::from(frame),
         Reply::Invoke { id, tool } => {
             let call = tokio::spawn(async move {
