@@ -1,0 +1,157 @@
+/* The one stylesheet for every page people open (ADR-164). */
+:root {
+  color-scheme: light;
+  --ink: #18221e;
+  --soft: #51605a;
+  --line: #d5ddd9;
+  --panel: #f3f6f4;
+  --accent: #1c654a;
+  --accent-down: #144a36;
+  --danger: #a3281c;
+  --danger-down: #7d1c13;
+}
+* { box-sizing: border-box; }
+::selection { background: #cfe5da; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+body {
+  margin: 0;
+  color: var(--ink);
+  background: #fff;
+  font: 16px/1.5 system-ui, sans-serif;
+  accent-color: var(--accent);
+  caret-color: var(--accent);
+}
+main { max-width: 44rem; margin: 0 auto; padding: 24px 16px 64px; }
+.wide main { max-width: 80rem; }
+h1 { margin: 0 0 16px; font-size: 1.625rem; line-height: 1.25; text-wrap: balance; }
+h2 { margin: 32px 0 8px; font-size: 1.1875rem; line-height: 1.3; }
+h3 { margin: 0; font-size: 1rem; }
+p, ul, dl, pre { margin: 0 0 16px; }
+main p, main li { max-width: 72ch; }
+main p, main li, dd, h1, h2 { overflow-wrap: anywhere; }
+a { color: var(--accent); text-underline-offset: 3px; }
+a:hover { color: var(--accent-down); }
+code, pre { font: 0.875em/1.5 ui-monospace, monospace; overflow-wrap: anywhere; }
+pre { padding: 8px 12px; background: #fff; border: 1px solid var(--line); border-radius: 6px; white-space: pre-wrap; }
+dl { display: grid; grid-template-columns: max-content 1fr; gap: 8px 24px; }
+dt { color: var(--soft); }
+dt::first-letter { text-transform: uppercase; }
+dd { margin: 0; }
+
+/* Top of the page */
+header { border-bottom: 1px solid var(--line); background: var(--panel); }
+.brand { max-width: 44rem; margin: 0 auto; padding: 12px 16px; font-weight: 700; }
+.wide .brand { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 24px; max-width: 80rem; padding-bottom: 4px; }
+.brand span { margin-left: auto; color: var(--soft); font-size: 0.875rem; font-weight: 400; overflow-wrap: anywhere; }
+header nav { display: flex; flex-wrap: wrap; gap: 0 20px; max-width: 80rem; margin: 0 auto; padding: 0 16px; }
+header nav a { padding: 8px 0; border-bottom: 3px solid transparent; font-size: 0.9375rem; text-decoration: none; }
+header nav a:hover { border-color: #7d8b85; }
+header nav [aria-current] { border-color: var(--accent); color: var(--ink); font-weight: 600; }
+
+/* Forms: the label stands above its field, and the button lines up with the fields. */
+form { margin: 0; }
+form + p { margin: 20px 0 0; }
+.fields { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 16px; }
+label { display: block; font-size: 0.875rem; font-weight: 600; }
+.fields label { flex: 1 1 11rem; max-width: 20rem; }
+.fields label.check { flex: none; max-width: none; padding: 8px 0; font-weight: 400; }
+input, select, button { font: inherit; }
+input:not([type="checkbox"]), select {
+  display: block;
+  width: 100%;
+  min-height: 38px;
+  margin-top: 4px;
+  padding: 6px 10px;
+  color: var(--ink);
+  background: #fff;
+  border: 1px solid #7d8b85;
+  border-radius: 6px;
+  font-size: 1rem;
+  font-weight: 400;
+}
+input[type="file"] { padding: 4px; border-style: dashed; }
+input + p { margin-top: 8px; }
+::file-selector-button {
+  margin-right: 12px;
+  padding: 3px 12px;
+  color: var(--accent);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+input[type="checkbox"] { width: 18px; height: 18px; margin: 0 8px 0 0; vertical-align: -3px; }
+::placeholder { color: #66736d; opacity: 1; }
+button {
+  min-height: 38px;
+  padding: 6px 16px;
+  color: #fff;
+  background: var(--accent);
+  border: 1px solid var(--accent);
+  border-radius: 6px;
+  font-weight: 600;
+  cursor: pointer;
+}
+button:hover { background: var(--accent-down); }
+button.quiet { color: var(--accent); background: #fff; border-color: #7d8b85; }
+button.quiet:hover { color: var(--accent-down); background: var(--panel); }
+button.danger { background: var(--danger); border-color: var(--danger); }
+button.danger:hover { background: var(--danger-down); }
+.choices { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; margin-top: 24px; }
+
+/* A form or a summary that belongs together */
+.card { margin: 0 0 24px; padding: 16px 20px 20px; background: var(--panel); border-radius: 8px; }
+.card > h2:first-child { margin-top: 0; }
+[role="alert"], [role="status"] { padding: 12px 16px; border: 1px solid; border-radius: 6px; }
+[role="alert"] { color: var(--danger-down); background: #fdf1ef; }
+[role="status"] { color: var(--accent-down); background: #e9f4ee; }
+
+/* Tables scroll inside their own box, so the page never gets wider than a phone. */
+.scroll { overflow-x: auto; margin: 0 0 24px; }
+table { width: 100%; border-collapse: collapse; background: #fff; font-size: 0.875rem; font-variant-numeric: tabular-nums; }
+th, td { padding: 9px 12px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+thead th { color: var(--soft); border-color: #7d8b85; font-weight: 600; white-space: nowrap; }
+tbody tr:hover { background: var(--panel); }
+/* The button's text stands on the row's first line. */
+td > button { min-height: 32px; margin: -5px 0; padding: 3px 12px; font-size: 0.875rem; }
+.id { min-width: 9rem; color: var(--soft); font-size: 0.75rem; overflow-wrap: anywhere; }
+/* Wide enough to break a range only between its dates. */
+.when { min-width: 8rem; }
+.pager { display: flex; gap: 24px; margin: 0 0 24px; }
+
+/* A row's forms open over the page, so the table keeps its shape. */
+[popover] {
+  width: min(36rem, calc(100vw - 32px));
+  max-height: calc(100vh - 48px);
+  padding: 20px 24px 24px;
+  overflow: auto;
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  box-shadow: 0 16px 48px rgb(24 34 30 / 0.22);
+  font-size: 1rem;
+}
+[popover]::backdrop { background: rgb(24 34 30 / 0.4); }
+[popover] .title { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
+[popover] h2 { margin: 4px 0 0; }
+[popover] form { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--line); }
+[popover] form p { margin: 4px 0 0; color: var(--soft); font-size: 0.875rem; }
+[popover] .fields { margin-top: 12px; }
+
+/* Fingers need larger targets, and iOS zooms into a field below 16px. */
+@media (pointer: coarse) {
+  input:not([type="checkbox"]), select, button, td > button { min-height: 44px; }
+  input[type="checkbox"] { width: 24px; height: 24px; vertical-align: -6px; }
+  header nav a, .pager a { padding: 11px 0 8px; }
+}
+@media (max-width: 36rem) {
+  .brand form { margin-left: auto; }
+  .brand span { order: 1; flex-basis: 100%; margin: 0; }
+  .fields label { flex-basis: 100%; max-width: none; }
+  .fields > button, .choices button { width: 100%; }
+  /* A row's button stays in view while its table scrolls sideways. */
+  td:has(> button) { position: sticky; right: 0; background: #fff; box-shadow: -8px 0 8px -4px #fff; }
+}

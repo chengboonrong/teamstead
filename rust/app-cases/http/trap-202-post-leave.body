@@ -4,14 +4,14 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Access denied. — Teamstead</title>
-  <style>
-    body { font-family: system-ui, sans-serif; max-width: 760px; margin: 32px auto; padding: 0 16px; line-height: 1.5; }
-    h1 { font-size: 1.4em; }
-  </style>
+  <link rel="stylesheet" href="/style.css" />
 </head>
-<body>
-  <h1>Access denied.</h1>
-  <p>Open the <a href="/">start page</a> to see who is signed in, or to sign in again.
+<body class="">
+<header><div class="brand">Teamstead</div></header>
+<main>
+<h1>Access denied.</h1>
+<p>Open the <a href="/">start page</a> to see who is signed in, or to sign in again.
   If this account should have access, ask HR.</p>
+</main>
 </body>
 </html>

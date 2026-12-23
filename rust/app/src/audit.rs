@@ -150,6 +150,7 @@ pub fn target<'a>(action: &str, raw: Option<&'a str>) -> Option<&'a str> {
     let valid = match action {
         "view_document_upload"
         | "upload_leave_document"
+        | "admin_open_leave_document"
         | "submit_leave_request"
         | "cancel_leave_request"
         | "approve_leave_request"

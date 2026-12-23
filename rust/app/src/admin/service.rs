@@ -11,9 +11,10 @@ use crate::domain::DomainError::{self, Forbidden, Validation};
 use crate::domain::service::{
     audit_standalone, authenticate_actor, insert_audit, lock_employee_change, revoke_credentials,
 };
-use crate::domain::{Actor, leave::Period, parse};
+use crate::domain::{Actor, documents::detect_allowed_document_type, leave::Period, parse};
 use crate::notifications::Notifier;
 use crate::pycompat::{text, values};
+use crate::storage::LocalPrivateStorage;
 use chrono::{DateTime, NaiveDate, Utc};
 use rust_decimal::Decimal;
 use serde_json::{Map, Value, json};
@@ -333,6 +334,34 @@ pub async fn change_employee(
     audited(pool, &actor, action, ip, Some(id), result).await
 }
 
+/// ADR-164: the employee as a preview shows them, with their active reports, once the change
+/// has passed every check it will meet. `change` is None for a new status, which only the lock
+/// checks. The transaction rolls back, so this writes nothing.
+pub async fn preview_employee_change(
+    pool: &PgPool,
+    actor_id: &str,
+    id: &str,
+    change: Option<EmployeeChange<'_>>,
+    removing: bool,
+) -> Result<Record> {
+    let mut tx = pool.begin().await?;
+    lock_employee_change(&mut tx, Some(actor_id), id, removing).await?;
+    let row = sqlx::query(
+        "SELECT id, work_email, full_name, status, is_hr_admin,
+                (SELECT count(*) FROM employees r
+                 WHERE r.reporting_manager_id = e.id AND r.status = 'ACTIVE') AS reports
+         FROM employees e WHERE id = $1",
+    )
+    .bind(id)
+    .fetch_one(&mut *tx)
+    .await?;
+    if let Some(change) = change {
+        apply_change(&mut tx, id, change).await?;
+    }
+    tx.rollback().await?;
+    record(&row)
+}
+
 /// Applies the change; for an explicit reassignment or unassignment with pending
 /// requests, returns the new approvers and the pending count (B7, ADR-132).
 async fn apply_change(
@@ -464,6 +493,9 @@ pub async fn list_leave_types(
     list(pool, &actor, ACTION, ip, None, query).await
 }
 
+/// `create` refuses a code that exists, so the page's create form never replaces a type
+/// (ADR-164).
+#[expect(clippy::too_many_arguments, reason = "One argument per field")]
 pub async fn upsert_leave_type(
     pool: &PgPool,
     actor_id: &str,
@@ -471,6 +503,7 @@ pub async fn upsert_leave_type(
     display_name: &str,
     chat_label: &str,
     requires_document: bool,
+    create: bool,
     ip: Option<&str>,
 ) -> Result<Record> {
     const ACTION: &str = "admin_upsert_leave_type";
@@ -492,14 +525,23 @@ pub async fn upsert_leave_type(
          ON CONFLICT (code) DO UPDATE
            SET display_name = EXCLUDED.display_name, chat_label = EXCLUDED.chat_label,
                requires_document = EXCLUDED.requires_document
+           WHERE NOT $5
          RETURNING code, display_name, chat_label, requires_document",
     )
     .bind(&code)
     .bind(display)
     .bind(chat)
     .bind(requires_document)
-    .fetch_one(&mut *tx)
+    .bind(create)
+    .fetch_optional(&mut *tx)
     .await?;
+    let Some(row) = row else {
+        tx.rollback().await?;
+        audit_error(pool, &actor, ACTION, ip, Some(&code), "VALIDATION_ERROR").await?;
+        return Err(Validation(format!(
+            "Leave type {code} already exists. Edit it in the table instead."
+        )));
+    };
     audit_ok(&mut tx, &actor, ACTION, ip, Some(&code)).await?;
     tx.commit().await?;
     record(&row)
@@ -854,7 +896,8 @@ pub async fn leave_request_views(
                 lr.leave_type, lt.display_name, lr.start_date, lr.end_date,
                 lr.half_day, lr.working_days, lr.reason, lr.status,
                 lr.document_status, lr.decided_by, lr.decision_note,
-                b.entitled_days, b.used_days, b.held_days
+                b.entitled_days, b.used_days, b.held_days,
+                EXISTS (SELECT FROM leave_documents d WHERE d.request_id = lr.id) AS has_document
          FROM leave_requests lr
          JOIN employees e ON e.id = lr.employee_id
          JOIN leave_types lt ON lt.code = lr.leave_type
@@ -892,6 +935,42 @@ pub async fn leave_request_views(
         r.insert("history".into(), Value::Array(own));
     }
     Ok(rows)
+}
+
+/// ADR-164: HR opens the file an employee uploaded for a request. Returns the bytes with the
+/// type and extension they have now. The audit row commits before the file leaves the server.
+pub async fn read_leave_document(
+    pool: &PgPool,
+    storage: &LocalPrivateStorage,
+    actor: &Actor,
+    rid: Uuid,
+    ip: Option<&str>,
+) -> Result<(Vec<u8>, &'static str, &'static str)> {
+    let key: String =
+        sqlx::query_scalar("SELECT file_key FROM leave_documents WHERE request_id = $1")
+            .bind(rid)
+            .fetch_optional(pool)
+            .await?
+            .ok_or_else(|| Validation("No file was uploaded for this request.".into()))?;
+    let unavailable = DomainError::Unavailable("The file is unavailable in private storage.");
+    let Ok(bytes) = storage.get_bytes(&key) else {
+        return Err(unavailable);
+    };
+    let Ok((mime, extension)) = detect_allowed_document_type(&bytes) else {
+        return Err(unavailable);
+    };
+    audit_standalone(
+        pool,
+        SOURCE,
+        "admin_open_leave_document",
+        Some(&actor.id),
+        Some(&actor.work_email),
+        ip,
+        Some(&rid.to_string()),
+        "FILE_READ",
+    )
+    .await?;
+    Ok((bytes, mime, extension))
 }
 
 struct Locked {

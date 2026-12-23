@@ -76,6 +76,10 @@ async fn each_handled_operation_has_one_sanitized_audit_event()
     ] {
         request.send().await?.bytes().await?;
     }
+    let style = get("/style.css").send().await?;
+    assert_eq!(style.status(), 200);
+    assert_eq!(style.headers()["content-type"], "text/css; charset=utf-8");
+    assert_eq!(style.text().await?, crate::page::STYLE);
     assert_eq!(ids().await?.len(), before.len());
     // Both browser routers show people a page (ADR-161).
     for request in [

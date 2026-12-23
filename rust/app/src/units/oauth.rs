@@ -303,7 +303,7 @@ async fn callback(State(s): State<App>, request: Request) -> Result<Response> {
             [
                 (
                     header::CONTENT_SECURITY_POLICY,
-                    "default-src 'none'; frame-ancestors 'none'; base-uri 'none'",
+                    "default-src 'none'; style-src 'self'; frame-ancestors 'none'; base-uri 'none'",
                 ),
                 // Keep the browser's Origin on the same-origin consent POST.
                 (header::REFERRER_POLICY, "same-origin"),

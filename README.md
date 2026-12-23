@@ -20,14 +20,17 @@ One Rust service (`rust/app`) on Postgres:
   requests without a manager go to HR.
 - **Medical certificates.** Owner-only upload form (PDF, PNG or JPEG, checked by
   magic bytes, CSRF-protected) that moves a request from `PENDING_DOCUMENT` to
-  `PENDING_APPROVAL`.
+  `PENDING_APPROVAL`. Only HR can open the file, and each opening is audited.
+  Managers see only whether it was received.
 - **Payslips.** Employees download their own payslips from private storage
   (`GET /payslips/{period_id}`, `Cache-Control: no-store`). Each download is
   audited.
 - **HR admin UI** at `/admin`, for active HR admins only: employees (with
   immediate revocation on `TERMINATED`), leave types, balances, holidays and
   leave requests; atomic opening-balance CSV import; atomic bulk payslip zip
-  upload (`<employee_id>.pdf`); a read-only audit log viewer.
+  upload (`<employee_id>.pdf`); a read-only audit log viewer. A change of
+  status, HR access or email shows its effect first and waits for a
+  confirmation.
 - **MCP connector.** Stateless Streamable HTTP at `/mcp/employee` with 9
   employee and manager tools. Every tool input goes through an allowlist.
 - **OAuth 2.1 authorization server.** Discovery metadata, dynamic client

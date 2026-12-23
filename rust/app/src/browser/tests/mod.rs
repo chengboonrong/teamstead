@@ -51,14 +51,39 @@ fn item(v: &Json) -> MyLeaveRequestItem {
     )
 }
 
+/// The page has its own frame and wording (ADR-164). It still offers the form, escapes and names
+/// the request as Python does, and the JSON is the same.
 #[test]
-fn upload_page_and_json_match_python() {
+fn upload_page_and_json_follow_python() {
     let pages = expected()["pages"].as_array().cloned().unwrap_or_default();
     assert_eq!(pages.len(), 7);
     for case in pages {
         let item = item(&case["item"]);
         let page = render_upload_page(&item, case["csrf"].as_str(), case["message"].as_str());
-        assert_eq!(page, text(&case["html"]), "{case}");
+        let python = text(&case["html"]);
+        for part in ["<form", "<strong>", "value=\"", "type=\"file\""] {
+            assert_eq!(page.contains(part), python.contains(part), "{part} {case}");
+        }
+        for fact in [
+            html_escape(&item.leave_type),
+            format!("{} working days", item.working_days),
+            html_escape(case["message"].as_str().unwrap_or_default()),
+            html_escape(
+                case["csrf"]
+                    .as_str()
+                    .filter(|_| page.contains("<form"))
+                    .unwrap_or_default(),
+            ),
+        ] {
+            assert!(
+                page.contains(&fact) && python.contains(&fact),
+                "{fact} {case}"
+            );
+        }
+        assert!(
+            page.contains("name=\"viewport\"") && !page.contains("PENDING_"),
+            "{page}"
+        );
         assert_eq!(
             serde_json::to_string(&item).ok().as_deref(),
             case["json"].as_str()

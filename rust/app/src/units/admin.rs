@@ -38,6 +38,8 @@ pub enum Reply {
     InvalidImport(String),
     /// A 303 for a form post.
     Redirect(&'static str),
+    /// A private file, with its type and its name.
+    File(Vec<u8>, &'static str, String),
     /// Starlette's `HTTPException(400)` text, without the browser headers.
     Text400(String),
     /// An exception the original does not catch.
@@ -142,7 +144,7 @@ fn import_error(ctx: &Ctx<'_>, e: ImportError) -> Reply {
                 r#"<p role="alert">{}</p><a href="/admin/balances">Balances</a> | <a href="/admin/payslips">Payslips</a>"#,
                 web::html_escape(&message)
             );
-            return Reply::InvalidImport(pages::layout("Import blocked", ctx.actor, &body));
+            return Reply::InvalidImport(pages::layout("Import blocked", "", ctx.actor, &body));
         }
     }
     match e {
@@ -371,6 +373,12 @@ pub async fn employees_upsert(ctx: &Ctx<'_>, notifier: &Notifier, data: &Data) -
             use service::EmployeeChange;
             let action = str_or(data, "action", "create")?;
             let id = str_or(data, "employee_id", "")?;
+            if matches!(action.as_str(), "status" | "grant" | "revoke" | "rebind")
+                && matches!(data, Data::Form(_))
+                && previews(data)?
+            {
+                return employee_preview(ctx, &id, &action, data).await;
+            }
             if action == "status" {
                 return Ok(employee_set_status(ctx, notifier, &id, data).await);
             }
@@ -437,6 +445,50 @@ pub async fn employees_upsert(ctx: &Ctx<'_>, notifier: &Notifier, data: &Data) -
         }
         .await,
     )
+}
+
+/// Whether a form post asks for a preview. Without a `step` it keeps the direct API's behaviour.
+fn previews(data: &Data) -> Handled<bool> {
+    match str_or(data, "step", "confirm")?.as_str() {
+        "preview" => Ok(true),
+        "confirm" => Ok(false),
+        _ => Err(error_reply(DomainError::Validation(
+            "step must be preview or confirm.".into(),
+        ))),
+    }
+}
+
+/// ADR-164: runs the checks of a new status, HR access or email, then shows what it would do.
+async fn employee_preview(ctx: &Ctx<'_>, id: &str, action: &str, data: &Data) -> Handled<Reply> {
+    use service::EmployeeChange;
+    crate::audit::operation("HR_ADMIN", "admin_preview_employee_change");
+    let value = match action {
+        "status" => text::upper(text::strip(&str_or(data, "status", "")?)),
+        "rebind" => text::lower(text::strip(&str_or(data, "work_email", "")?)),
+        _ => String::new(),
+    };
+    let change = match action {
+        "status" => None,
+        "grant" => Some(EmployeeChange::Grant),
+        "revoke" => Some(EmployeeChange::Revoke),
+        _ => Some(EmployeeChange::Rebind(&value)),
+    };
+    let row = async {
+        if action == "status" {
+            crate::domain::employee_status(&value, true, Some(&ctx.actor.id))?;
+        }
+        let removing = action == "revoke" || (action == "status" && value != "ACTIVE");
+        service::preview_employee_change(ctx.pool, &ctx.actor.id, id, change, removing).await
+    }
+    .await
+    .map_err(error_reply)?;
+    Ok(Reply::Html(pages::employee_preview(
+        ctx.actor,
+        &csrf_token(ctx.token_secret, ctx.cookie),
+        &row,
+        action,
+        &value,
+    )))
 }
 
 /// `POST /admin/employees/{employee_id}/status`.
@@ -510,6 +562,7 @@ pub async fn leave_types_upsert(ctx: &Ctx<'_>, data: &Data) -> Reply {
                 &str_or(data, "display_name", "")?,
                 &str_or(data, "chat_label", "")?,
                 to_bool(data.get("requires_document"))?,
+                str_or(data, "action", "")? == "create",
                 ctx.ip,
             )
             .await
@@ -708,17 +761,60 @@ pub async fn leave_requests_list(ctx: &Ctx<'_>, query: &[u8]) -> Reply {
             if wants_json(ctx.accept) {
                 return Ok(rows_json("leave_requests", rows));
             }
+            // ponytail: reads every matching row and cuts the page here; move the order and the
+            // limit into the query when an organization has tens of thousands of requests.
+            let mut rows = rows;
+            rows.sort_by_key(|r| pages::queue_rank(&ctx.actor.id, r));
+            let total = rows.len();
+            let last = total.div_ceil(pages::QUEUE_PAGE).max(1);
+            let page = pairs
+                .get("page")
+                .and_then(|p| p.parse().ok())
+                .map_or(1, |p: usize| p.clamp(1, last));
+            let rows: Vec<Record> = rows
+                .into_iter()
+                .skip((page - 1) * pages::QUEUE_PAGE)
+                .take(pages::QUEUE_PAGE)
+                .collect();
             let ids: Vec<uuid::Uuid> = rows
                 .iter()
                 .filter_map(|r| r.get("id")?.as_str()?.parse().ok())
                 .collect();
             let views = listed(service::leave_request_views(ctx.pool, &ids, [None; 4]).await)?;
+            let status = text::upper(text::strip(pairs.get("status").unwrap_or_default()));
             Ok(Reply::Html(pages::leave_requests(
                 ctx.actor,
                 &csrf_token(ctx.token_secret, ctx.cookie),
-                &rows,
-                &views,
+                &pages::Queue {
+                    status: &status,
+                    year: year.as_deref().unwrap_or_default(),
+                    total,
+                    page,
+                    rows: &rows,
+                    views: &views,
+                },
             )))
+        }
+        .await,
+    )
+}
+
+/// `GET /admin/leave-requests/{request_id}/document` (ADR-164): the file the employee uploaded.
+async fn leave_document(admin: &Admin, ctx: &Ctx<'_>, request_id: &str) -> Reply {
+    reply(
+        async {
+            let id: uuid::Uuid = request_id.parse().map_err(|_| forbidden())?;
+            // A refusal is audited with the request too.
+            crate::audit::queue_preview("admin_open_leave_document", id);
+            let (bytes, mime, extension) =
+                service::read_leave_document(ctx.pool, &admin.storage, ctx.actor, id, ctx.ip)
+                    .await
+                    .map_err(error_reply)?;
+            Ok(Reply::File(
+                bytes,
+                mime,
+                format!("leave-document-{id}{extension}"),
+            ))
         }
         .await,
     )
@@ -892,6 +988,7 @@ enum Route {
     HolidaysUpsert,
     HolidaysDelete,
     LeaveRequestsList,
+    Document,
     Decide,
     DocumentReceived,
     Cancel,
@@ -907,6 +1004,7 @@ impl Route {
         Some(match self {
             Self::EmployeeStatus => ("/admin/employees/", "/status"),
             Self::HolidaysDelete => ("/admin/holidays/", "/delete"),
+            Self::Document => ("/admin/leave-requests/", "/document"),
             Self::Decide => ("/admin/leave-requests/", "/decide"),
             Self::DocumentReceived => ("/admin/leave-requests/", "/document-received"),
             Self::Cancel => ("/admin/leave-requests/", "/cancel"),
@@ -924,6 +1022,7 @@ impl Route {
                 | Self::BalancesList
                 | Self::HolidaysList
                 | Self::LeaveRequestsList
+                | Self::Document
                 | Self::PayslipsList
                 | Self::Audit
         )
@@ -948,7 +1047,7 @@ pub fn router<S: Clone + Send + Sync + 'static>(
         }
     };
     use Route::*;
-    let routes: [(&str, MethodRouter<S>); 16] = [
+    let routes: [(&str, MethodRouter<S>); 17] = [
         ("/admin", get(on(Dashboard))),
         (
             "/admin/employees",
@@ -970,6 +1069,7 @@ pub fn router<S: Clone + Send + Sync + 'static>(
         ),
         ("/admin/holidays/{date}/delete", post(on(HolidaysDelete))),
         ("/admin/leave-requests", get(on(LeaveRequestsList))),
+        ("/admin/leave-requests/{id}/document", get(on(Document))),
         ("/admin/leave-requests/{id}/decide", post(on(Decide))),
         (
             "/admin/leave-requests/{id}/document-received",
@@ -1006,7 +1106,8 @@ pub fn router<S: Clone + Send + Sync + 'static>(
 }
 
 fn methods_have_get(path: &str) -> bool {
-    !path.contains('{') && !path.ends_with("/import-csv") && !path.ends_with("/bulk-upload")
+    path.ends_with("/document")
+        || !path.contains('{') && !path.ends_with("/import-csv") && !path.ends_with("/bulk-upload")
 }
 
 fn with_headers(mut response: Response) -> Response {
@@ -1029,6 +1130,7 @@ fn respond(reply: Reply) -> Response {
                 .into_response(),
         ),
         Reply::Html(page) => browser::html(page),
+        Reply::File(bytes, mime, name) => browser::file(mime, &name, bytes),
         Reply::InvalidImport(page) => {
             let mut response = browser::html(page);
             *response.status_mut() = StatusCode::BAD_REQUEST;
@@ -1078,6 +1180,7 @@ async fn handle(admin: &Admin, route: Route, request: Request) -> Response {
             Route::HolidaysUpsert => "admin_upsert_holiday",
             Route::HolidaysDelete => "admin_delete_holiday",
             Route::LeaveRequestsList => "admin_list_leave_requests",
+            Route::Document => "admin_open_leave_document",
             Route::Decide => "decide_no_manager_request",
             Route::DocumentReceived => "mark_document_received",
             Route::Cancel => "admin_cancel_leave_request",
@@ -1133,6 +1236,7 @@ async fn handle(admin: &Admin, route: Route, request: Request) -> Response {
         Route::BalancesList => balances_list(&ctx, &query).await,
         Route::HolidaysList => holidays_list(&ctx).await,
         Route::LeaveRequestsList => leave_requests_list(&ctx, &query).await,
+        Route::Document => leave_document(admin, &ctx, &param).await,
         Route::PayslipsList => payslips_list(&ctx, &query).await,
         Route::Audit => audit_list(&ctx, &query).await,
         _ => match read_post(&ctx, request).await {

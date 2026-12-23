@@ -13,6 +13,8 @@ pub mod migrate;
 pub mod notifications;
 #[path = "../../src/oauth/mod.rs"]
 pub mod oauth;
+#[path = "../../src/page.rs"]
+pub mod page;
 #[path = "../../src/pycompat/mod.rs"]
 pub mod pycompat;
 #[path = "../../src/quota.rs"]

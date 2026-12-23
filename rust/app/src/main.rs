@@ -20,6 +20,7 @@ mod notifications;
 mod oauth;
 #[path = "units/oauth.rs"]
 mod oauth_routes;
+mod page;
 mod production;
 pub mod pycompat;
 mod quota;

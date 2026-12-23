@@ -2,24 +2,27 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Leave Document Upload</title>
+  <link rel="stylesheet" href="/style.css" />
 </head>
-<body>
-  <h1>Leave Supporting Document</h1>
-  
-  <dl>
-    <dt>Leave type</dt><dd>Sick Leave</dd>
-    <dt>Dates</dt><dd>2026-01-26 to 2026-01-26 (1.0 working days)</dd>
-    <dt>Status</dt><dd>PENDING_DOCUMENT</dd>
-    <dt>Document status</dt><dd>MISSING</dd>
-  </dl>
-  
-        <form method="post" action="/leave/5eed0000-0000-8000-8000-000000000103/document" enctype="multipart/form-data">
-          <input type="hidden" name="csrf_token" value="7f628bd359c565b51976ed6054b82320803250fd795eee704370f24ee474752a" />
-          <label for="file">Supporting document (PDF, PNG, or JPEG, max 10 MB):</label><br />
-          <input id="file" name="file" type="file" accept=".pdf,.png,.jpg,.jpeg,application/pdf,image/png,image/jpeg" required /><br /><br />
-          <button type="submit">Upload document</button>
-        </form>
-        
+<body class="">
+<header><div class="brand">Teamstead</div></header>
+<main>
+<h1>Leave Supporting Document</h1>
+<dl>
+<dt>Leave type</dt><dd>Sick Leave</dd>
+<dt>Dates</dt><dd>2026-01-26 to 2026-01-26 (1.0 working days)</dd>
+<dt>Status</dt><dd>Waiting for document</dd>
+<dt>Document status</dt><dd>Missing</dd>
+</dl>
+<form method="post" action="/leave/5eed0000-0000-8000-8000-000000000103/document" enctype="multipart/form-data">
+<input type="hidden" name="csrf_token" value="7f628bd359c565b51976ed6054b82320803250fd795eee704370f24ee474752a" />
+<label for="file">Supporting document (PDF, PNG, or JPEG, max 10 MB):</label>
+<input id="file" name="file" type="file" accept=".pdf,.png,.jpg,.jpeg,application/pdf,image/png,image/jpeg" required />
+<p>Only HR can open the file. Your manager sees only whether it was received.</p>
+<div class="choices"><button type="submit">Upload document</button></div>
+</form>
+</main>
 </body>
 </html>

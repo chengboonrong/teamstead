@@ -4,13 +4,13 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>This leave request changed after the preview. Reload the queue and review it again. — Teamstead</title>
-  <style>
-    body { font-family: system-ui, sans-serif; max-width: 760px; margin: 32px auto; padding: 0 16px; line-height: 1.5; }
-    h1 { font-size: 1.4em; }
-  </style>
+  <link rel="stylesheet" href="/style.css" />
 </head>
-<body>
-  <h1>This leave request changed after the preview. Reload the queue and review it again.</h1>
-  <p>Go back to try again, or open the <a href="/">start page</a>.</p>
+<body class="">
+<header><div class="brand">Teamstead</div></header>
+<main>
+<h1>This leave request changed after the preview. Reload the queue and review it again.</h1>
+<p>Go back to try again, or open the <a href="/">start page</a>.</p>
+</main>
 </body>
 </html>

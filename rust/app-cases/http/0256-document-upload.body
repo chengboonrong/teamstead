@@ -2,17 +2,22 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Leave Document Upload</title>
+  <link rel="stylesheet" href="/style.css" />
 </head>
-<body>
-  <h1>Leave Supporting Document</h1>
-  <p><strong>Document uploaded. Your leave request is now pending manager approval.</strong></p>
-  <dl>
-    <dt>Leave type</dt><dd>Sick Leave</dd>
-    <dt>Dates</dt><dd>2026-01-26 to 2026-01-26 (1.0 working days)</dd>
-    <dt>Status</dt><dd>PENDING_APPROVAL</dd>
-    <dt>Document status</dt><dd>RECEIVED</dd>
-  </dl>
-  <p>No document upload is currently required for this request.</p>
+<body class="">
+<header><div class="brand">Teamstead</div></header>
+<main>
+<h1>Leave Supporting Document</h1>
+<p role="status"><strong>Document uploaded. Your leave request is now pending manager approval.</strong></p>
+<dl>
+<dt>Leave type</dt><dd>Sick Leave</dd>
+<dt>Dates</dt><dd>2026-01-26 to 2026-01-26 (1.0 working days)</dd>
+<dt>Status</dt><dd>Waiting for approval</dd>
+<dt>Document status</dt><dd>Received</dd>
+</dl>
+<p>No document upload is currently required for this request.</p>
+</main>
 </body>
 </html>

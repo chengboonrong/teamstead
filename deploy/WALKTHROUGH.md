@@ -33,9 +33,9 @@ During provisioning, OPS creates HR1 once as the [first admin](OPERATIONS.md#fir
 | Step | Who | Do | Expect |
 |---|---|---|---|
 | 1.1 | HR1 | Sign in at `https://<host>/admin`. | HR Admin Dashboard, signed in as Hana Rahim. |
-| 1.2 | HR1 | Under Leave Types add `ANNUAL` Annual Leave, `SICK` Sick Leave, `HOSPITALISATION` Hospitalisation Leave, `COMPASSIONATE` Compassionate Leave and `UNPAID` Unpaid Leave, each with the chat label `Leave`. Tick Requires Document for sick, hospitalisation and compassionate leave. | Five rows. |
+| 1.2 | HR1 | Under Leave Types add `ANNUAL` Annual Leave, `SICK` Sick Leave, `HOSPITALISATION` Hospitalisation Leave, `COMPASSIONATE` Compassionate Leave and `UNPAID` Unpaid Leave, each with the chat label `Leave`. Tick Requires a document for sick, hospitalisation and compassionate leave. | Five rows. |
 | 1.3 | HR1 | Under Holidays add D4 as `Walkthrough Day`. | Listed. |
-| 1.4 | HR1 | Under Employees create HR2 and MGR, then EMP1 to EMP3. Open Manage demo-hr2 and select Grant HR access. | Six employees. HR Admin is Yes for HR1 and HR2. |
+| 1.4 | HR1 | Under Employees create HR2 and MGR, then EMP1 to EMP3. On demo-hr2 open Manage, select Review giving HR access, then Give HR access. | Six employees. HR Admin is Yes for HR1 and HR2. |
 | 1.5 | OPS | [Enrol](OPERATIONS.md#enrol-google-identities) the five new accounts. | `INSERT 0 1` for each. |
 | 1.6 | HR2, EMP1 | Sign in at `/admin`. | HR2 sees the dashboard. EMP1 is refused. |
 | 1.7 | HR1 | Under Balances, Review CSV with `balances-error.csv`. | Import blocked: `Row 4: unknown employee_id 'demo-unknown'`. No rows applied. |
@@ -71,19 +71,20 @@ During provisioning, OPS creates HR1 once as the [first admin](OPERATIONS.md#fir
 
 | Step | Who | Do | Expect |
 |---|---|---|---|
-| 4.1 | HR1 | Open Leave Requests. | Review approval and Review rejection appear only on Mei Ling Tan's request. They never appear on your own request or on employees with a manager. |
-| 4.2 | HR1 | On Mei Ling Tan's request enter the note “Approved in walkthrough”, select Review approval, check the preview and select Confirm. | The preview says it moves 1.0 held days to used. The receipt shows APPROVED. MGR gets “Leave request approved”. |
-| 4.3 | HR2 | Approve Hana Rahim's request the same way. | The receipt shows APPROVED. |
+| 4.1 | HR1 | Open Leave Requests. | Mei Ling Tan's request comes first. Under Manage, Review approval and Review rejection appear only there. They never appear on your own request or on employees with a manager. |
+| 4.2 | HR1 | On Mei Ling Tan's request open Manage, enter the note “Approved in walkthrough”, select Review approval, check the preview and select Confirm. | The preview says it moves 1.0 held days to used. The receipt shows Approved. MGR gets “Leave request approved”. |
+| 4.3 | HR2 | Approve Hana Rahim's request the same way. | The receipt shows Approved. |
 | 4.4 | EMP3 | Apply for Compassionate Leave on D1 and confirm. EMP3 hands the document to HR on paper. | Pending document. |
-| 4.5 | HR1 | On that request select Review document receipt, then Confirm. | Pending approval. MGR's pending list shows it as Leave, not Compassionate Leave. |
+| 4.5 | HR1 | On that request open Manage, select Review document receipt, then Confirm. | The receipt shows Waiting for approval. MGR's pending list shows it as Leave, not Compassionate Leave. |
+| 4.6 | HR1 | On Siti Aminah's sick leave select Open file. | The uploaded PDF opens. The Audit page shows `admin_open_leave_document` by HR1 with FILE_READ. |
 
 ## 5. Corrections
 
 | Step | Who | Do | Expect |
 |---|---|---|---|
-| 5.1 | HR1 | On Arjun Nair's approved D1 request enter New days 2 and the reason “Wrong days”, then select Review correction. | Cannot confirm: only a single-day request can switch between a full and a half day. |
+| 5.1 | HR1 | On Arjun Nair's approved D1 request open Manage, enter New days 2 and the reason “Wrong days”, then select Review correction. | Cannot confirm: only a single-day request can switch between a full and a half day. |
 | 5.2 | HR1 | Enter New days 0.5 and the reason “Half day only”, select Review correction and Confirm. | History shows CORRECTED by demo-hr1 with the reason. EMP1 gets “Leave request corrected by HR” and has used 2.5, remaining 15.5. |
-| 5.3 | HR1 | On Siti Aminah's approved sick leave enter the reason “Recorded in error”, select Review cancellation and Confirm. | The preview returns 1.0 days to the balance. EMP2 gets “Leave request cancelled by HR”. |
+| 5.3 | HR1 | On Siti Aminah's approved sick leave open Manage, enter the reason “Recorded in error”, select Review cancellation and Confirm. | The preview returns 1.0 days to the balance. EMP2 gets “Leave request cancelled by HR”. |
 
 ## 6. Failed payslip replacement
 
@@ -101,11 +102,11 @@ During provisioning, OPS creates HR1 once as the [first admin](OPERATIONS.md#fir
 | Step | Who | Do | Expect |
 |---|---|---|---|
 | 7.1 | EMP1, EMP3 | Each applies for Annual Leave on D6 and confirms. | Both pending with MGR. |
-| 7.2 | HR1 | Under Employees open Manage demo-mgr, choose TERMINATED and select Change status. | MGR shows TERMINATED and Retired. HR1 and HR2 get “Team needs a new manager: demo-mgr”. |
+| 7.2 | HR1 | On demo-mgr open Manage, choose Terminated and select Review status change. Check the preview, then select Terminate permanently. | The preview says three active employees report to MGR. Then MGR shows Terminated and has no Manage button. HR1 and HR2 get “Team needs a new manager: demo-mgr”. |
 | 7.3 | MGR | Ask for pending team leave, then sign in again. | Both are refused. |
 | 7.4 | HR1 | Open Leave Requests. | EMP1's and EMP3's pending requests have no decision controls. |
-| 7.5 | HR1 | Open Manage demo-emp1, set Manager ID to `demo-hr2` and select Save profile. | HR2 gets “Leave requests reassigned to you: demo-emp1”, then lists pending team leave in chat and approves it. |
-| 7.6 | HR1 | Open Manage demo-emp3, clear Manager ID and select Save profile. | HR1 and HR2 get “Leave requests reassigned to you: demo-emp3”. EMP3's two requests now have decision controls. HR1 approves both. |
+| 7.5 | HR1 | On demo-emp1 open Manage, set Manager ID to `demo-hr2` and select Save profile. | HR2 gets “Leave requests reassigned to you: demo-emp1”, then lists pending team leave in chat and approves it. |
+| 7.6 | HR1 | On demo-emp3 open Manage, clear Manager ID and select Save profile. | HR1 and HR2 get “Leave requests reassigned to you: demo-emp3”. EMP3's two requests now have decision controls. HR1 approves both. |
 | 7.7 | HR1 | Set EMP2's Manager ID to `demo-hr2`. | Saved. Nobody reports to MGR. |
 
 ## 8. Audit and results

@@ -36,6 +36,10 @@ for test in \
   admin::tests::balances::omitted_used_preserves_approved_days_through_cancel \
   admin::tests::corrections::approved_correction_cannot_exceed_calendar_days \
   admin::tests::queue::hr_queue_can_decide_only_eligible_rows \
+  admin::tests::pages::sensitive_changes_need_a_confirmed_preview \
+  admin::tests::pages::only_hr_opens_an_uploaded_document \
+  admin::tests::pages::the_queue_starts_with_waiting_requests \
+  admin::tests::pages::renaming_a_leave_type_keeps_its_document_rule \
   domain::service::tools::writes::tests::stranded_submission_is_flagged_to_hr_once \
   reconcile_job::tests::unsafe_directory_batches_abort_with_one_alert \
   reconcile_job::tests::reconcile_cannot_resurrect_terminated_manager \

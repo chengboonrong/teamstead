@@ -2,43 +2,36 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Payslips — HR Admin</title>
-  <style>
-    body { font-family: system-ui, sans-serif; max-width: 1100px; margin: 24px auto; padding: 0 16px; }
-    table { border-collapse: collapse; width: 100%; margin: 12px 0; }
-    th, td { border: 1px solid #ddd; padding: 6px 8px; text-align: left; font-size: 14px; }
-    th { background: #f5f5f5; }
-    form.inline { display: inline; }
-    .card { border: 1px solid #ddd; padding: 12px; margin: 12px 0; }
-  </style>
+  <link rel="stylesheet" href="/style.css" />
 </head>
-<body>
-  <header>
-    <h1>Payslips</h1>
-    <p>Signed in as Daniel Lim (hr.admin@acme.test)</p>
-    <nav style="margin-bottom:16px"><a href="/admin">Dashboard</a> | <a href="/admin/employees">Employees</a> | <a href="/admin/leave-types">Leave Types</a> | <a href="/admin/balances">Balances &amp; CSV</a> | <a href="/admin/holidays">Holidays</a> | <a href="/admin/leave-requests">Leave Requests</a> | <a href="/admin/payslips">Payslips Zip</a> | <a href="/admin/audit">Audit Log</a></nav>
-  </header>
-  
-        <div class="card">
-          <h2>Bulk Upload Payslips (ZIP of &lt;employee_id&gt;.pdf)</h2>
-          <p>ZIP template for 2026-12</p>
-          <pre>emp-alice.pdf
+<body class="wide">
+<header>
+<div class="brand">Teamstead <span>Signed in as Daniel Lim (hr.admin@acme.test)</span>
+<form method="post" action="/logout"><button class="quiet">Sign out</button></form></div>
+<nav aria-label="HR Admin"><a href="/admin">Dashboard</a><a href="/admin/employees">Employees</a><a href="/admin/leave-types">Leave Types</a><a href="/admin/balances">Balances &amp; CSV</a><a href="/admin/holidays">Holidays</a><a href="/admin/leave-requests">Leave Requests</a><a href="/admin/payslips" aria-current="true">Payslips Zip</a><a href="/admin/audit">Audit Log</a></nav>
+</header>
+<main>
+<h1>Payslips</h1>
+<div class="card">
+<h2>Bulk Upload Payslips (ZIP of &lt;employee_id&gt;.pdf)</h2>
+<p>ZIP template for 2026-12</p>
+<pre>emp-alice.pdf
 emp-bob.pdf</pre>
-          <p>Use one PDF per employee. Get the roster ID separately from payroll. Each employee, period and SHA-256 digest must match before you can publish.</p>
-          <form method="post" action="/admin/payslips/bulk-upload" enctype="multipart/form-data">
-            <input type="hidden" name="csrf_token" value="12f2a8f75f6c47bd8089d58d568f2bf651aeb2b779785a2c393de67c379f5972" />
-            <input name="period_id" placeholder="YYYY-MM (e.g. 2026-12)" required />
-            <input name="pay_date" placeholder="YYYY-MM-DD" required />
-            <input type="file" name="file" accept=".zip,application/zip" required />
-            <input type="hidden" name="step" value="preview" />
-            <label>Payroll roster ID <input name="roster_id" placeholder="UUID from payroll" /></label>
-            <button type="submit">Review ZIP</button>
-          </form>
-        </div>
-        <table>
-          <thead><tr><th>Period</th><th>Employee ID</th><th>Name</th><th>Pay Date</th><th>Uploaded By</th></tr></thead>
-          <tbody><tr><td>2026-12</td><td>emp-alice</td><td>Alice Chong</td><td>2026-12-28</td><td>emp-hr</td></tr><tr><td>2026-12</td><td>emp-bob</td><td>Bob Ismail</td><td>2026-12-28</td><td>emp-hr</td></tr><tr><td>2026-11</td><td>emp-alice</td><td>Alice Chong</td><td>2026-11-27</td><td>emp-hr</td></tr><tr><td>2026-11</td><td>emp-bob</td><td>Bob Ismail</td><td>2026-11-27</td><td>emp-hr</td></tr><tr><td>2026-11</td><td>emp-mgr-a</td><td>Priya Nair</td><td>2026-11-27</td><td>emp-hr</td></tr><tr><td>2026-10</td><td>emp-alice</td><td>Alice Chong</td><td>2026-10-28</td><td>emp-hr</td></tr><tr><td>2026-09</td><td>emp-alice</td><td>Alice Chong</td><td>2026-09-28</td><td>emp-hr</td></tr></tbody>
-        </table>
-        
+<p>Use one PDF per employee. Get the roster ID separately from payroll. Each employee, period and SHA-256 digest must match before you can publish.</p>
+<form method="post" action="/admin/payslips/bulk-upload" enctype="multipart/form-data"><input type="hidden" name="csrf_token" value="12f2a8f75f6c47bd8089d58d568f2bf651aeb2b779785a2c393de67c379f5972" /><input type="hidden" name="step" value="preview" /><div class="fields">
+<label>Period <input name="period_id" placeholder="YYYY-MM" required /></label>
+<label>Pay date <input name="pay_date" placeholder="YYYY-MM-DD" required /></label>
+<label>Payroll roster ID <input name="roster_id" placeholder="UUID from payroll" /></label>
+<label>ZIP file <input type="file" name="file" accept=".zip,application/zip" required /></label>
+<button type="submit">Review ZIP</button>
+</div></form>
+</div>
+<div class="scroll" role="region" aria-label="Payslips" tabindex="0"><table>
+<thead><tr><th scope="col">Period</th><th scope="col">Employee ID</th><th scope="col">Name</th><th scope="col">Pay Date</th><th scope="col">Uploaded By</th></tr></thead>
+<tbody><tr><td>2026-12</td><td>emp-alice</td><td>Alice Chong</td><td>2026-12-28</td><td>emp-hr</td></tr><tr><td>2026-12</td><td>emp-bob</td><td>Bob Ismail</td><td>2026-12-28</td><td>emp-hr</td></tr><tr><td>2026-11</td><td>emp-alice</td><td>Alice Chong</td><td>2026-11-27</td><td>emp-hr</td></tr><tr><td>2026-11</td><td>emp-bob</td><td>Bob Ismail</td><td>2026-11-27</td><td>emp-hr</td></tr><tr><td>2026-11</td><td>emp-mgr-a</td><td>Priya Nair</td><td>2026-11-27</td><td>emp-hr</td></tr><tr><td>2026-10</td><td>emp-alice</td><td>Alice Chong</td><td>2026-10-28</td><td>emp-hr</td></tr><tr><td>2026-09</td><td>emp-alice</td><td>Alice Chong</td><td>2026-09-28</td><td>emp-hr</td></tr></tbody>
+</table></div>
+</main>
 </body>
 </html>

@@ -8,6 +8,7 @@ pub mod service;
 mod tests;
 
 use crate::domain::requests::MyLeaveRequestItem;
+use crate::page::label;
 use crate::pycompat::web::{html_escape, quote_path, redirect_location};
 use aws_lc_rs::hmac;
 use axum::{
@@ -156,24 +157,9 @@ pub async fn error_page(request: Request, next: Next) -> Response {
         header::CONTENT_TYPE,
         HeaderValue::from_static("text/html; charset=utf-8"),
     );
-    let page = format!(
-        r#"<!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>{message} — Teamstead</title>
-  <style>
-    body {{ font-family: system-ui, sans-serif; max-width: 760px; margin: 32px auto; padding: 0 16px; line-height: 1.5; }}
-    h1 {{ font-size: 1.4em; }}
-  </style>
-</head>
-<body>
-  <h1>{message}</h1>
-  <p>{advice}</p>
-</body>
-</html>"#,
-        message = html_escape(message)
+    let page = crate::page::simple(
+        &format!("{message} — Teamstead"),
+        &format!("<h1>{}</h1>\n<p>{advice}</p>", html_escape(message)),
     );
     Response::from_parts(parts, page.into())
 }
@@ -190,26 +176,28 @@ pub fn html(page: String) -> Response {
 }
 
 pub fn pdf(period_id: &str, bytes: Vec<u8>) -> Response {
-    let disposition = format!(
-        "inline; filename=\"payslip-{}.pdf\"",
-        safe_filename(period_id)
-    );
-    match HeaderValue::from_str(&disposition) {
+    file(
+        "application/pdf",
+        &format!("payslip-{}.pdf", safe_filename(period_id)),
+        bytes,
+    )
+}
+
+/// A private file, shown in the browser. `name` is made of ASCII letters, digits and `._-`.
+pub fn file(mime: &'static str, name: &str, bytes: Vec<u8>) -> Response {
+    match HeaderValue::from_str(&format!("inline; filename=\"{name}\"")) {
         Ok(disposition) => with_security_headers(
             (
                 StatusCode::OK,
                 [
-                    (
-                        header::CONTENT_TYPE,
-                        HeaderValue::from_static("application/pdf"),
-                    ),
+                    (header::CONTENT_TYPE, HeaderValue::from_static(mime)),
                     (header::CONTENT_DISPOSITION, disposition),
                 ],
                 bytes,
             )
                 .into_response(),
         ),
-        // INFALLIBLE: safe_filename leaves only ASCII letters, digits and `._-`.
+        // INFALLIBLE: the callers build the name from the characters above.
         Err(_) => internal_error(),
     }
 }
@@ -261,49 +249,48 @@ pub fn render_upload_page(
         html_escape(&item.end_date.to_string())
     );
     let days = html_escape(&item.working_days.to_string());
-    let doc_status = html_escape(
-        &item
-            .document_status
-            .as_ref()
-            .map_or_else(|| "NONE".to_owned(), name),
-    );
+    let doc_status = item
+        .document_status
+        .as_ref()
+        .map_or_else(|| "NONE".to_owned(), name);
+    let doc_status = match doc_status.as_str() {
+        "NONE" => "Not needed",
+        code => label(code),
+    };
     let banner = match message {
-        Some(m) if !m.is_empty() => format!("<p><strong>{}</strong></p>", html_escape(m)),
+        Some(m) if !m.is_empty() => {
+            format!(
+                "<p role=\"status\"><strong>{}</strong></p>\n",
+                html_escape(m)
+            )
+        }
         _ => String::new(),
     };
     let form_html = match csrf_token {
         Some(csrf) if status == "PENDING_DOCUMENT" && !csrf.is_empty() => format!(
-            r#"
-        <form method="post" action="/leave/{req_id}/document" enctype="multipart/form-data">
-          <input type="hidden" name="csrf_token" value="{}" />
-          <label for="file">Supporting document (PDF, PNG, or JPEG, max 10 MB):</label><br />
-          <input id="file" name="file" type="file" accept=".pdf,.png,.jpg,.jpeg,application/pdf,image/png,image/jpeg" required /><br /><br />
-          <button type="submit">Upload document</button>
-        </form>
-        "#,
+            r#"<form method="post" action="/leave/{req_id}/document" enctype="multipart/form-data">
+<input type="hidden" name="csrf_token" value="{}" />
+<label for="file">Supporting document (PDF, PNG, or JPEG, max 10 MB):</label>
+<input id="file" name="file" type="file" accept=".pdf,.png,.jpg,.jpeg,application/pdf,image/png,image/jpeg" required />
+<p>Only HR can open the file. Your manager sees only whether it was received.</p>
+<div class="choices"><button type="submit">Upload document</button></div>
+</form>"#,
             html_escape(csrf)
         ),
         _ => "<p>No document upload is currently required for this request.</p>".to_owned(),
     };
-    let status = html_escape(&status);
-    format!(
-        r#"<!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8" />
-  <title>Leave Document Upload</title>
-</head>
-<body>
-  <h1>Leave Supporting Document</h1>
-  {banner}
-  <dl>
-    <dt>Leave type</dt><dd>{leave_type}</dd>
-    <dt>Dates</dt><dd>{dates} ({days} working days)</dd>
-    <dt>Status</dt><dd>{status}</dd>
-    <dt>Document status</dt><dd>{doc_status}</dd>
-  </dl>
-  {form_html}
-</body>
-</html>"#
+    let status = label(&status);
+    crate::page::simple(
+        "Leave Document Upload",
+        &format!(
+            r#"<h1>Leave Supporting Document</h1>
+{banner}<dl>
+<dt>Leave type</dt><dd>{leave_type}</dd>
+<dt>Dates</dt><dd>{dates} ({days} working days)</dd>
+<dt>Status</dt><dd>{status}</dd>
+<dt>Document status</dt><dd>{doc_status}</dd>
+</dl>
+{form_html}"#
+        ),
     )
 }

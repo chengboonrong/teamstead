@@ -1,4 +1,5 @@
 use crate::oauth::session::{Actor, browser_session, client_ip, session_cookie};
+use crate::page;
 use crate::pycompat::web::html_escape as escape;
 use axum::{
     Router,
@@ -19,6 +20,7 @@ pub fn router<S: Clone + Send + Sync + 'static>(state: IndexState) -> Router<S> 
     Router::new()
         .route("/health", get(health).fallback(method_not_allowed))
         .route("/", get(index).fallback(method_not_allowed))
+        .route(page::STYLE_PATH, get(style).fallback(method_not_allowed))
         .with_state(state)
 }
 
@@ -37,20 +39,31 @@ pub async fn health() -> impl IntoResponse {
     )
 }
 
+/// Public, like the start page. A browser asks again within minutes of an upgrade.
+async fn style() -> impl IntoResponse {
+    (
+        [
+            (header::CONTENT_TYPE, "text/css; charset=utf-8"),
+            (header::CACHE_CONTROL, "max-age=300"),
+        ],
+        page::STYLE,
+    )
+}
+
 pub async fn index(State(state): State<IndexState>, request: Request) -> Response {
     let Some(token) = session_cookie(request.headers(), &state.session_cookie_name) else {
         // Anyone on the internet can open this page, so it leaves no audit row (ADR-159).
-        return page(None);
+        return start_page(None);
     };
     crate::audit::operation("WEB_ROUTE", "index");
     let ip = client_ip(&request);
     match browser_session(&state.pool, &token, ip.as_deref(), false).await {
-        Ok(actor) => page(actor),
+        Ok(actor) => start_page(actor),
         Err(_) => (StatusCode::INTERNAL_SERVER_ERROR, "Internal Server Error").into_response(),
     }
 }
 
-fn page(actor: Option<Actor>) -> Response {
+fn start_page(actor: Option<Actor>) -> Response {
     let session_block = if let Some(actor) = actor {
         let admin_link = if actor.is_hr_admin {
             r#"<ul><li><a href="/admin">HR Admin UI</a></li></ul>"#
@@ -65,30 +78,20 @@ fn page(actor: Option<Actor>) -> Response {
     } else {
         r#"<p><a href="/login">Sign in</a> to access browser routes or HR Admin.</p>"#.into()
     };
-    let html = format!(
-        r#"<!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8" />
-  <title>Teamstead MCP Connector</title>
-  <style>
-    body {{ font-family: system-ui, sans-serif; max-width: 760px; margin: 32px auto; padding: 0 16px; line-height: 1.5; }}
-    code {{ background: #f4f4f4; padding: 2px 5px; border-radius: 3px; }}
-  </style>
-</head>
-<body>
-  <h1>Teamstead MCP Connector</h1>
-  {session_block}
-  <h2>Endpoints</h2>
-  <ul>
-    <li>MCP endpoint (Streamable HTTP, Bearer JWT): <code>POST /mcp/employee</code></li>
-    <li><a href="/.well-known/oauth-protected-resource">OAuth Protected Resource Metadata</a></li>
-    <li><a href="/.well-known/oauth-authorization-server">OAuth Authorization Server Metadata</a></li>
-    <li><a href="/admin">HR Admin UI</a> (requires <code>is_hr_admin = true</code>)</li>
-    <li><a href="/health">Health Check</a></li>
-  </ul>
-</body>
-</html>"#
+    let html = page::simple(
+        "Teamstead MCP Connector",
+        &format!(
+            r#"<h1>Teamstead MCP Connector</h1>
+{session_block}
+<h2>Endpoints</h2>
+<ul>
+<li>MCP endpoint (Streamable HTTP, Bearer JWT): <code>POST /mcp/employee</code></li>
+<li><a href="/.well-known/oauth-protected-resource">OAuth Protected Resource Metadata</a></li>
+<li><a href="/.well-known/oauth-authorization-server">OAuth Authorization Server Metadata</a></li>
+<li><a href="/admin">HR Admin UI</a> (requires <code>is_hr_admin = true</code>)</li>
+<li><a href="/health">Health Check</a></li>
+</ul>"#
+        ),
     );
     (
         [
@@ -108,7 +111,7 @@ mod tests {
 
     #[tokio::test]
     async fn guest_and_health_bodies() -> Result<(), axum::Error> {
-        let index = to_bytes(page(None).into_body(), 4096).await?;
+        let index = to_bytes(start_page(None).into_body(), 4096).await?;
         let health = to_bytes(health().await.into_response().into_body(), 4096).await?;
         assert_eq!(
             index.as_ref(),

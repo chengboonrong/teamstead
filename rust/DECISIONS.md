@@ -2974,3 +2974,42 @@ client an answer (RFC 6749, section 4.1.2.1).
   refused or cancelled Google sign-in.
 
 The Python reference has no consent page. No recorded case changes.
+
+## ADR-164: One frame for every page, and safer HR actions
+Status: accepted (2026-12-23)
+
+The maintainer approved this on 2026-12-23, after a review of every screen. The upload page was too
+small to read on a phone, HR could not open an uploaded document, one click ended an employment or
+gave HR access, a new name for a leave type dropped its document rule, waiting requests were lost
+among old ones, and the balance year was always 2026.
+
+- Every page except the development sign-in page has the same frame and one stylesheet,
+  `GET /style.css`. It is public like the start page and leaves no audit row. A later change of style
+  changes no recorded page. The consent page allows styles from this server only
+  (`style-src 'self'`).
+- HR opens an uploaded document at `GET /admin/leave-requests/{id}/document`. The type comes from the
+  bytes. One audit row, `admin_open_leave_document FILE_READ` with the request ID, commits before the
+  file leaves. Managers still see only whether a document was received. The upload page says so.
+- On the Employees page a new status, HR access and a new email open a preview first, as in the leave
+  queue (ADR-133). The preview runs the confirmation's checks, shows the effect and changes nothing.
+  A post without `step` and a JSON request change the employee at once, as before.
+- The leave queue page starts with the requests this administrator can decide, then the other waiting
+  ones, then the rest, each newest first. It shows 50 at a time and filters by status and year. JSON
+  still lists every request, newest first.
+- A leave type is edited in a form that starts from its stored values. The create form refuses a code
+  that exists. A post without `action` still creates or replaces.
+- The balance form asks for the year instead of filling in one.
+- Statuses read as words on pages. The History table, messages from the checks, JSON and the audit log
+  keep the codes.
+
+### Recording approval
+
+Twenty-four main cases get the new body. Their status, headers, effects and stored rows stay the
+same, and all of them already differed from the Python reference: 0001-index, 0136-index-signed-in,
+0137-index-signed-in-as-hr, 0138-index-with-expired-session, 0239-payslip-expired-session,
+0241-document-page, 0242-document-page-uppercase-id, 0243-document-page-not-required,
+0256-document-upload, 0257-document-upload-again, 0259-admin-page, 0266-admin-employees-page,
+0284-admin-leave-types-page, 0299-admin-balances-page, 0312-admin-holidays-page,
+0337-admin-leave-requests-page, 0349-admin-payslips-page, 0359-admin-audit-page,
+queue-a-cancel-preview, queue-b-cancel-stale-confirm, queue-c-cancel-confirm,
+queue-d-forged-decide-preview, trap-185-get-payslips and trap-202-post-leave.

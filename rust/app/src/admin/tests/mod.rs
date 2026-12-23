@@ -2,6 +2,7 @@
 mod against_python;
 mod balances;
 mod corrections;
+mod pages;
 mod publication;
 mod queue;
 mod stranded;

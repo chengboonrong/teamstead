@@ -2,6 +2,8 @@
 <html lang="en"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Review HR access</title>
+<link rel="stylesheet" href="/style.css">
+<header><div class="brand">Teamstead</div></header>
 <main>
 <h1>Allow {recipient} to access your HR records?</h1>
 <p>You are signed in as <strong>{name}</strong> ({email}).</p>
@@ -23,7 +25,7 @@ trigger email notifications. The client may retain information in chat history.<
 <p>Deny access if this is not you, or if you do not recognize the recipient or callback.</p>
 <form method="post" action="/oauth/consent">
 <input type="hidden" name="csrf_token" value="{csrf}">
-<button name="decision" value="deny">Deny</button>
-<button name="decision" value="allow">Allow</button>
+<div class="choices"><button class="quiet" name="decision" value="deny">Deny</button>
+<button class="quiet" name="decision" value="allow">Allow</button></div>
 </form>
 </main></html>

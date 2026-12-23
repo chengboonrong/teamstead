@@ -2,39 +2,34 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Cancel leave — HR Admin</title>
-  <style>
-    body { font-family: system-ui, sans-serif; max-width: 1100px; margin: 24px auto; padding: 0 16px; }
-    table { border-collapse: collapse; width: 100%; margin: 12px 0; }
-    th, td { border: 1px solid #ddd; padding: 6px 8px; text-align: left; font-size: 14px; }
-    th { background: #f5f5f5; }
-    form.inline { display: inline; }
-    .card { border: 1px solid #ddd; padding: 12px; margin: 12px 0; }
-  </style>
+  <link rel="stylesheet" href="/style.css" />
 </head>
-<body>
-  <header>
-    <h1>Cancel leave</h1>
-    <p>Signed in as Daniel Lim (hr.admin@acme.test)</p>
-    <nav style="margin-bottom:16px"><a href="/admin">Dashboard</a> | <a href="/admin/employees">Employees</a> | <a href="/admin/leave-types">Leave Types</a> | <a href="/admin/balances">Balances &amp; CSV</a> | <a href="/admin/holidays">Holidays</a> | <a href="/admin/leave-requests">Leave Requests</a> | <a href="/admin/payslips">Payslips Zip</a> | <a href="/admin/audit">Audit Log</a></nav>
-  </header>
-  
-        <div class="card">
-          <h2>Cancel leave: preview</h2>
-          <table>
-            <tr><th>Request</th><td>5eed0000-0000-8000-8000-000000000107</td></tr>
-            <tr><th>Employee</th><td>Amina Rahman (emp-ceo)</td></tr>
-            <tr><th>Type</th><td>Annual Leave</td></tr>
-            <tr><th>Dates</th><td>2026-02-16..2026-02-16</td></tr>
-            <tr><th>Days</th><td>1.0</td></tr>
-            <tr><th>Status</th><td>APPROVED</td></tr>
-            <tr><th>Balance</th><td>entitled 18.0, used 1.0, held 2.0</td></tr>
-          </table>
-          <p><strong>Impact:</strong> Cancels the request and returns its 1.0 days to the remaining balance. The employee is notified.</p>
-          <p>Note: Plans changed</p>
-          <form method="post" action="/admin/leave-requests/5eed0000-0000-8000-8000-000000000107/cancel"><input type="hidden" name="csrf_token" value="12f2a8f75f6c47bd8089d58d568f2bf651aeb2b779785a2c393de67c379f5972" /><input type="hidden" name="step" value="confirm" /><input type="hidden" name="version" value="776d3cc9b4a985db268f6ab93ca41feb" /><input type="hidden" name="note" value="Plans changed" /><button type="submit">Confirm</button></form>
-          <p><a href="/admin/leave-requests">Back to the queue</a></p>
-        </div>
-        
+<body class="wide">
+<header>
+<div class="brand">Teamstead <span>Signed in as Daniel Lim (hr.admin@acme.test)</span>
+<form method="post" action="/logout"><button class="quiet">Sign out</button></form></div>
+<nav aria-label="HR Admin"><a href="/admin">Dashboard</a><a href="/admin/employees">Employees</a><a href="/admin/leave-types">Leave Types</a><a href="/admin/balances">Balances &amp; CSV</a><a href="/admin/holidays">Holidays</a><a href="/admin/leave-requests" aria-current="true">Leave Requests</a><a href="/admin/payslips">Payslips Zip</a><a href="/admin/audit">Audit Log</a></nav>
+</header>
+<main>
+<h1>Cancel leave</h1>
+<div class="card">
+<h2>Cancel leave: preview</h2>
+<dl>
+<dt>Employee</dt><dd>Amina Rahman (emp-ceo)</dd>
+<dt>Type</dt><dd>Annual Leave</dd>
+<dt>Dates</dt><dd>2026-02-16</dd>
+<dt>Days</dt><dd>1.0</dd>
+<dt>Status</dt><dd>Approved</dd>
+<dt>Balance</dt><dd>entitled 18.0, used 1.0, held 2.0</dd>
+<dt>Request ID</dt><dd>5eed0000-0000-8000-8000-000000000107</dd>
+</dl>
+<p><strong>Impact:</strong> Cancels the request and returns its 1.0 days to the remaining balance. The employee is notified.</p>
+<p>Note: Plans changed</p>
+<form method="post" action="/admin/leave-requests/5eed0000-0000-8000-8000-000000000107/cancel"><input type="hidden" name="csrf_token" value="12f2a8f75f6c47bd8089d58d568f2bf651aeb2b779785a2c393de67c379f5972" /><input type="hidden" name="step" value="confirm" /><input type="hidden" name="version" value="776d3cc9b4a985db268f6ab93ca41feb" /><input type="hidden" name="note" value="Plans changed" /><button type="submit">Confirm</button></form>
+<p><a href="/admin/leave-requests">Back to the queue</a></p>
+</div>
+</main>
 </body>
 </html>
