@@ -52,6 +52,13 @@ jobs:
           --offline --include-fragments --no-progress
           README.md CONTRIBUTING.md SECURITY.md THIRD_PARTY_NOTICES.md
           'deploy/**/*.md' docs/architecture.html rust/recording/README.md
+      # Node comes with the runner. Building Teamstead does not need it.
+      - name: Check that the chat card page matches its source
+        working-directory: rust/app/card
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm run build
+          git diff --exit-code -- ../src/mcp/card.html ../../../LICENSES/card.txt
       # The recovery drill must use production's Postgres.
       - name: Check production image pins
         run: |

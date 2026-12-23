@@ -268,7 +268,7 @@ async fn handle(State(state): State<Arc<Endpoint>>, request: Request) -> Respons
                 .into_response();
         }
         Reply::Event(frame) => Body::from(frame),
-        Reply::Invoke { id, tool } => {
+        Reply::Invoke { id, tool, card } => {
             let call = tokio::spawn(async move {
                 let name = tool.name();
                 let result = service::tools::execute(
@@ -283,6 +283,10 @@ async fn handle(State(state): State<Arc<Endpoint>>, request: Request) -> Respons
                     },
                 )
                 .await;
+                let result = match card {
+                    Some(card) => card.draw(result, &state.settings.app_base_url),
+                    None => result,
+                };
                 mcp::outcome(&id, name, result)
             });
             let period = Duration::from_secs(15);

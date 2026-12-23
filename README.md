@@ -31,8 +31,11 @@ One Rust service (`rust/app`) on Postgres:
   upload (`<employee_id>.pdf`); a read-only audit log viewer. A change of
   status, HR access or email shows its effect first and waits for a
   confirmation.
-- **MCP connector.** Stateless Streamable HTTP at `/mcp/employee` with 9
+- **MCP connector.** Stateless Streamable HTTP at `/mcp/employee` with 10
   employee and manager tools. Every tool input goes through an allowlist.
+- **Cards in the chat.** Claude and ChatGPT show balances, the leave form, own
+  requests, payslips and waiting approvals as cards with buttons, drawn with
+  [A2UI](https://a2ui.org/). Other clients get the same answers as text.
 - **OAuth 2.1 authorization server.** Discovery metadata, dynamic client
   registration (RFC 7591) and Client ID Metadata Documents, PKCE S256,
   15-minute access tokens and rotating refresh tokens that revoke the chain on

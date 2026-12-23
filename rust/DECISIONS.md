@@ -3014,6 +3014,43 @@ same, and all of them already differed from the Python reference: 0001-index, 01
 queue-a-cancel-preview, queue-b-cancel-stale-confirm, queue-c-cancel-confirm,
 queue-d-forged-decide-preview, trap-185-get-payslips and trap-202-post-leave.
 
+## ADR-165: Cards in the chat
+Status: accepted (2026-12-23)
+
+The maintainer approved this on 2026-12-23, after a trial. In a chat a person had to type every date
+and decision, and got every list as text.
+
+- Six reading tools name a page in `_meta.ui.resourceUri` (MCP Apps, 2026-01-26). A chat app that
+  knows MCP Apps shows the page as a card with buttons. Other clients ignore the field, and the
+  results of the nine older tools do not change.
+- Two tools are new. `open_leave_form` opens the form for the model, empty or filled in, and returns
+  the balances. `load_card` is for the page only (`visibility: ["app"]`), so the model does not see
+  it. It draws the answer of one of the six reading tools, with that tool's permissions, fields and
+  audit row, and refuses every other tool.
+- A card shows only what its tool tells the model. HR work, amounts, documents, sign-in, consent and
+  the audit log stay on web pages. A card only links to a payslip or an upload page.
+- A card asks for its own content, so a card in an old chat shows today's state. This writes one more
+  audit row of the reading tool.
+- A button calls the tool that the model would call. A chat app may let a card do that without asking
+  the person, so cancel, approve and reject ask once more inside the card, and submit follows the
+  preview. The page tells the model which buttons were pressed and what came of it.
+- A chat app can lose a call on its way. The page asks again for a card, which changes nothing. It
+  never repeats a change by itself.
+- ChatGPT turns a refusal into a technical error with Teamstead's sentence inside. The page takes that
+  sentence out. If ChatGPT ever words the error differently, the card gives a general message.
+- The cards are A2UI 1.0 messages. The page is built from `rust/app/card` with esbuild and contains
+  `@a2ui/lit`, `@a2ui/web_core` and `lit` (ADR-010). It is checked in and compiled into the binary, so
+  only a person who changes the page needs Node. CI checks that the page matches its source.
+- The page's address ends with its checksum, because a chat app keeps a page by its address. An older
+  address gets today's page. A later change of the page changes only this checksum in the recorded
+  tool lists and needs no new approval.
+
+### Recording approval
+
+Four main cases get the new tool list: 0034-supported-protocol-version, 0038-tools-list,
+0039-string-request-id and 0042-lowercase-bearer-scheme. Their status, headers, effects and stored
+rows stay the same, and all of them already differed from the Python reference.
+
 ## ADR-166: A consent page people can take in at a glance
 Status: accepted (2026-12-23)
 

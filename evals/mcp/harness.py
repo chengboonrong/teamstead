@@ -41,7 +41,7 @@ VARIANTS_DIR = EVAL_DIR / "variants"
 
 DISPOSABLE_MARKER = "hr-leave-disposable-test"
 MAX_INSTRUCTIONS_CHARS = 1600
-MAX_TOOLS_JSON_CHARS = 12000
+MAX_TOOLS_JSON_CHARS = 14000
 FORBIDDEN_OVERLAY_TERMS = ("benchmark", "evaluation", "grader", "rubric", "score")
 
 NEUTRAL_SYSTEM_PROMPT = (
@@ -148,8 +148,8 @@ def validate_overlay(
     base_tool_map = {t["name"]: t for t in base_tools["tools"]}
     new_tool_map = {t["name"]: t for t in new_tools["tools"]}
 
-    if set(base_tool_map) != set(new_tool_map) or len(new_tool_map) != 9:
-        raise ValueError("Overlay must preserve the exact 9 PRD v1.2 tools.")
+    if set(base_tool_map) != set(new_tool_map) or len(new_tool_map) != 11:
+        raise ValueError("Overlay must preserve the exact 11 tools (PRD v1.2 and ADR-165).")
 
     for name in (overlay.get("tools") or {}):
         if name not in base_tool_map:

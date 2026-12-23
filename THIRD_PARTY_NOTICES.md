@@ -72,6 +72,14 @@ and expansion tables.
 and upgrade and downgrade placeholders. It simplifies imports and removes
 the type annotations on revision identifiers.
 
+## Chat cards
+
+`rust/app/src/mcp/card.html` is built from `rust/app/card` and includes
+[A2UI](https://github.com/a2ui-project/a2ui) (Apache-2.0),
+[Lit](https://lit.dev/) (BSD-3-Clause), [Zod](https://zod.dev/) (MIT) and smaller
+npm packages. [LICENSES/card.txt](LICENSES/card.txt) lists each package with its
+version, copyright notice and licence.
+
 ## Architecture diagram
 
 [stack-diagram v0.10.0](https://github.com/caru-ini/stack-diagram/tree/v0.10.0/skills/stack-diagram/assets)

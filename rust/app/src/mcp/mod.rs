@@ -1,6 +1,7 @@
 //! Stateless streamable HTTP. A request either finishes here or needs one
 //! authenticated domain call. Nothing is shared between MCP sessions.
 mod auth;
+mod cards;
 mod validation;
 use crate::{
     domain::{DomainError, service::tools::Tool},
@@ -11,6 +12,7 @@ use crate::{
     settings::DEFAULT_TIME_ZONE,
 };
 pub(crate) use auth::decode_access_token;
+pub use cards::Card;
 use serde_json::{Value, json as object};
 use validation::string;
 
@@ -28,7 +30,12 @@ pub enum Reply {
     Http(u16, String),
     Versions(String),
     Event(String),
-    Invoke { id: String, tool: Tool },
+    Invoke {
+        id: String,
+        tool: Tool,
+        /// Draw the answer instead of giving it to the model (ADR-165).
+        card: Option<Card>,
+    },
 }
 
 fn error_body(code: i32, message: &str) -> String {
@@ -216,7 +223,7 @@ pub fn post(bytes: &[u8], protocol: Option<&str>, zone: &str) -> Reply {
         "prompts/list" => result(r#"{"prompts":[]}"#),
         "resources/list" => result(r#"{"resources":[]}"#),
         "resources/templates/list" => result(r#"{"resourceTemplates":[]}"#),
-        "tools/list" => result(&in_zone(TOOLS, zone)),
+        "tools/list" => result(&cards::addresses(&in_zone(TOOLS, zone))),
         "tools/call" => {
             let Some(name) = text("name") else {
                 return invalid();
@@ -225,8 +232,13 @@ pub fn post(bytes: &[u8], protocol: Option<&str>, zone: &str) -> Reply {
             if args.as_ref().is_some_and(|v| v.items().is_none()) {
                 return invalid();
             }
-            match validation::tool(&name, args) {
-                Ok(tool) => Reply::Invoke { id, tool },
+            let call = if name == cards::LOAD {
+                Card::request(args).map(|(tool, card)| (tool, Some(card)))
+            } else {
+                validation::tool(&name, args).map(|tool| (tool, None))
+            };
+            match call {
+                Ok((tool, card)) => Reply::Invoke { id, tool, card },
                 Err(message) => {
                     crate::audit::rejected(
                         validation::known_tool(&name)
@@ -243,13 +255,16 @@ pub fn post(bytes: &[u8], protocol: Option<&str>, zone: &str) -> Reply {
         {
             fault(0, format!("Unknown prompt: {}", repr(&name)))
         }
-        "resources/read" if let Some(uri) = uri() => fault(
-            -32002,
-            format!(
-                "Resource not found: Unknown resource: {}",
-                repr(uri.as_str())
+        "resources/read" if let Some(uri) = uri() => match cards::page(uri.as_str()) {
+            Some(page) => result(&page),
+            None => fault(
+                -32002,
+                format!(
+                    "Resource not found: Unknown resource: {}",
+                    repr(uri.as_str())
+                ),
             ),
-        ),
+        },
         "tasks/list" => fault(-32601, "Method not found".into()),
         "tasks/get" | "tasks/result" | "tasks/cancel" if text("taskId").is_some() => {
             fault(-32601, "Method not found".into())

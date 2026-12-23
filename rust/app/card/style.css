@@ -1,0 +1,95 @@
+/* The chat app's own colours and fonts where it gives them (MCP Apps style variables),
+   and Teamstead's web pages' colours where it does not. */
+:root {
+  --a2ui-color-background: var(--color-background-primary, light-dark(#fff, #262624));
+  --a2ui-color-surface: var(--color-background-primary, light-dark(#fff, #262624));
+  --a2ui-color-on-background: var(--color-text-primary, light-dark(#1f2933, #ececea));
+  --a2ui-color-on-surface: var(--color-text-primary, light-dark(#1f2933, #ececea));
+  --a2ui-color-on-secondary: var(--color-text-primary, light-dark(#1f2933, #ececea));
+  --a2ui-color-input: var(--color-background-primary, light-dark(#fff, #30302e));
+  --a2ui-color-on-input: var(--color-text-primary, light-dark(#1f2933, #ececea));
+  --a2ui-color-border: var(--color-border-primary, light-dark(#c4ccd4, #55534e));
+  --a2ui-color-primary: light-dark(#0b5cad, #2468b4);
+  --a2ui-color-primary-hover: light-dark(#094b8d, #1d5698);
+  --a2ui-text-caption-color: var(--color-text-secondary, light-dark(#5b6670, #a9a7a0));
+  --a2ui-border-radius: 8px;
+  --a2ui-font-size: 15px;
+  --a2ui-font-size-xl: 18px;
+  --a2ui-font-size-xs: 13px;
+  --a2ui-label-font-size: 14px;
+  --a2ui-label-font-weight: 600;
+  --a2ui-column-gap: 12px;
+  --a2ui-button-margin: 0;
+  --a2ui-button-padding: 10px 16px;
+  --a2ui-button-border-radius: 8px;
+  --a2ui-button-font-weight: 600;
+  --a2ui-choicepicker-chip-padding: 10px 16px;
+  --a2ui-choicepicker-chip-font-size: 15px;
+  --a2ui-choicepicker-gap: 8px;
+  --a2ui-checkbox-size: 22px;
+  --a2ui-checkbox-margin: 4px 0;
+  --a2ui-checkbox-gap: 10px;
+  --a2ui-textfield-padding: 10px 12px;
+  --a2ui-datetimeinput-padding: 10px 12px;
+}
+/* A2UI adds these with the first card. The page needs them before that. */
+.a2ui-light {
+  color-scheme: light;
+}
+.a2ui-dark {
+  color-scheme: dark;
+}
+/* The chat app draws the border (prefersBorder), so the page keeps its content off it. Not
+   with the body's own padding: ChatGPT sets that to zero at the top and bottom. */
+main {
+  padding: 16px;
+}
+body {
+  margin: 0;
+  background: var(--a2ui-color-background);
+  color: var(--a2ui-color-on-background);
+  font: 15px/1.5 var(--font-sans, system-ui, sans-serif);
+}
+body[aria-busy] {
+  opacity: 0.6;
+  pointer-events: none;
+}
+#status {
+  margin: 0 0 8px;
+  padding: 10px 14px;
+  border-radius: 8px;
+  overflow-wrap: anywhere;
+}
+#status::first-letter {
+  text-transform: uppercase;
+}
+#status:empty {
+  display: none;
+}
+#status[data-kind='done'] {
+  background: light-dark(#e3f1e8, #1f3a2a);
+}
+#status[data-kind='error'] {
+  background: light-dark(#fbe9e7, #4a2521);
+}
+/* A2UI has no variables for these. Its elements have no shadow root, so plain rules reach them. */
+body .a2ui-button {
+  min-height: 44px;
+  font: inherit;
+  font-weight: 600;
+}
+body input:not([type='checkbox']) {
+  box-sizing: border-box;
+  min-height: 44px;
+  font: inherit;
+}
+body a2ui-basic-row {
+  flex-wrap: wrap;
+}
+body .a2ui-text p,
+body .a2ui-text-caption {
+  overflow-wrap: anywhere;
+}
+body .a2ui-text-caption em {
+  font-style: normal;
+}

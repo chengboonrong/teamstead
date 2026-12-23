@@ -97,6 +97,24 @@ every crate in the binary against `rust/about.toml`. It fails on a licence that
 file does not accept, or when a licence file that it clarifies changes. Review
 the new licence before you update the file.
 
+## Chat cards
+
+`rust/app/src/mcp/cards.rs` decides what a card shows. The page that draws it is
+built from `rust/app/card` into `rust/app/src/mcp/card.html`, which is checked
+in, so the Rust build needs no Node. After a change in `rust/app/card`, run this
+with Node 22 or later:
+
+```sh
+cd rust/app/card
+npm ci --ignore-scripts
+npm run build
+```
+
+CI builds the page again and fails when the files differ. The page's address in
+the tool list ends with its checksum, so the replay then names four recorded
+tool lists. Put the new checksum into them. This needs no new approval
+(ADR-165).
+
 ## Style
 
 - Repository text is in English: plain words, short sentences.

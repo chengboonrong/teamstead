@@ -22,7 +22,8 @@ the same thing the same way. Add terms as units bring them.
 | Private storage (`LocalPrivateStorage`) | Files on disk under a private root, addressed by a validated object key. | `PrivateStorage`, `ObjectKey` |
 | Audit log (`audit_log`) | Append-only record of actions: `hr_app` may only SELECT and INSERT. Written on a second connection, so it survives a rollback. | `AuditEntry` |
 | Allowlist model (`AllowlistModel`) | A tool result type naming the only fields a chat may see. | one response struct per model, fields in the same order |
-| Tool | One of the 9 MCP tools: 5 read, 4 write. | `tools` |
+| Tool | One of the 10 MCP tools for the model: 6 read, 4 write. An 11th, `load_card`, serves only cards. | `tools` |
+| Card | A tool's answer drawn in the chat, with buttons. | `mcp::cards` |
 | Layer 2 auth (`Layer2AuthMiddleware`) | The bearer-token check in front of the MCP endpoint. | `McpAuthGate` |
 | Registration type | How an OAuth client is known: `DCR`, `CIMD` (the client id is the URL of its metadata document; it signs in with `private_key_jwt`) or `STATIC`. | `RegistrationType` |
 | Flow type | `MCP_OAUTH` (an MCP client's login) or `BROWSER_SSO` (a browser login for the payslip, document and admin pages). | `FlowType` |

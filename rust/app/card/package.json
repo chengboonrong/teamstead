@@ -1,0 +1,18 @@
+{
+  "name": "teamstead-card",
+  "private": true,
+  "license": "AGPL-3.0-only",
+  "description": "Source of rust/app/src/mcp/card.html, the page behind the chat cards",
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "dependencies": {
+    "@a2ui/lit": "0.17.1",
+    "@a2ui/web_core": "0.18.0",
+    "lit": "3.3.3"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.1"
+  }
+}

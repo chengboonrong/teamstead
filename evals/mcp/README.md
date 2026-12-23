@@ -28,7 +28,7 @@ The harness starts a disposable Postgres project, refuses a database that
 already holds tables, marks the new one, and runs `teamstead migrate`, `seed`,
 and `serve`. A local proxy supplies a synthetic
 employee or manager token and applies the variant to `initialize` and
-`tools/list`. Tool calls go to the Rust server. The checks cover the nine-tool
+`tools/list`. Tool calls go to the Rust server. The checks cover the eleven-tool
 contract, character limits, proxy responses, and each scenario's setup. The
 harness checks the database marker before each reset and verifies that setup
 leaves no balance discrepancies. This mode makes no model calls.

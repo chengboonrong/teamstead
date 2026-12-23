@@ -11,3 +11,4 @@ build/
 **/app-cases/replay-report.md
 **/app-cases/drift-report.md
 .eval-runs/
+node_modules/

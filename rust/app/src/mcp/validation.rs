@@ -242,7 +242,7 @@ pub(super) fn tool(name: &str, args: Option<Decoded>) -> Result<Tool, String> {
             .ok_or_else(|| format!("Missing field {field}"))
     };
     Ok(match name {
-        "get_leave_balance" => Tool::Balance(required("year")?),
+        "get_leave_balance" | "open_leave_form" => Tool::Balance(required("year")?),
         "preview_leave_request" => Tool::Preview {
             leave_type: required("leave_type")?,
             start: required("start_date")?,
