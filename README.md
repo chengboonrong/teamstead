@@ -5,9 +5,9 @@ It has an HR admin UI and an MCP connector, so employees and managers can work
 with it from Claude or ChatGPT.
 
 **Status: early.** Teamstead has been tested with synthetic data only. It has
-not yet been used with real employee data. Google sign-in and the Directory
-reconcile have been tested only against stub Google endpoints, not a real
-Google Workspace.
+not yet been used with real employee data. Google sign-in has been tested with
+a real Google organization. The Directory reconcile has been tested only against
+stub Google endpoints.
 
 ## Features
 
@@ -95,6 +95,13 @@ uv run python -c "from hr_leave_mcp.auth import issue_access_token; from hr_leav
 Send it as `Authorization: Bearer <token>` to
 `POST http://127.0.0.1:8090/mcp/employee`. Use this only with the demo, never
 with production secrets.
+
+## Try it for free
+
+Run a release on your own computer with a public HTTPS address, Google sign-in
+and real mail, and use it from Claude or ChatGPT. It needs only free plans,
+besides a domain you own. The [free setup guide](deploy/free/README.md)
+has a prompt for an AI agent that does most of the work with you.
 
 ## Self-hosting
 

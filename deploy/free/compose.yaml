@@ -1,0 +1,26 @@
+# The free trial in README.md: Tailscale Funnel in front of the gateway of ../compose.yaml.
+# Nothing is published on the host. Funnel passes the TLS bytes through, so nginx still ends TLS,
+# and the PROXY protocol gives nginx the client's real address.
+services:
+  gateway:
+    ports: !reset []
+    volumes:
+      - ${TRIAL_DIR:?}/nginx.conf.template:/etc/nginx/templates/default.conf.template:ro
+  funnel:
+    image: tailscale/tailscale:v1.106.4@sha256:f35eb2bb8142b452a8f3bd04b163406200c3a28cb11437b539efdec9bad23a9c
+    restart: unless-stopped
+    environment:
+      TS_HOSTNAME: teamstead
+      TS_STATE_DIR: /var/lib/tailscale
+      TS_USERSPACE: "true"
+      TS_SERVE_CONFIG: /config/serve.json
+    networks:
+      default:
+        ipv4_address: ${FUNNEL_IP:?}
+    # Compose reads paths from the folder of ../compose.yaml.
+    volumes:
+      - funnel:/var/lib/tailscale
+      - ./free/serve.json:/config/serve.json:ro
+      - ${TRIAL_DIR:?}/tls:/tls
+volumes:
+  funnel:

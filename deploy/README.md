@@ -38,7 +38,7 @@ Inject these values from a secret manager into the deployment shell. Keep keys, 
 | `TIME_ZONE` | The organization's time zone as `UTC` or an IANA `Area/Location` name such as `Asia/Kuala_Lumpur`. AI clients use it to resolve relative dates such as "tomorrow". |
 | `GOOGLE_WORKSPACE_DOMAIN`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Lowercase corporate DNS domain and Workspace OIDC credentials. |
 | `OAUTH_CLIENTS` | Nonempty JSON array of IT-approved client IDs, recipient names and callbacks. See below. |
-| `DIRECTORY_KEY_FILE`, `GOOGLE_DIRECTORY_DELEGATED_ADMIN` | Absolute path to delegated service-account JSON and admin email. Grant Directory users read-only scope. Confirm the returned domain covers every active employee before starting hourly sync. |
+| `DIRECTORY_KEY_FILE`, `GOOGLE_DIRECTORY_DELEGATED_ADMIN` | Absolute path to delegated service-account JSON and admin email. Organizations created since May 2024 block these keys: an Organization Policy Administrator first turns off `iam.managed.disableServiceAccountKeyCreation`, or the older `iam.disableServiceAccountKeyCreation`, for that project. Grant Directory users read-only scope. Confirm the returned domain covers every active employee before starting hourly sync. |
 | `SMTP_HOST`, `SMTP_PORT` (default 587), `SMTP_USERNAME`, `SMTP_PASSWORD`, `SMTP_FROM_EMAIL` | Authenticated STARTTLS relay with a lowercase DNS name and verified sender. Test delivery to a controlled inbox. |
 
 Compose sets `APP_PROFILE=production` for the three Rust commands. The app accepts only
@@ -116,18 +116,16 @@ under advanced settings. Enter `claude-connector` and leave the secret blank.
 On Team and Enterprise plans, an Owner adds connectors for the organization.
 
 **ChatGPT** gives each connector its own callback, because Teamstead does not
-return the `iss` authorization response parameter (RFC 9207). Create the
-connector, then copy its redirect URI,
-`https://chatgpt.com/connector/oauth/<callback_id>`, from its management page.
-Register `https://chatgpt.com/oauth/<callback_id>/client.json` with the
-`redirect_uris` that document lists.
+return the `iss` authorization response parameter (RFC 9207). In ChatGPT's form
+for a custom MCP server, open Advanced OAuth settings and copy the callback URL,
+`https://chatgpt.com/connector/oauth/<callback_id>`. Register
+`https://chatgpt.com/oauth/<callback_id>/client.json` with the `redirect_uris`
+that document lists, then create the connector.
 
-Claude Code 2.1.353 signed in, called tools and refreshed tokens against a local
-development server. A production-profile server started sign-in for the Claude
-Code and Claude entries above. The steps for hosted Claude and ChatGPT follow
+Claude, Claude Code 2.1.355 and ChatGPT signed in and called tools against
+v0.1.0-rc.3 on a public address in December 2026. The steps follow
 [Anthropic's](https://claude.com/docs/connectors/building/authentication) and
-[OpenAI's](https://developers.openai.com/plugins/build/auth) documentation and
-are not yet tested against Teamstead.
+[OpenAI's](https://developers.openai.com/plugins/build/auth) documentation.
 
 ### Database transport
 

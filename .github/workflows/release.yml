@@ -1,13 +1,13 @@
 name: Release
 
 # A version tag on main publishes the scratch image from rust/Dockerfile to GHCR and a
-# GitHub release with the static musl binaries. Pull requests that change this file, and
-# manual runs, build and package the same files without publishing anything.
+# GitHub release with the static musl binaries. Pull requests that change this file or deploy/,
+# and manual runs, build, package and check the same files without publishing anything.
 on:
   push:
     tags: ["v[0-9]+.[0-9]+.[0-9]+*"]
   pull_request:
-    paths: [.github/workflows/release.yml]
+    paths: [.github/workflows/release.yml, "deploy/**"]
   workflow_dispatch:
 
 permissions:
@@ -74,6 +74,10 @@ jobs:
           done
           cd dist
           sha256sum -- *.tar.gz | tee SHA256SUMS
+      - name: Check the free setup with the image
+        run: |
+          docker buildx build -f rust/Dockerfile --progress plain --load -t teamstead:rehearsal .
+          bash deploy/free/test.sh teamstead:rehearsal
       - name: Log in to GHCR
         if: env.PUBLISH == 'true'
         env:

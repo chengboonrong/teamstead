@@ -1,0 +1,4 @@
+{
+  "TCP": { "443": { "TCPForward": "gateway:443", "ProxyProtocol": 2 } },
+  "AllowFunnel": { "${TS_CERT_DOMAIN}:443": true }
+}

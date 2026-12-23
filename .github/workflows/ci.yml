@@ -51,7 +51,7 @@ jobs:
           lycheeverse/lychee@sha256:eaff3e0a13603c9a701accfcc84f44158bb77bf36ecfa4622b626056c3463892
           --offline --include-fragments --no-progress
           README.md CONTRIBUTING.md SECURITY.md THIRD_PARTY_NOTICES.md
-          'deploy/*.md' docs/architecture.html rust/recording/README.md
+          'deploy/**/*.md' docs/architecture.html rust/recording/README.md
       # The recovery drill must use production's Postgres.
       - name: Check production image pins
         run: |
