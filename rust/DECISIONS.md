@@ -2956,3 +2956,21 @@ page (ADR-159).
 
 - 0033-unsupported-protocol-version: no audit row. The case equals the Python reference again, so
   it is no longer in [approved-changes.txt](approved-changes.txt).
+
+## ADR-163: Tell the client when a person denies access
+Status: accepted (2026-12-23)
+
+The maintainer approved this on 2026-12-23. After Deny on the consent page, Teamstead showed
+"Access denied." and told the client nothing, so Claude Code went on waiting. OAuth sends the
+client an answer (RFC 6749, section 4.1.2.1).
+
+- Deny opens the client's callback with `error=access_denied` and the client's `state`, also after
+  the consent has expired. This is the callback that was checked when the sign-in started. In
+  production the operator lists every callback (ADR-123, ADR-154), so Deny cannot lead to an unknown
+  site.
+- There is still no code, one audit row `oauth_authorize FORBIDDEN`, and one decision per sign-in.
+- Other refusals keep their page, because the person has to read it: Allow after the consent has
+  expired or for an account that is no longer active, a repeated decision, another browser, and a
+  refused or cancelled Google sign-in.
+
+The Python reference has no consent page. No recorded case changes.

@@ -86,6 +86,22 @@ struct LoginState {
     expires_at: DateTime<Utc>,
 }
 
+impl LoginState {
+    /// The client's callback with an answer to its request (RFC 6749, 4.1.2).
+    fn answer(&self, name: &str, value: &str) -> Result<Callback> {
+        let uri = self.redirect_uri.as_deref().ok_or(Internal)?;
+        let mut params = vec![(name, value)];
+        if let Some(state) = self.client_state.as_deref().filter(|v| !v.is_empty()) {
+            params.push(("state", state))
+        }
+        let sep = if uri.contains('?') { '&' } else { '?' };
+        Ok(Callback {
+            url: format!("{uri}{sep}{}", urlencode(&params)),
+            cookie: None,
+        })
+    }
+}
+
 impl Service {
     pub async fn authorize(&self, query: &Pairs, ip: Option<&str>) -> Result<Start> {
         let id = query.get("client_id").unwrap_or("");
@@ -393,6 +409,9 @@ impl Service {
                 "FORBIDDEN",
             )
             .await?;
+            if form.get("decision") == Some("deny") {
+                return grant.login.answer("error", "access_denied");
+            }
             return Err(reject());
         }
         self.issue_code(
@@ -508,7 +527,7 @@ impl Service {
             .lock_login(id, email, epoch, action, ip, login.client_id.as_deref())
             .await?;
         let code = session::versioned(random::<32>("ac_")?, generation);
-        let uri = login.redirect_uri.ok_or(Internal)?;
+        let callback = login.answer("code", &code)?;
         sqlx::query(
             "INSERT INTO oauth_authorization_codes
             (code_hash,client_id,employee_id,redirect_uri,code_challenge,
@@ -521,7 +540,7 @@ impl Service {
         )
         .bind(&login.client_id)
         .bind(id)
-        .bind(&uri)
+        .bind(login.redirect_uri)
         .bind(login.code_challenge)
         .bind(login.scope)
         .bind(login.resource)
@@ -540,15 +559,7 @@ impl Service {
         )
         .await?;
         tx.commit().await?;
-        let mut params = vec![("code", code.as_str())];
-        if let Some(state) = login.client_state.as_deref().filter(|v| !v.is_empty()) {
-            params.push(("state", state))
-        }
-        let sep = if uri.contains('?') { '&' } else { '?' };
-        Ok(Callback {
-            url: format!("{uri}{sep}{}", urlencode(&params)),
-            cookie: None,
-        })
+        Ok(callback)
     }
 
     async fn issue_session(

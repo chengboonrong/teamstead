@@ -325,6 +325,12 @@ async fn google_callback_requires_bound_consent_before_code() -> Test {
                         && location.ends_with("&state=client-state")
                 );
                 issued.push((uri, code));
+            } else if flow == "deny" {
+                assert_eq!(result.status(), 303);
+                assert_eq!(
+                    result.headers()["location"],
+                    "https://recipient.test/cb?error=access_denied&state=client-state"
+                );
             } else {
                 assert_eq!(result.status(), 403);
             }
