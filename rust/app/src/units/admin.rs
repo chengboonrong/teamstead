@@ -1002,7 +1002,7 @@ pub fn router<S: Clone + Send + Sync + 'static>(
             )
             .route(&format!("{path}/"), any(crate::front_door::slash_redirect));
     }
-    Ok(router)
+    Ok(router.route_layer(axum::middleware::from_fn(browser::error_page)))
 }
 
 fn methods_have_get(path: &str) -> bool {

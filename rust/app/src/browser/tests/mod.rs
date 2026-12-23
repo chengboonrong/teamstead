@@ -239,6 +239,72 @@ async fn form_dispatches_on_media_type_as_starlette() {
 }
 
 #[tokio::test]
+async fn people_read_errors_as_a_page() -> Result<(), Box<dyn std::error::Error>> {
+    use axum::{Router, middleware::from_fn, routing::get};
+    let app = Router::new()
+        .route("/refused", get(|| async { forbidden() }))
+        .route(
+            "/invalid",
+            get(|| async { error(StatusCode::BAD_REQUEST, "x", "<b> is not a date") }),
+        )
+        .route("/fine", get(|| async { json(StatusCode::OK, &true) }))
+        .route("/broken", get(|| async { internal_error() }))
+        .route_layer(from_fn(error_page));
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await?;
+    let base = format!("http://{}", listener.local_addr()?);
+    let server = tokio::spawn(async move { axum::serve(listener, app).await });
+    let http = reqwest::Client::builder().no_proxy().build()?;
+    let chrome = "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8";
+    for (path, accept, status, kind, contained) in [
+        (
+            "/refused",
+            chrome,
+            403,
+            "text/html",
+            "<h1>Access denied.</h1>",
+        ),
+        ("/refused", chrome, 403, "text/html", "ask HR"),
+        ("/refused", "*/*", 403, "application/json", "\"forbidden\""),
+        (
+            "/invalid",
+            chrome,
+            400,
+            "text/html",
+            "&lt;b&gt; is not a date",
+        ),
+        ("/invalid", chrome, 400, "text/html", "Go back"),
+        ("/fine", chrome, 200, "application/json", "true"),
+        (
+            "/broken",
+            chrome,
+            500,
+            "text/plain",
+            "Internal Server Error",
+        ),
+    ] {
+        let reply = http
+            .get(format!("{base}{path}"))
+            .header("accept", accept)
+            .send()
+            .await?;
+        assert_eq!(reply.status(), status, "{path} {accept}");
+        let headers = reply.headers().clone();
+        assert!(
+            headers["content-type"].to_str()?.starts_with(kind),
+            "{path}"
+        );
+        if status != 500 {
+            assert_eq!(headers["cache-control"], "no-store", "{path}");
+        }
+        let body = reply.text().await?;
+        assert!(body.contains(contained), "{path} {body}");
+        assert_eq!(headers["content-length"], body.len().to_string().as_str());
+    }
+    server.abort();
+    Ok(())
+}
+
+#[tokio::test]
 #[ignore = "tests/browser.py provisions an isolated database and obtains Python expectations"]
 async fn browser_against_python() -> Result<(), Box<dyn std::error::Error>> {
     use super::service::{self, Error};

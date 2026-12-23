@@ -75,6 +75,17 @@ async fn each_handled_operation_has_one_sanitized_audit_event()
         request.send().await?.bytes().await?;
     }
     assert_eq!(ids().await?.len(), before.len());
+    // Both browser routers show people a page (ADR-161).
+    for request in [
+        get("/payslips/2026-09"),
+        client
+            .post(format!("{base}/admin/employees"))
+            .header("cookie", "hr_session=private-cookie"),
+    ] {
+        let page = request.header("accept", "text/html").send().await?;
+        assert_eq!(page.status(), 403);
+        assert_eq!(page.headers()["content-type"], "text/html; charset=utf-8");
+    }
     let invalid_tool = rpc(
         r#"{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"get_leave_balance","arguments":{"note":"private-note"}}}"#,
     );

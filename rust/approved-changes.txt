@@ -9,7 +9,7 @@
 . 0236-payslip-of-another-employee ADR-125
 . 0237-payslip-signed-out-browser ADR-125,ADR-138
 . 0238-payslip-signed-out ADR-125
-. 0239-payslip-expired-session ADR-125
+. 0239-payslip-expired-session ADR-125,ADR-161
 . 0240-payslip-suspended-employee ADR-125
 . 0241-document-page ADR-125
 . 0242-document-page-uppercase-id ADR-125
@@ -27,7 +27,7 @@
 . 0254-document-upload-malformed-multipart ADR-125,ADR-138
 . 0255-document-upload-uppercase-id ADR-125
 . 0256-document-upload ADR-125
-. 0257-document-upload-again ADR-125
+. 0257-document-upload-again ADR-125,ADR-161
 . 0258-admin ADR-125,ADR-138
 . 0259-admin-page ADR-125,ADR-138
 . 0260-admin-not-an-admin ADR-125
@@ -137,7 +137,7 @@
 . trap-182-get-payslips ADR-125
 . trap-183-get-payslips ADR-125,ADR-138
 . trap-184-get-payslips ADR-125
-. trap-185-get-payslips ADR-125
+. trap-185-get-payslips ADR-125,ADR-161
 . trap-186-get-payslips ADR-125
 . trap-187-get-leave ADR-125,ADR-138
 . trap-192-get-leave ADR-125,ADR-138
@@ -150,7 +150,7 @@
 . trap-199-post-leave ADR-125
 . trap-200-post-leave ADR-125,ADR-138
 . trap-201-post-leave ADR-125
-. trap-202-post-leave ADR-125
+. trap-202-post-leave ADR-125,ADR-161
 . trap-267-post-admin ADR-125,ADR-138
 . trap-294-get-payslips ADR-125,ADR-138
 rust/devmode 0031-admin-cancel-own-approved-leave ADR-125
@@ -198,9 +198,9 @@ rust/prodmode trap-300-get-authorize ADR-123,ADR-138
 . 0370-submit-unquoted-preview ADR-126,ADR-130
 . 0352-my-requests-after-changes ADR-131
 . queue-a-cancel-preview ADR-133,ADR-138
-. queue-b-cancel-stale-confirm ADR-133
+. queue-b-cancel-stale-confirm ADR-133,ADR-161
 . queue-c-cancel-confirm ADR-133
-. queue-d-forged-decide-preview ADR-133,ADR-138
+. queue-d-forged-decide-preview ADR-133,ADR-138,ADR-161
 . 0300b-admin-confirm-balances ADR-128,ADR-138
 . 0340b-admin-review-payroll ADR-128
 . 0340c-admin-confirm-payroll ADR-128,ADR-138

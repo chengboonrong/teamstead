@@ -11,7 +11,9 @@ use crate::domain::requests::MyLeaveRequestItem;
 use crate::pycompat::web::{html_escape, quote_path, redirect_location};
 use aws_lc_rs::hmac;
 use axum::{
+    extract::Request,
     http::{HeaderValue, StatusCode, header},
+    middleware::Next,
     response::{IntoResponse, Response},
 };
 use serde::Serialize;
@@ -121,6 +123,59 @@ pub fn internal_error() -> Response {
         "Internal Server Error",
     )
         .into_response()
+}
+
+/// A person in a browser reads a page where a program reads JSON (ADR-161). The status and the
+/// other headers stay the same.
+pub async fn error_page(request: Request, next: Next) -> Response {
+    let person = wants_html(request.headers().get(header::ACCEPT));
+    let response = next.run(request).await;
+    let json = response
+        .headers()
+        .get(header::CONTENT_TYPE)
+        .is_some_and(|v| v == "application/json");
+    if !person || !json || response.status().as_u16() < 400 {
+        return response;
+    }
+    let (mut parts, body) = response.into_parts();
+    let Ok(body) = axum::body::to_bytes(body, usize::MAX).await else {
+        return internal_error();
+    };
+    let error: serde_json::Value = serde_json::from_slice(&body).unwrap_or_default();
+    let message = error["detail"]
+        .as_str()
+        .or(error["error_description"].as_str())
+        .unwrap_or("Something went wrong.");
+    let advice = if parts.status == StatusCode::FORBIDDEN {
+        r#"Open the <a href="/">start page</a> to see who is signed in, or to sign in again.
+  If this account should have access, ask HR."#
+    } else {
+        r#"Go back to try again, or open the <a href="/">start page</a>."#
+    };
+    parts.headers.insert(
+        header::CONTENT_TYPE,
+        HeaderValue::from_static("text/html; charset=utf-8"),
+    );
+    let page = format!(
+        r#"<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{message} — Teamstead</title>
+  <style>
+    body {{ font-family: system-ui, sans-serif; max-width: 760px; margin: 32px auto; padding: 0 16px; line-height: 1.5; }}
+    h1 {{ font-size: 1.4em; }}
+  </style>
+</head>
+<body>
+  <h1>{message}</h1>
+  <p>{advice}</p>
+</body>
+</html>"#,
+        message = html_escape(message)
+    );
+    Response::from_parts(parts, page.into())
 }
 
 pub fn html(page: String) -> Response {

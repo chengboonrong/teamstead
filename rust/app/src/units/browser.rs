@@ -36,6 +36,7 @@ pub fn router<S: Clone + Send + Sync + 'static>(state: BrowserState) -> Router<S
     Router::new()
         .route("/payslips/{*rest}", any(dispatch))
         .route("/leave/{*rest}", any(dispatch))
+        .route_layer(axum::middleware::from_fn(browser::error_page))
         .with_state(state)
 }
 

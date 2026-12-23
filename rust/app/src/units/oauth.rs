@@ -17,7 +17,7 @@ use axum::{
     extract::{FromRequest, Request, State},
     http::{HeaderMap, StatusCode, header},
     response::{Html, IntoResponse, Response},
-    routing::{any, get, post},
+    routing::{MethodRouter, any, get, post},
 };
 use base64::{
     Engine, alphabet,
@@ -35,6 +35,10 @@ Choose Allow only if you just started this sign-in yourself.</strong></p>
 ";
 
 pub fn router<S: Clone + Send + Sync + 'static>(service: Service) -> Router<S> {
+    // People open these in a browser. Programs call the others.
+    let person = |route: MethodRouter<App>| {
+        route.route_layer(axum::middleware::from_fn(crate::browser::error_page))
+    };
     let routes = [
         ("/.well-known/oauth-protected-resource", get(protected)),
         (
@@ -44,12 +48,12 @@ pub fn router<S: Clone + Send + Sync + 'static>(service: Service) -> Router<S> {
         ("/.well-known/oauth-authorization-server", get(metadata)),
         ("/.well-known/openid-configuration", get(metadata)),
         ("/register", post(register)),
-        ("/authorize", get(authorize)),
-        ("/login", get(login)),
-        ("/dev/login", post(dev_login)),
-        ("/dev/authorize", post(dev_authorize)),
-        ("/oauth/google/callback", get(callback)),
-        ("/oauth/consent", post(consent)),
+        ("/authorize", person(get(authorize))),
+        ("/login", person(get(login))),
+        ("/dev/login", person(post(dev_login))),
+        ("/dev/authorize", person(post(dev_authorize))),
+        ("/oauth/google/callback", person(get(callback))),
+        ("/oauth/consent", person(post(consent))),
         ("/token", post(token)),
         ("/logout", post(logout)),
         ("/auth/session", get(session_info)),
@@ -288,6 +292,8 @@ async fn callback(State(s): State<App>, request: Request) -> Result<Response> {
     match result {
         GoogleResult::Session(session) => finish(&s, StatusCode::FOUND, session),
         GoogleResult::Consent {
+            name,
+            email,
             recipient,
             client_id,
             redirect,
@@ -304,6 +310,8 @@ async fn callback(State(s): State<App>, request: Request) -> Result<Response> {
             ],
             Html(format!(
                 include_str!("../oauth/consent.html"),
+                name = html_escape(&name),
+                email = html_escape(&email),
                 recipient = html_escape(&recipient),
                 client_id = html_escape(&client_id),
                 redirect = html_escape(&redirect),
@@ -483,10 +491,15 @@ async fn logout(State(s): State<App>, request: Request) -> Result<Response> {
     if let Some(token) = session_cookie(request.headers(), name) {
         session::revoke(&s.pool, &token, client_ip(&request).as_deref()).await?;
     }
-    let mut response = no_store(json_response(
-        StatusCode::OK,
-        json!({"status":"signed_out"}),
-    ));
+    let mut response = if crate::browser::wants_html(request.headers().get(header::ACCEPT)) {
+        // The start page offers the next sign-in (ADR-161).
+        redirect(StatusCode::SEE_OTHER, "/")
+    } else {
+        no_store(json_response(
+            StatusCode::OK,
+            json!({"status":"signed_out"}),
+        ))
+    };
     let expires = chrono::Utc::now().format("%a, %d %b %Y %H:%M:%S GMT");
     let cookie = format!("{name}=\"\"; expires={expires}; Max-Age=0; Path=/; SameSite=lax");
     response

@@ -18,6 +18,56 @@ async fn listen(router: Router) -> std::io::Result<String> {
 }
 
 #[tokio::test]
+async fn people_get_pages_where_programs_get_json() -> Test {
+    let app = listen(crate::oauth_routes::router(Service::new(
+        Settings::from_vars([])?.into(),
+        sqlx::PgPool::connect_lazy("postgresql://127.0.0.1:1/test")?,
+    )))
+    .await?;
+    let http = reqwest::Client::builder()
+        .no_proxy()
+        .redirect(reqwest::redirect::Policy::none())
+        .build()?;
+    let refused = http.get(format!("{app}/oauth/google/callback?error=access_denied"));
+    let sign_out = http.post(format!("{app}/logout"));
+    let token = http.post(format!("{app}/token"));
+    let send = async |request: &reqwest::RequestBuilder, accept: &str| {
+        let request = request.try_clone().ok_or("request")?;
+        let reply = request.header("accept", accept).send().await?;
+        let (status, headers) = (reply.status().as_u16(), reply.headers().clone());
+        Ok::<_, Box<dyn std::error::Error>>((status, headers, reply.text().await?))
+    };
+
+    let (status, headers, body) = send(&refused, "text/html").await?;
+    assert_eq!(
+        (status, &headers["cache-control"]),
+        (403, &"no-store".parse()?)
+    );
+    assert!(body.contains("<h1>Google sign-in was cancelled or denied.</h1>"));
+    let (status, _, body) = send(&refused, "*/*").await?;
+    assert_eq!(status, 403);
+    assert_eq!(
+        body,
+        r#"{"error":"access_denied","error_description":"Google sign-in was cancelled or denied."}"#
+    );
+
+    let (status, headers, _) = send(&sign_out, "text/html").await?;
+    assert_eq!((status, &headers["location"]), (303, &"/".parse()?));
+    assert!(headers["set-cookie"].to_str()?.contains("Max-Age=0"));
+    let (status, headers, body) = send(&sign_out, "*/*").await?;
+    assert_eq!((status, body.as_str()), (200, r#"{"status":"signed_out"}"#));
+    assert!(headers["set-cookie"].to_str()?.contains("Max-Age=0"));
+
+    // Programs may name text/html too, as Java's HTTP client does by default.
+    let (status, headers, _) = send(&token, "text/html, */*; q=.2").await?;
+    assert_eq!(
+        (status, &headers["content-type"]),
+        (400, &"application/json".parse()?)
+    );
+    Ok(())
+}
+
+#[tokio::test]
 #[ignore = "requires the fresh marked database from rust/test-db.sh"]
 async fn google_callback_requires_bound_consent_before_code() -> Test {
     let (db, admin) = crate::db::seeded_test_pools().await?;
@@ -166,7 +216,14 @@ async fn google_callback_requires_bound_consent_before_code() -> Test {
         assert_eq!(page.headers()["cache-control"], "no-store");
         assert_eq!(page.headers()["referrer-policy"], "same-origin");
         let html = page.text().await?;
-        for text in ["Synthetic recipient", uri, "Privacy", "Allow", "Deny"] {
+        for text in [
+            "Alice Chong</strong> (alice@acme.test)",
+            "Synthetic recipient",
+            uri,
+            "Privacy",
+            "Allow",
+            "Deny",
+        ] {
             assert!(html.contains(text), "{text}");
         }
         assert_eq!(

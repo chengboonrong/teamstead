@@ -1,1 +1,16 @@
-{"error":"validation_error","detail":"Leave request is not awaiting a document."}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Leave request is not awaiting a document. — Teamstead</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 760px; margin: 32px auto; padding: 0 16px; line-height: 1.5; }
+    h1 { font-size: 1.4em; }
+  </style>
+</head>
+<body>
+  <h1>Leave request is not awaiting a document.</h1>
+  <p>Go back to try again, or open the <a href="/">start page</a>.</p>
+</body>
+</html>

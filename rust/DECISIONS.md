@@ -2915,3 +2915,26 @@ archive could therefore keep a server thread busy for a long time. Only an HR ad
   overlapping entries, with a 500.
 
 Both depart from the Python reference on purpose. No recorded case changes.
+
+## ADR-161: Show people a page instead of JSON
+Status: accepted (2026-12-23)
+
+The maintainer approved this on 2026-12-23, after the walkthrough on a public address. People saw
+raw JSON after signing out, after a refused or cancelled Google sign-in and at `/admin` without HR
+rights. The consent page did not say who was signed in. Google keeps several accounts signed in at
+once, so a person could allow access with the wrong one.
+
+- When the request's `Accept` header names `text/html`, a JSON error on the payslip, document and HR
+  pages, and on the OAuth routes that people open, becomes a page with the same message. The status
+  and the other headers stay the same. Other requests, `/token`, `/register` and `/mcp/employee`
+  keep their JSON. Plain-text errors, such as "Not Found", stay as they are.
+- Signing out in a browser opens the start page, which offers the next sign-in.
+- The consent page shows the name and email address of the signed-in employee. A consent already
+  given stays valid, as in ADR-156.
+
+### Recording approval
+
+Six main cases get the page instead of the JSON. All of them already differed from the Python
+reference (ADR-125, ADR-133, ADR-138): 0239-payslip-expired-session, 0257-document-upload-again,
+queue-b-cancel-stale-confirm, queue-d-forged-decide-preview, trap-185-get-payslips and
+trap-202-post-leave.

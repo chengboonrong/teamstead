@@ -4,6 +4,7 @@
 <title>Review HR access</title>
 <main>
 <h1>Allow {recipient} to access your HR records?</h1>
+<p>You are signed in as <strong>{name}</strong> ({email}).</p>
 <p>Client <code>{client_id}</code> will receive access through <code>{redirect}</code>.
 Requested scope <code>{scope}</code>.</p>
 {local}<ul>
@@ -19,7 +20,7 @@ and approve or reject requests.</li>
 <p>The client can use this access on your behalf and renew it without asking again.
 HR logs actions, identity, IP address and outcomes. Requests and decisions may
 trigger email notifications. The client may retain information in chat history.</p>
-<p>Deny access if you do not recognize the recipient or callback.</p>
+<p>Deny access if this is not you, or if you do not recognize the recipient or callback.</p>
 <form method="post" action="/oauth/consent">
 <input type="hidden" name="csrf_token" value="{csrf}">
 <button name="decision" value="deny">Deny</button>

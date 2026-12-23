@@ -10,6 +10,8 @@ pub struct GoogleStart {
 pub enum GoogleResult {
     Session(Callback),
     Consent {
+        name: String,
+        email: String,
         recipient: String,
         client_id: String,
         redirect: String,
@@ -278,12 +280,12 @@ impl Service {
         let email = identity.email;
         // An enrolled subject cannot acquire another account by recycling
         // its address. Only the legacy, unbound non-production flow uses email alone.
-        let row: Option<(String, String, bool, i64)> = sqlx::query_as(
+        let row: Option<(String, String, bool, i64, String)> = sqlx::query_as(
             "SELECT e.id,e.work_email,e.status='ACTIVE' AND
                 CASE WHEN i.employee_id IS NOT NULL THEN i.issuer=$2 AND i.subject=$3
                 ELSE NOT $4 AND COALESCE(v.generation,0)=0 AND NOT EXISTS (
                     SELECT FROM employee_google_identities WHERE issuer=$2 AND subject=$3)
-                END, COALESCE(v.consent_epoch,0)
+                END, COALESCE(v.consent_epoch,0), e.full_name
              FROM employees e LEFT JOIN employee_google_identities i ON i.employee_id=e.id
              LEFT JOIN employee_credential_versions v ON v.employee_id=e.id
              WHERE lower(e.work_email)=lower($1)",
@@ -294,7 +296,7 @@ impl Service {
         .bind(self.settings.oauth_clients.is_some())
         .fetch_optional(&self.pool)
         .await?;
-        let Some((id, work_email, _, epoch)) = row.as_ref().filter(|r| r.2) else {
+        let Some((id, work_email, _, epoch, name)) = row.as_ref().filter(|r| r.2) else {
             audit(
                 &self.pool,
                 "WEB_ROUTE",
@@ -332,6 +334,8 @@ impl Service {
                 now,
             )?;
             Ok(GoogleResult::Consent {
+                name: name.clone(),
+                email: work_email.clone(),
                 recipient,
                 client_id,
                 redirect,
