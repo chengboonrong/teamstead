@@ -1,31 +1,50 @@
-<!doctype html>
-<html lang="en"><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Review HR access</title>
-<link rel="stylesheet" href="/style.css">
-<header><div class="brand">Teamstead</div></header>
 <main>
-<h1>Allow {recipient} to access your HR records?</h1>
-<p>You are signed in as <strong>{name}</strong> ({email}).</p>
-<p>Client <code>{client_id}</code> will receive access through <code>{redirect}</code>.
-Requested scope <code>{scope}</code>.</p>
-{local}<ul>
-<li>Read your leave balances and requests, including dates, leave types, days,
-request IDs, status, reasons, decision notes and document status. Preview, submit and cancel requests.</li>
-<li>List payslip periods, pay dates and private download links.
-Opening documents still requires browser sign-in.</li>
-<li>If you manage a team, read pending requests with employee names, dates,
-overlapping absences and document status,
-and approve or reject requests.</li>
+<section class="ask">
+<div class="brand">Teamstead</div>
+<div>
+<h1>Allow <b>{recipient}</b> to access your HR records?</h1>
+<dl>
+<div>
+<dt>{icon}Access goes to</dt>
+<dd><strong>{destination}</strong> <span>{redirect}</span></dd>
+</div>
+<div>
+<dt><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><circle cx="12" cy="8" r="3.75"/><path d="M4.5 19.5c.9-3.6 3.8-5.5 7.5-5.5s6.6 1.9 7.5 5.5"/></svg>You are signed in as</dt>
+<dd><strong>{name}</strong> <span>{email}</span></dd>
+</div>
+</dl>
+</div>
+</section>
+<section class="terms">
+{caution}<div>
+<h2><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M4 20l1-4.25L16.25 4.5a1.8 1.8 0 0 1 2.5 0l.75.75a1.8 1.8 0 0 1 0 2.5L8.25 19 4 20ZM14 6.75 17.25 10"/></svg>It can act for you</h2>
+<ul role="list">
+<li>Preview, submit and cancel your leave requests</li>
+<li>Approve and reject requests from a team you manage</li>
 </ul>
-<h2>Privacy notice</h2>
-<p>The client can use this access on your behalf and renew it without asking again.
-HR logs actions, identity, IP address and outcomes. Requests and decisions may
-trigger email notifications. The client may retain information in chat history.</p>
-<p>Deny access if this is not you, or if you do not recognize the recipient or callback.</p>
+</div>
+<div>
+<h2><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M2.5 12S6 5.75 12 5.75 21.5 12 21.5 12 18 18.25 12 18.25 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="2.75"/></svg>It can see</h2>
+<ul role="list">
+<li>Your leave balances and requests <small>with dates, leave types, days, request IDs, status, reasons, decision notes and document status</small></li>
+<li>How many teammates are away on the days you pick</li>
+<li>Your list of payslips <small>with periods, pay dates and private download links</small></li>
+<li>Pending requests from a team you manage <small>with employee names, dates, leave types, days, request IDs, status, document status and how many teammates are away</small></li>
+</ul>
+</div>
+<div class="closed">
+<h2><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="9.5" rx="2"/><path d="M8 10.5V7.75a4 4 0 0 1 8 0v2.75"/></svg>It cannot open</h2>
+<p>Payslips and uploaded documents <small>They open only after a sign-in in a browser.</small></p>
+</div>
+<div>
+<h2><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><circle cx="12" cy="12" r="8.75"/><path d="M12 11.25v4.75M12 8v.01"/></svg>Privacy notice</h2>
+<p>The app can use this access on your behalf and renew it without asking again. It may keep what it reads in your chat history. HR logs each action with your identity, IP address and the outcome. Requests and decisions can send emails. <small>App ID {client_id}, scope {scope}</small></p>
+</div>
 <form method="post" action="/oauth/consent">
 <input type="hidden" name="csrf_token" value="{csrf}">
-<div class="choices"><button class="quiet" name="decision" value="deny">Deny</button>
-<button class="quiet" name="decision" value="allow">Allow</button></div>
+<p>Choose Deny if this is not your account, or if you do not recognize the app or its address.</p>
+<button class="quiet" name="decision" value="deny">Deny</button>
+<button name="decision" value="allow">Allow</button>
 </form>
-</main></html>
+</section>
+</main>

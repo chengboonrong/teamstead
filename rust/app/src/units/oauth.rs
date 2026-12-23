@@ -30,9 +30,11 @@ type App = Arc<Service>;
 
 // Any program on the computer can open a loopback port and name an approved client.
 const LOCAL_CALLBACK: &str = "\
-<p><strong>This gives access to a program on this computer, and Teamstead cannot check which one.
-Choose Allow only if you just started this sign-in yourself.</strong></p>
+<p class=\"caution\">This gives access to a program on this computer, and Teamstead cannot check which one.
+Choose Allow only if you just started this sign-in yourself.</p>
 ";
+const COMPUTER: &str = r#"<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><rect x="5" y="5.5" width="14" height="9.5" rx="1.5"/><path d="M2.75 18.5h18.5"/></svg>"#;
+const WEB: &str = r#"<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><circle cx="12" cy="12" r="8.75"/><ellipse cx="12" cy="12" rx="3.75" ry="8.75"/><path d="M3.25 12h17.5"/></svg>"#;
 
 pub fn router<S: Clone + Send + Sync + 'static>(service: Service) -> Router<S> {
     // People open these in a browser. Programs call the others.
@@ -299,31 +301,38 @@ async fn callback(State(s): State<App>, request: Request) -> Result<Response> {
             redirect,
             scope,
             csrf,
-        } => Ok(no_store((
-            [
-                (
-                    header::CONTENT_SECURITY_POLICY,
-                    "default-src 'none'; style-src 'self'; frame-ancestors 'none'; base-uri 'none'",
-                ),
-                // Keep the browser's Origin on the same-origin consent POST.
-                (header::REFERRER_POLICY, "same-origin"),
-            ],
-            Html(format!(
+        } => {
+            let host = host(&redirect)?;
+            let (icon, destination, caution) = if is_loopback(&redirect) {
+                (COMPUTER, "A program on this computer", LOCAL_CALLBACK)
+            } else {
+                (WEB, host.as_str(), "")
+            };
+            let page = format!(
                 include_str!("../oauth/consent.html"),
+                recipient = html_escape(&recipient),
+                icon = icon,
+                destination = html_escape(destination),
+                redirect = html_escape(&redirect),
                 name = html_escape(&name),
                 email = html_escape(&email),
-                recipient = html_escape(&recipient),
+                caution = caution,
                 client_id = html_escape(&client_id),
-                redirect = html_escape(&redirect),
-                local = if is_loopback(&redirect) {
-                    LOCAL_CALLBACK
-                } else {
-                    ""
-                },
                 scope = html_escape(&scope),
                 csrf = csrf
-            )),
-        ))),
+            );
+            Ok(no_store((
+                [
+                    (
+                        header::CONTENT_SECURITY_POLICY,
+                        "default-src 'none'; style-src 'self'; frame-ancestors 'none'; base-uri 'none'",
+                    ),
+                    // Keep the browser's Origin on the same-origin consent POST.
+                    (header::REFERRER_POLICY, "same-origin"),
+                ],
+                Html(crate::page::frame("Review HR access", "consent", &page)),
+            )))
+        }
     }
 }
 

@@ -81,6 +81,10 @@ pub fn is_loopback(uri: &str) -> bool {
     parts(uri).is_ok_and(|p| p.loopback())
 }
 
+pub fn host(uri: &str) -> Result<String> {
+    Ok(parts(uri)?.host)
+}
+
 pub(super) fn validate_redirect(uri: &str) -> Result<()> {
     let invalid = |message| bad("invalid_redirect_uri", message);
     if strip(uri).is_empty() {

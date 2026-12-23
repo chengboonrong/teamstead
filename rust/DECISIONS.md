@@ -3013,3 +3013,28 @@ same, and all of them already differed from the Python reference: 0001-index, 01
 0337-admin-leave-requests-page, 0349-admin-payslips-page, 0359-admin-audit-page,
 queue-a-cancel-preview, queue-b-cancel-stale-confirm, queue-c-cancel-confirm,
 queue-d-forged-decide-preview, trap-185-get-payslips and trap-202-post-leave.
+
+## ADR-166: A consent page people can take in at a glance
+Status: accepted (2026-12-23)
+
+The maintainer asked for this redesign on 2026-12-23. The page was one column of plain text. On a
+phone the buttons were on the second screen, and the address that gets the access stood inside a
+sentence. The list also left out some of what the tools return.
+
+- The page starts with who asks, where the access goes and who is signed in. Then it lists what the
+  app can do, what it can see and what it cannot open. The privacy notice, the app ID and the scope
+  follow.
+- "Access goes to" shows the callback's host and, below it, the whole callback. For a loopback
+  callback it says "A program on this computer", because Teamstead cannot check which program that
+  is. The warning from ADR-156 stands above the list.
+- Deny and Allow have the same size, and the text next to them says when to choose Deny. They stay
+  at the bottom of the window while the list scrolls, unless the window is very low. On a narrow
+  window with the warning they come after the list instead, so they never cover the warning.
+- The list now also names the leave types, days, status and request IDs of a team's requests, and
+  how many teammates are away on the dates of a preview. The tools returned these before, but the
+  page did not say so.
+- The page uses the shared head and stylesheet (ADR-164) with its own layout. It still needs no
+  script, image or web font, and its content security policy is the same.
+
+The form, the CSRF token, the headers and the answers to the client stay the same. A consent already
+given stays valid, as in ADR-156. No recorded case changes, because none contains this page.

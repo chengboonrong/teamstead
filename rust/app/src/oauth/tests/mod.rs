@@ -112,8 +112,15 @@ fn loopback_callbacks_get_the_consent_warning() {
     ] {
         assert!(is_loopback(uri), "{uri}");
     }
-    for uri in ["https://client.test/cb", "http://localhost@evil.example/cb"] {
+    for (uri, shown) in [
+        (
+            "https://Client.test:8443/cb?next=//other.test",
+            "client.test",
+        ),
+        ("http://localhost@evil.example/cb", "evil.example"),
+    ] {
         assert!(!is_loopback(uri), "{uri}");
+        assert_eq!(host(uri).ok().as_deref(), Some(shown), "{uri}");
     }
 }
 #[test]

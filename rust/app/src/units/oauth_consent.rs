@@ -216,21 +216,24 @@ async fn google_callback_requires_bound_consent_before_code() -> Test {
         assert_eq!(page.headers()["cache-control"], "no-store");
         assert_eq!(page.headers()["referrer-policy"], "same-origin");
         let html = page.text().await?;
+        let local = flow == "any-port";
+        let destination = if local {
+            "A program on this computer"
+        } else {
+            "recipient.test"
+        };
         for text in [
-            "Alice Chong</strong> (alice@acme.test)",
-            "Synthetic recipient",
-            uri,
-            "Privacy",
-            "Allow",
-            "Deny",
+            "<b>Synthetic recipient</b>".to_owned(),
+            format!("<strong>{destination}</strong> <span>{uri}</span>"),
+            "<strong>Alice Chong</strong> <span>alice@acme.test</span>".to_owned(),
+            "App ID approved-test, scope mcp:employee".to_owned(),
+            "Privacy notice".to_owned(),
+            ">Deny</button>".to_owned(),
+            ">Allow</button>".to_owned(),
         ] {
-            assert!(html.contains(text), "{text}");
+            assert!(html.contains(&text), "{flow}: {text}");
         }
-        assert_eq!(
-            html.contains("program on this computer"),
-            flow == "any-port",
-            "{flow}"
-        );
+        assert_eq!(html.contains("cannot check which one"), local, "{flow}");
         assert_eq!(usize::try_from(codes().await?)?, issued.len());
         let csrf = html
             .split_once("name=\"csrf_token\" value=\"")
