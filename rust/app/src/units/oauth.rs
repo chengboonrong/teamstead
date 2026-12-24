@@ -310,6 +310,7 @@ async fn callback(State(s): State<App>, request: Request) -> Result<Response> {
             };
             let page = format!(
                 include_str!("../oauth/consent.html"),
+                brand = crate::page::brand_name(),
                 recipient = html_escape(&recipient),
                 icon = icon,
                 destination = html_escape(destination),
@@ -325,7 +326,7 @@ async fn callback(State(s): State<App>, request: Request) -> Result<Response> {
                 [
                     (
                         header::CONTENT_SECURITY_POLICY,
-                        "default-src 'none'; style-src 'self'; frame-ancestors 'none'; base-uri 'none'",
+                        "default-src 'none'; style-src 'self'; img-src 'self'; frame-ancestors 'none'; base-uri 'none'",
                     ),
                     // Keep the browser's Origin on the same-origin consent POST.
                     (header::REFERRER_POLICY, "same-origin"),

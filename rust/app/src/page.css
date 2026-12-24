@@ -7,11 +7,15 @@
   --panel: #f3f6f4;
   --accent: #1c654a;
   --accent-down: #144a36;
+  --accent-deep: #123f2f;
+  --accent-line: #7fae99;
+  --accent-light: #a3e0c1;
+  --accent-pale: #cfe5da;
   --danger: #a3281c;
   --danger-down: #7d1c13;
 }
 * { box-sizing: border-box; }
-::selection { background: #cfe5da; }
+::selection { background: var(--accent-pale); }
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 
 body {
@@ -43,6 +47,9 @@ dd { margin: 0; }
 header { border-bottom: 1px solid var(--line); background: var(--panel); }
 .brand { max-width: 44rem; margin: 0 auto; padding: 12px 16px; font-weight: 700; }
 .wide .brand { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 24px; max-width: 80rem; padding-bottom: 4px; }
+/* White behind the logo, because the consent page is dark. */
+.name { display: flex; align-items: center; gap: 10px; min-width: 0; overflow-wrap: anywhere; }
+.name img { flex: none; height: 32px; max-width: 160px; padding: 3px; object-fit: contain; background: #fff; border-radius: 4px; }
 .brand span { margin-left: auto; color: var(--soft); font-size: 0.875rem; font-weight: 400; overflow-wrap: anywhere; }
 header nav { display: flex; flex-wrap: wrap; gap: 0 20px; max-width: 80rem; margin: 0 auto; padding: 0 16px; }
 header nav a { padding: 8px 0; border-bottom: 3px solid transparent; font-size: 0.9375rem; text-decoration: none; }
@@ -107,7 +114,7 @@ button.danger:hover { background: var(--danger-down); }
 .card > h2:first-child { margin-top: 0; }
 [role="alert"], [role="status"] { padding: 12px 16px; border: 1px solid; border-radius: 6px; }
 [role="alert"] { color: var(--danger-down); background: #fdf1ef; }
-[role="status"] { color: var(--accent-down); background: #e9f4ee; }
+[role="status"] { color: #144a36; background: #e9f4ee; }
 
 /* Tables scroll inside their own box, so the page never gets wider than a phone. */
 .scroll { overflow-x: auto; margin: 0 0 24px; }
@@ -141,15 +148,15 @@ td > button { min-height: 32px; margin: -5px 0; padding: 3px 12px; font-size: 0.
 [popover] form p { margin: 4px 0 0; color: var(--soft); font-size: 0.875rem; }
 [popover] .fields { margin-top: 12px; }
 
-/* The consent page: who asks, on a green ground, then what it gets (ADR-166). */
-.consent { --ground: #123f2f; background: var(--ground); }
+/* The consent page: who asks, on a dark ground, then what it gets (ADR-166). */
+.consent { --ground: var(--accent-deep); background: var(--ground); }
 .consent main { display: grid; grid-template-rows: auto 1fr; max-width: none; min-height: 100vh; padding: 0; }
 .consent svg { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 .ask, .terms { padding-inline: max(16px, 50vw - 20rem); }
-.ask { padding-bottom: 28px; color: #cfe5da; }
+.ask { padding-bottom: 28px; color: var(--accent-pale); }
 .ask .brand { max-width: none; margin: 0; padding: 12px 0 20px; color: #fff; }
 .ask h1 { margin: 0 0 24px; color: #fff; font-size: 1.75rem; line-height: 1.2; letter-spacing: -0.015em; }
-.ask b { color: #a3e0c1; }
+.ask b { color: var(--accent-light); }
 .ask ::selection { color: var(--ground); }
 .ask dl { --gap: 20px; grid-template-columns: 1fr; gap: var(--gap); margin: 0; }
 .ask dl div { position: relative; padding-left: 60px; }
@@ -159,7 +166,7 @@ td > button { min-height: 32px; margin: -5px 0; padding: 3px 12px; font-size: 0.
 .ask span { display: block; font-size: 0.875rem; }
 /* The two are not connected yet. Pointing at Allow draws the line from the person to the app. */
 .ask dl div:first-child::before, .ask dl div:first-child::after { position: absolute; left: 21px; top: 53px; bottom: calc(3px - var(--gap)); width: 2px; content: ""; }
-.ask dl div:first-child::before { background: repeating-linear-gradient(#7fae99 0 4px, transparent 4px 9px); }
+.ask dl div:first-child::before { background: repeating-linear-gradient(var(--accent-line) 0 4px, transparent 4px 9px); }
 .ask dl div:first-child::after { background: #fff; transform: scaleY(0); transform-origin: bottom; transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1); }
 .consent:has([value="allow"]:is(:hover, :focus-visible, :active)) .ask dl div:first-child::after { transform: none; }
 .consent:has([value="allow"]:is(:hover, :focus-visible, :active)) .ask dt svg { color: var(--ground); background: #fff; border-color: #fff; }

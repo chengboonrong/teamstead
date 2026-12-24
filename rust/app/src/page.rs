@@ -1,8 +1,115 @@
 //! The frame around every page people open, and the names it shows for stored codes (ADR-164).
 use crate::pycompat::web::html_escape;
+use crate::settings::Settings;
+use std::sync::OnceLock;
 
 pub const STYLE_PATH: &str = "/style.css";
 pub const STYLE: &str = include_str!("page.css");
+pub const LOGO_PATH: &str = "/logo";
+const LOGO_LIMIT: usize = 512 * 1024;
+
+/// The company's name, colour and logo on the pages (ADR-171).
+pub struct Brand {
+    /// Plain text.
+    pub name: String,
+    pub style: String,
+    /// The content type and the file.
+    pub logo: Option<(&'static str, Vec<u8>)>,
+}
+
+static BRAND: OnceLock<Brand> = OnceLock::new();
+
+/// Teamstead's own look, unless `serve` started with another one.
+pub fn brand() -> &'static Brand {
+    BRAND.get_or_init(|| Brand {
+        name: "Teamstead".into(),
+        style: STYLE.into(),
+        logo: None,
+    })
+}
+
+/// Reads the logo once, so a wrong file stops the start and not a page.
+pub fn install_brand(settings: &Settings) -> Result<(), String> {
+    let logo = match settings.company_logo.as_str() {
+        "" => None,
+        path => logo(std::fs::read(path).map_err(|e| format!("cannot read COMPANY_LOGO: {e}"))?)?,
+    };
+    let style = match settings.company_color {
+        None => STYLE.into(),
+        Some(color) => format!("{STYLE}{}", palette(color)),
+    };
+    let name = settings.company_name.clone();
+    BRAND
+        .set(Brand { name, style, logo })
+        .map_err(|_| "the brand is already set".into())
+}
+
+/// An empty file means no logo: Compose mounts /dev/null when none is given.
+fn logo(file: Vec<u8>) -> Result<Option<(&'static str, Vec<u8>)>, String> {
+    if file.is_empty() {
+        return Ok(None);
+    }
+    if file.len() > LOGO_LIMIT {
+        return Err("COMPANY_LOGO is larger than 512 KB".into());
+    }
+    let kind = if file.starts_with(b"\x89PNG\r\n\x1a\n") {
+        "image/png"
+    } else if std::str::from_utf8(&file).is_ok_and(|text| text.contains("<svg")) {
+        "image/svg+xml"
+    } else {
+        return Err("COMPANY_LOGO must be a PNG or SVG file".into());
+    };
+    Ok(Some((kind, file)))
+}
+
+/// WCAG contrast with `--panel`, the darkest ground that accent text stands on.
+fn contrast(color: [u8; 3]) -> f64 {
+    let luminance = |color: [u8; 3]| {
+        let [r, g, b] = color.map(|c| {
+            let c = f64::from(c) / 255.0;
+            if c <= 0.04045 {
+                c / 12.92
+            } else {
+                ((c + 0.055) / 1.055).powf(2.4)
+            }
+        });
+        0.2126 * r + 0.7152 * g + 0.0722 * b
+    };
+    (luminance([0xf3, 0xf6, 0xf4]) + 0.05) / (luminance(color) + 0.05)
+}
+
+/// The shades of `page.css` made from one colour, darkened until its text is readable.
+fn palette(mut color: [u8; 3]) -> String {
+    while contrast(color) < 4.5 {
+        color = color.map(|c| (f64::from(c) * 0.97) as u8);
+    }
+    let [r, g, b] = color;
+    let mix = |share: u8, with: &str| {
+        format!("color-mix(in srgb, #{r:02x}{g:02x}{b:02x} {share}%, {with})")
+    };
+    format!(
+        ":root {{ --accent: #{r:02x}{g:02x}{b:02x}; --accent-down: {}; --accent-deep: {}; \
+         --accent-line: {}; --accent-light: {}; --accent-pale: {}; }}\n",
+        mix(75, "#000"),
+        mix(62, "#000"),
+        mix(55, "#fff"),
+        mix(35, "#fff"),
+        mix(20, "#fff"),
+    )
+}
+
+/// HTML for the top of a page.
+pub fn brand_name() -> String {
+    let brand = brand();
+    let name = html_escape(&brand.name);
+    match brand.logo {
+        // The name stands next to it, so a screen reader skips the picture.
+        Some(_) => {
+            format!("<div class=\"name\"><img src=\"{LOGO_PATH}\" alt=\"\" />{name}</div>")
+        }
+        None => name,
+    }
+}
 
 /// `title` is plain text; `body` is HTML with its own `main`.
 pub fn frame(title: &str, class: &str, body: &str) -> String {
@@ -25,8 +132,10 @@ pub fn frame(title: &str, class: &str, body: &str) -> String {
 
 /// A page outside HR Admin: the name of the system, then one column.
 pub fn simple(title: &str, main: &str) -> String {
-    let body =
-        format!("<header><div class=\"brand\">Teamstead</div></header>\n<main>\n{main}\n</main>");
+    let body = format!(
+        "<header><div class=\"brand\">{}</div></header>\n<main>\n{main}\n</main>",
+        brand_name()
+    );
     frame(title, "", &body)
 }
 
@@ -44,5 +153,39 @@ pub fn label(code: &str) -> &str {
         "SUSPENDED" => "Suspended",
         "TERMINATED" => "Terminated",
         other => other,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn colours_stay_readable() {
+        assert!(palette([0x0b, 0x5c, 0xad]).starts_with(":root { --accent: #0b5cad;"));
+        for color in [[255, 255, 255], [255, 210, 0], [0, 255, 255], [255, 0, 0]] {
+            let css = palette(color);
+            let hex = css.split_once('#').map_or("", |(_, rest)| &rest[..6]);
+            let used = [0, 2, 4].map(|i| u8::from_str_radix(&hex[i..i + 2], 16).unwrap_or(255));
+            assert!(contrast(used) >= 4.5, "{css}");
+        }
+        // Each shade in the override must exist in the stylesheet, or it does nothing.
+        for name in palette([0; 3]).split("--").skip(1) {
+            let name = name.split(':').next().unwrap_or("");
+            assert!(STYLE.contains(&format!("var(--{name})")), "{name}");
+        }
+    }
+
+    #[test]
+    fn logo_files() {
+        assert!(matches!(logo(Vec::new()), Ok(None)));
+        let kind = |file: &[u8]| logo(file.to_vec()).ok().flatten().map(|(kind, _)| kind);
+        assert_eq!(kind(b"\x89PNG\r\n\x1a\n..."), Some("image/png"));
+        assert_eq!(
+            kind(b"<?xml version=\"1.0\"?><svg/>"),
+            Some("image/svg+xml")
+        );
+        assert_eq!(kind(b"<script>1</script>"), None);
+        assert!(logo([b"<svg>".to_vec(), vec![b' '; LOGO_LIMIT]].concat()).is_err());
     }
 }

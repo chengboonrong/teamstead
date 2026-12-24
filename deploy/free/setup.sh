@@ -29,7 +29,7 @@ load() {
     GOOGLE_WORKSPACE_DOMAIN GOOGLE_CLIENT_ID GOOGLE_CLIENT_SECRET GOOGLE_DIRECTORY_DELEGATED_ADMIN; do export "$v=not-set-yet"; done
   export TRIAL_DIR=$dir TLS_DIR=$dir/tls DIRECTORY_KEY_FILE=$dir/directory.json FUNNEL_IP=${FUNNEL_IP:-172.30.247.253} TIME_ZONE=UTC
   export OAUTH_CLIENTS='[]'; [ ! -s clients.json ] || OAUTH_CLIENTS=$(jq -c . clients.json)
-  set -a; for v in address.env secrets.env directory.env generated.env release.env; do [ ! -s $v ] || . "./$v"; done; set +a
+  set -a; for v in address.env secrets.env directory.env generated.env release.env company.env; do [ ! -s $v ] || . "./$v"; done; set +a
   export SMTP_HOST=smtp.resend.com SMTP_PORT=587 SMTP_USERNAME=resend SMTP_FROM_EMAIL=teamstead@$GOOGLE_WORKSPACE_DOMAIN
 }
 teamstead_compose() { docker compose -p "$project" -f "$deploy/compose.yaml" -f "$deploy/free/compose.yaml" ${TRIAL_OVERLAY:+-f "$TRIAL_OVERLAY"} "$@"; }

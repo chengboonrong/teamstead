@@ -196,6 +196,7 @@ async fn prepare_server(
 
 async fn run_server() -> Result<ExitCode, Box<dyn std::error::Error>> {
     let (server, signals) = if let Some(settings) = production::settings(Role::Serve)? {
+        page::install_brand(&settings)?;
         // As PID 1 we must catch TERM even while waiting for Postgres.
         let mut signals = signals::Signals::for_server()?;
         let server = tokio::select! {
@@ -210,7 +211,9 @@ async fn run_server() -> Result<ExitCode, Box<dyn std::error::Error>> {
     } else {
         // Preserve migration before settings and signal handling after bind.
         migrate::run(None).await?;
-        (prepare_server(Settings::from_env()?, false).await?, None)
+        let settings = Settings::from_env()?;
+        page::install_brand(&settings)?;
+        (prepare_server(settings, false).await?, None)
     };
     let Some(Server { routes, listeners }) = server else {
         return Ok(ExitCode::from(BIND_FAILURE));

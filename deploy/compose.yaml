@@ -63,8 +63,13 @@ services:
       SMTP_PASSWORD: ${SMTP_PASSWORD:?required}
       SMTP_FROM_EMAIL: ${SMTP_FROM_EMAIL:?required}
       STORAGE_LOCAL_DIR: /data/storage
+      COMPANY_NAME: ${COMPANY_NAME:-}
+      COMPANY_COLOR: ${COMPANY_COLOR:-}
+      COMPANY_LOGO: /company-logo
     volumes:
       - files:/data/storage
+      # An empty file means no logo.
+      - ${COMPANY_LOGO_FILE:-/dev/null}:/company-logo:ro
 
   reconcile:
     <<: *runtime
