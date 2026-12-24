@@ -1,20 +1,43 @@
 smtp from <hr-leave@acme.test> to <mgr.a@acme.test>
 From: hr-leave@acme.test
 To: mgr.a@acme.test
-Subject: Leave request submitted: Alice Chong (2026-03-02 to 2026-03-04)
+Subject: Leave request: Alice Chong, 2 – 4 Mar 2026
 part text/plain
-A new leave request has been submitted.
+Alice Chong requested leave
 
-Employee: Alice Chong
+Waiting for your decision.
+
 Leave type: Annual Leave
-Dates: 2026-03-02 to 2026-03-04
-Working days: 3.0
-Document status: Not required
+Dates: 2 – 4 Mar 2026
+Length: 3 days
 
-Managers: to approve or reject, ask Claude or ChatGPT:
+To approve or reject, paste this into Claude or ChatGPT:
 Review my team's pending leave
 
-HR admins (no-manager requests): review in the HR admin UI (http://hr.example.test/admin/leave-requests).
+Sent by Teamstead
+Request [..]
+part text/html
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta name="color-scheme" content="light"><title>Alice Chong requested leave</title></head>
+<body style="margin:0;background:#ffffff">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:24px 20px">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;text-align:left"><tr><td>
+<p style="font-family:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#18221e;margin:0 0 28px;font-size:16px;line-height:20px;font-weight:700;color:#1c654a">Teamstead</p>
+<h1 style="font-family:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#18221e;margin:0 0 16px;font-size:22px;line-height:29px;font-weight:600">Alice Chong requested leave</h1>
+<p style="font-family:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#18221e;margin:0 0 20px;font-size:15px;line-height:23px">Waiting for your decision.</p>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 24px">
+<tr><td width="128" style="font-family:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#18221e;border-top:1px solid #d5ddd9;line-height:20px;vertical-align:top;padding:9px 16px 9px 0;font-size:14px;color:#51605a">Leave type</td><td style="font-family:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#18221e;border-top:1px solid #d5ddd9;line-height:20px;vertical-align:top;padding:9px 0;font-size:15px">Annual Leave</td></tr>
+<tr><td width="128" style="font-family:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#18221e;border-top:1px solid #d5ddd9;line-height:20px;vertical-align:top;padding:9px 16px 9px 0;font-size:14px;color:#51605a">Dates</td><td style="font-family:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#18221e;border-top:1px solid #d5ddd9;line-height:20px;vertical-align:top;padding:9px 0;font-size:15px">2 – 4 Mar 2026</td></tr>
+<tr><td width="128" style="font-family:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#18221e;border-top:1px solid #d5ddd9;line-height:20px;vertical-align:top;padding:9px 16px 9px 0;font-size:14px;color:#51605a">Length</td><td style="font-family:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#18221e;border-top:1px solid #d5ddd9;line-height:20px;vertical-align:top;padding:9px 0;font-size:15px">3 days</td></tr>
+</table>
+<a href="https://claude.ai/new?q=Review%20my%20team%27s%20pending%20leave" style="font-family:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#18221e;display:inline-block;margin:0 8px 8px 0;padding:11px 18px;border-radius:6px;font-size:15px;font-weight:600;text-decoration:none;background:#1c654a;color:#ffffff;border:1px solid #1c654a">Open in Claude</a>
+<a href="https://chatgpt.com/?q=Review%20my%20team%27s%20pending%20leave" style="font-family:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#18221e;display:inline-block;margin:0 8px 8px 0;padding:11px 18px;border-radius:6px;font-size:15px;font-weight:600;text-decoration:none;background:#ffffff;color:#1c654a;border:1px solid #7d8b85">Open in ChatGPT</a>
+<p style="font-family:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#18221e;margin:8px 0 6px;font-size:14px;line-height:20px;color:#51605a">Or paste this into your chat:</p>
+<p style="font-family:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#18221e;margin:0;padding:10px 14px;background:#f3f6f4;border-radius:6px;font-size:15px;line-height:22px">Review my team&#x27;s pending leave</p>
+<p style="font-family:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#18221e;margin:32px 0 0;padding-top:14px;border-top:1px solid #d5ddd9;font-size:12px;line-height:18px;color:#51605a">Sent by Teamstead<br>Request [..]</p>
+</td></tr></table>
+</td></tr></table>
+</body></html>
 db
 +audit_log,[..],[..]+00,MCP_TOOL,submit_leave_request,emp-alice,alice@acme.test,127.0.0.1,[..],OK
 -leave_balances,emp-alice,ANNUAL,2026,18.0,1.0,3.0

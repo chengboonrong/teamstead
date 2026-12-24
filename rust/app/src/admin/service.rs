@@ -12,7 +12,7 @@ use crate::domain::service::{
     audit_standalone, authenticate_actor, insert_audit, lock_employee_change, revoke_credentials,
 };
 use crate::domain::{Actor, documents::detect_allowed_document_type, leave::Period, parse};
-use crate::notifications::Notifier;
+use crate::notifications::{Handover, Leave, Notifier};
 use crate::pycompat::{text, values};
 use crate::storage::LocalPrivateStorage;
 use chrono::{DateTime, NaiveDate, Utc};
@@ -325,8 +325,9 @@ pub async fn change_employee(
         .await?;
         audit_ok(&mut tx, &actor, action, ip, Some(id)).await?;
         tx.commit().await?;
-        if let Some((to, pending)) = handover {
-            notifier.on_reassignment(to, id, pending).await;
+        if let Some(handover) = handover {
+            let name: String = row.try_get("full_name")?;
+            notifier.on_reassignment(handover, id, &name).await;
         }
         record(&row)
     }
@@ -368,7 +369,7 @@ async fn apply_change(
     db: &mut PgConnection,
     id: &str,
     change: EmployeeChange<'_>,
-) -> Result<Option<(Vec<String>, i64)>> {
+) -> Result<Option<Handover>> {
     use EmployeeChange::*;
     match change {
         Profile {
@@ -443,7 +444,11 @@ async fn apply_change(
             .bind(next)
             .fetch_all(&mut *db)
             .await?;
-            return Ok(Some((to, pending)));
+            return Ok(Some(Handover {
+                to,
+                to_manager: next.is_some(),
+                pending,
+            }));
         }
         Grant | Revoke => {
             sqlx::query("UPDATE employees SET is_hr_admin=$2,updated_at=now() WHERE id=$1")
@@ -977,6 +982,7 @@ struct Locked {
     employee_id: String,
     work_email: String,
     leave_type: String,
+    display_name: String,
     year: i32,
     period: Period,
     working_days: Decimal,
@@ -984,6 +990,15 @@ struct Locked {
 }
 
 impl Locked {
+    fn leave(&self, id: Uuid) -> Leave {
+        Leave {
+            id,
+            leave_type: self.display_name.clone(),
+            start_date: self.period.start_date,
+            end_date: self.period.end_date,
+        }
+    }
+
     fn terms(&self) -> Value {
         json!({
             "status": self.status,
@@ -996,9 +1011,10 @@ impl Locked {
 async fn lock_request(conn: &mut PgConnection, rid: Uuid) -> Result<Option<Locked>> {
     crate::domain::service::tools::writes::lock_request_employee(conn, rid).await?;
     let row = sqlx::query(
-        "SELECT lr.employee_id, e.work_email, lr.leave_type, lr.start_date, lr.end_date,
-                lr.half_day, lr.working_days, lr.status
+        "SELECT lr.employee_id, e.work_email, lr.leave_type, lt.display_name,
+                lr.start_date, lr.end_date, lr.half_day, lr.working_days, lr.status
          FROM leave_requests lr JOIN employees e ON e.id = lr.employee_id
+         JOIN leave_types lt ON lt.code = lr.leave_type
          WHERE lr.id = $1 FOR UPDATE OF lr",
     )
     .bind(rid)
@@ -1010,6 +1026,7 @@ async fn lock_request(conn: &mut PgConnection, rid: Uuid) -> Result<Option<Locke
         employee_id: row.try_get("employee_id")?,
         work_email: row.try_get("work_email")?,
         leave_type: row.try_get("leave_type")?,
+        display_name: row.try_get("display_name")?,
         year: chrono::Datelike::year(&start),
         period: Period {
             start_date: start,
@@ -1050,12 +1067,12 @@ async fn record_history(
 #[derive(Debug, PartialEq)]
 pub enum Notice {
     Cancelled {
-        request_id: Uuid,
+        leave: Leave,
         email: String,
         restored_days: Decimal,
     },
     Corrected {
-        request_id: Uuid,
+        leave: Leave,
         email: String,
         old_days: Decimal,
         new_days: Decimal,
@@ -1066,22 +1083,22 @@ impl Notice {
     pub async fn send(self, notifier: &Notifier) {
         match self {
             Self::Cancelled {
-                request_id,
+                leave,
                 email,
                 restored_days,
             } => {
                 notifier
-                    .on_hr_cancellation(request_id, &email, restored_days)
+                    .on_hr_cancellation(&leave, &email, restored_days)
                     .await
             }
             Self::Corrected {
-                request_id,
+                leave,
                 email,
                 old_days,
                 new_days,
             } => {
                 notifier
-                    .on_correction(request_id, &email, old_days, new_days)
+                    .on_correction(&leave, &email, old_days, new_days)
                     .await
             }
         }
@@ -1194,7 +1211,7 @@ pub async fn cancel_leave_request_as_hr(
         audit_ok(&mut tx, &actor, ACTION, ip, Some(&rid.to_string())).await?;
         tx.commit().await?;
         let notice = Notice::Cancelled {
-            request_id: rid,
+            leave: req.leave(rid),
             email: req.work_email,
             restored_days: days,
         };
@@ -1377,7 +1394,7 @@ pub async fn correct_approved_leave_days(
         audit_ok(&mut tx, &actor, ACTION, ip, Some(&rid.to_string())).await?;
         tx.commit().await?;
         let notice = changed.then_some(Notice::Corrected {
-            request_id: rid,
+            leave: req.leave(rid),
             email: req.work_email,
             old_days,
             new_days,

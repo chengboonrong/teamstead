@@ -3114,6 +3114,31 @@ the MCP specification.
 
 No recorded case changes.
 
+## ADR-169: Emails people can act on
+Status: accepted (2026-12-24)
+
+The maintainer asked for more professional emails on 2026-12-24 and approved a draft of each one.
+The emails were plain text. A decision named the request by its ID, not by its dates, and every
+approver got the instructions for both managers and HR.
+
+- The nine kinds of email share one layout: what happened, the details, then what to do. Each goes
+  out as HTML with the same words in plain text. The HTML uses no image, script or web font.
+- The subject says who and when. It never names the leave type, because a phone shows subjects on
+  its lock screen. The request ID moves to the last line.
+- A submission or a reassignment tells a manager to decide in the chat, and HR to decide in the
+  admin UI. The links to Claude and ChatGPT only fill in "Review my team's pending leave". They
+  approve nothing. The prompt also stands in the email, because an app can lose it on the way.
+- A withdrawal leaves out the leave type, because the approver has nothing left to decide.
+- A submission that still misses its document no longer says that it waits for a decision.
+- The three notices about stranded or reassigned work now give the name next to the employee ID.
+  This changes ADR-132, which allowed the ID only. They still carry no text from the request. The
+  Google Directory alert keeps its fixed lines with IDs only.
+- HR's notices to an employee still leave out HR's reason (ADR-131).
+- A line break in a name becomes a space in the subject. Before, that email was not sent.
+
+Who gets an email and when does not change. The recorded cases that send one change only in the
+email. `tests/notifications.py` compared the emails with the Python reference, so it is removed.
+
 ## ADR-171: The company's name, logo and colour on the pages
 Status: accepted (2026-12-24)
 

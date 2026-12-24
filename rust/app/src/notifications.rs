@@ -1,10 +1,10 @@
 //! Post-commit leave notifications. A failed delivery must never fail a leave request.
 use std::time::Duration;
 
-use chrono::NaiveDate;
+use chrono::{Datelike, NaiveDate};
 use lettre::{
     Message, SmtpTransport, Transport,
-    message::{Mailbox, SinglePart},
+    message::{Mailbox, MultiPart},
     transport::smtp::authentication::Credentials,
 };
 use rust_decimal::Decimal;
@@ -13,7 +13,8 @@ use tokio::time::{Instant, sleep, timeout_at};
 use uuid::Uuid;
 
 use crate::{
-    pycompat::text,
+    domain::requests::{Decision, DocumentStatus},
+    pycompat::web::{html_escape, quote_path},
     settings::{Integer, Settings},
 };
 
@@ -54,6 +55,7 @@ struct OutboundEmail {
     to: Vec<String>,
     subject: String,
     body_text: String,
+    body_html: String,
 }
 
 struct LoggingEmailTransport;
@@ -141,7 +143,10 @@ impl SmtpEmailTransport {
         }
         let email = mime
             .subject(message.subject)
-            .singlepart(SinglePart::plain(message.body_text))?;
+            .multipart(MultiPart::alternative_plain_html(
+                message.body_text,
+                message.body_html,
+            ))?;
         let mut port = self.port.parse::<u16>()?;
         let mut host = self.host.as_str();
         // smtplib.SMTP.connect: with port 0, a single "host:port" is split.
@@ -243,99 +248,121 @@ impl Notifier {
         }
     }
 
-    #[expect(
-        clippy::too_many_arguments,
-        reason = "matches EmailNotifier.on_submission"
-    )]
+    /// `to_manager`: the approver is the employee's manager, who decides in the chat. Otherwise
+    /// HR decides in the admin UI.
     pub async fn on_submission(
         &self,
-        _request_id: Uuid,
+        leave: &Leave,
         employee_name: &str,
-        leave_type_display: &str,
-        start_date: NaiveDate,
-        end_date: NaiveDate,
         working_days: Decimal,
-        document_status: Option<&str>,
+        document: Option<DocumentStatus>,
+        to_manager: bool,
         approver_emails: Vec<String>,
     ) {
-        let doc_label = document_status
-            .filter(|s| !s.is_empty())
-            .unwrap_or("Not required");
-        let admin_hint = format!("{}/admin/leave-requests", self.admin_url);
-        let subject =
-            format!("Leave request submitted: {employee_name} ({start_date} to {end_date})");
-        let body_text = format!(
-            "A new leave request has been submitted.\n\n\
-             Employee: {employee_name}\n\
-             Leave type: {leave_type_display}\n\
-             Dates: {start_date} to {end_date}\n\
-             Working days: {working_days}\n\
-             Document status: {doc_label}\n\n\
-             Managers: to approve or reject, ask Claude or ChatGPT:\n\
-             Review my team's pending leave\n\n\
-             HR admins (no-manager requests): review in the HR admin UI ({admin_hint}).\n"
-        );
-        self._safe_send(OutboundEmail {
-            to: approver_emails,
-            subject,
-            body_text,
-        })
+        let mut rows = leave.rows();
+        rows.push(("Length", days(working_days)));
+        if let Some(status) = document {
+            let status = match status {
+                DocumentStatus::Missing => "Not uploaded yet",
+                DocumentStatus::Received => "Received",
+            };
+            rows.push(("Document", status.into()));
+        }
+        let intro = match (document, to_manager) {
+            (Some(DocumentStatus::Missing), _) => {
+                "You can approve it after the employee uploads the document."
+            }
+            (_, true) => "Waiting for your decision.",
+            (_, false) => "This employee has no manager, so HR decides.",
+        };
+        self._safe_send(
+            Content {
+                title: format!("{employee_name} requested leave"),
+                intro: intro.into(),
+                rows,
+                action: self.decide(to_manager, "Review request"),
+                request: Some(leave.id),
+            }
+            .email(
+                approver_emails,
+                format!("Leave request: {employee_name}, {}", leave.dates()),
+            ),
+        )
         .await;
     }
 
+    #[expect(
+        clippy::too_many_arguments,
+        reason = "each value is a line of the email"
+    )]
     pub async fn on_decision(
         &self,
-        request_id: Uuid,
+        leave: &Leave,
         employee_email: &str,
-        status: &str,
+        decision: Decision,
+        working_days: Decimal,
         remaining_balance: Decimal,
         approver_name: &str,
         note: Option<&str>,
     ) {
-        let subject = format!("Leave request {}: {request_id}", text::lower(status));
-        let note_line = note
-            .filter(|s| !s.is_empty())
-            .map(|s| format!("Note: {s}\n"))
-            .unwrap_or_default();
-        let body_text = format!(
-            "Your leave request has been {status}.\n\n\
-             Request ID: {request_id}\n\
-             Status: {status}\n\
-             Decided by: {approver_name}\n\
-             Remaining balance: {remaining_balance} days\n\
-             {note_line}"
+        let outcome = match decision {
+            Decision::Approved => "is approved",
+            Decision::Rejected => "was not approved",
+        };
+        let mut rows = leave.rows();
+        rows.push(("Length", days(working_days)));
+        rows.push(("Decided by", approver_name.into()));
+        rows.extend(
+            note.filter(|s| !s.is_empty())
+                .map(|note| ("Note", note.into())),
         );
-        self._safe_send(OutboundEmail {
-            to: vec![employee_email.into()],
-            subject,
-            body_text,
-        })
+        rows.push(("Balance left", days(remaining_balance)));
+        self._safe_send(
+            Content {
+                title: format!("Your leave {outcome}"),
+                intro: String::new(),
+                rows,
+                action: Action::None,
+                request: Some(leave.id),
+            }
+            .email(
+                vec![employee_email.into()],
+                format!("Your leave on {} {outcome}", leave.dates()),
+            ),
+        )
         .await;
     }
 
     pub async fn on_cancellation(
         &self,
-        request_id: Uuid,
+        leave: &Leave,
         employee_name: &str,
         approver_emails: Vec<String>,
         reason: Option<&str>,
     ) {
-        let subject = format!("Leave request cancelled: {employee_name}");
-        let reason_line = reason
-            .filter(|s| !s.is_empty())
-            .map(|s| format!("Reason: {s}\n"))
-            .unwrap_or_default();
-        let body_text = format!(
-            "{employee_name} has withdrawn their pending leave request.\n\n\
-             Request ID: {request_id}\n\
-             {reason_line}\
-             No action is required.\n"
+        // The request is closed, so the approver no longer needs the leave type.
+        let mut rows = vec![leave.date_row()];
+        rows.extend(
+            reason
+                .filter(|s| !s.is_empty())
+                .map(|reason| ("Reason", reason.into())),
         );
-        self._safe_send(OutboundEmail {
-            to: approver_emails,
-            subject,
-            body_text,
-        })
+        self._safe_send(
+            Content {
+                title: format!("{employee_name} withdrew a leave request"),
+                intro: "You don't need to do anything.".into(),
+                rows,
+                action: Action::None,
+                request: Some(leave.id),
+            }
+            .email(
+                approver_emails,
+                format!(
+                    "Leave request withdrawn: {employee_name}, {}",
+                    leave.dates()
+                ),
+            ),
+        )
         .await;
     }
 
@@ -343,130 +370,361 @@ impl Notifier {
     /// `on_cancellation`, but with no free text: HR's reason stays in the history.
     pub async fn on_hr_cancellation(
         &self,
-        request_id: Uuid,
+        leave: &Leave,
         employee_email: &str,
         restored_days: Decimal,
     ) {
-        let subject = format!("Leave request cancelled by HR: {request_id}");
-        let body_text = format!(
-            "HR has cancelled your leave request.\n\n\
-             Request ID: {request_id}\n\
-             Restored days: {restored_days}\n"
-        );
-        self._safe_send(OutboundEmail {
-            to: vec![employee_email.into()],
-            subject,
-            body_text,
-        })
+        let mut rows = leave.rows();
+        rows.push(("Days returned", days(restored_days)));
+        self._safe_send(
+            Content {
+                title: "HR cancelled your leave".into(),
+                intro: "If you have questions, contact HR.".into(),
+                rows,
+                action: Action::None,
+                request: Some(leave.id),
+            }
+            .email(
+                vec![employee_email.into()],
+                format!("HR cancelled your leave on {}", leave.dates()),
+            ),
+        )
         .await;
     }
 
     /// U3 (ADR-131): tells the employee that HR corrected their approved request's days.
     pub async fn on_correction(
         &self,
-        request_id: Uuid,
+        leave: &Leave,
         employee_email: &str,
         old_days: Decimal,
         new_days: Decimal,
     ) {
-        let subject = format!("Leave request corrected by HR: {request_id}");
-        let body_text = format!(
-            "HR has corrected your approved leave request.\n\n\
-             Request ID: {request_id}\n\
-             Working days: {old_days} -> {new_days}\n"
-        );
-        self._safe_send(OutboundEmail {
-            to: vec![employee_email.into()],
-            subject,
-            body_text,
-        })
+        let mut rows = leave.rows();
+        rows.push(("Length before", days(old_days)));
+        rows.push(("Length now", days(new_days)));
+        self._safe_send(
+            Content {
+                title: "HR corrected your leave".into(),
+                intro: "Your leave is still approved. Only its length changed.".into(),
+                rows,
+                action: Action::None,
+                request: Some(leave.id),
+            }
+            .email(
+                vec![employee_email.into()],
+                format!("HR corrected your leave on {}", leave.dates()),
+            ),
+        )
         .await;
     }
 
     /// B7 (ADR-132): tells HR that a submission has no eligible approver because the
-    /// employee's manager is not active. Identifiers only: no free text from the request.
+    /// employee's manager is not active. No free text from the request.
     pub async fn on_stranded_submission(
         &self,
         request_id: Uuid,
         employee_id: &str,
+        employee_name: &str,
         hr_emails: Vec<String>,
     ) {
-        let subject = format!("Leave request needs an approver: {request_id}");
-        let body_text = format!(
-            "A leave request was submitted, but the employee's manager is not active, \
-             so no one can approve it.\n\n\
-             Request ID: {request_id}\n\
-             Employee ID: {employee_id}\n\n\
-             Reassign the employee's manager in the HR admin UI ({}/admin/employees). \
-             HR cannot approve it in the manager's place.\n",
-            self.admin_url
-        );
-        self._safe_send(OutboundEmail {
-            to: hr_emails,
-            subject,
-            body_text,
-        })
+        let title = format!("{employee_name}'s leave request needs an approver");
+        self._safe_send(
+            Content {
+                title: title.clone(),
+                intro: "Their manager is not active, so no one can approve it. HR cannot approve \
+                        it in the manager's place. Give them a new manager."
+                    .into(),
+                rows: vec![("Employee", format!("{employee_name} ({employee_id})"))],
+                action: self.link("Reassign manager", "employees"),
+                request: Some(request_id),
+            }
+            .email(hr_emails, title),
+        )
         .await;
     }
 
-    /// B7 (ADR-132): tells HR that a manager left ACTIVE with direct reports. Identifiers
-    /// and counts only. Their pending work moves only when HR reassigns them.
+    /// B7 (ADR-132): tells HR that a manager left ACTIVE with direct reports. Their pending
+    /// work moves only when HR reassigns them.
     pub async fn on_stranded_team(
         &self,
         hr_emails: Vec<String>,
         employee_id: &str,
+        employee_name: &str,
         reports: i64,
         pending: i64,
     ) {
-        let body_text = format!(
-            "{}\n\nReassign them in the HR admin UI ({}/admin/employees).\n",
-            team_line(employee_id, reports, pending),
-            self.admin_url
-        );
-        self._safe_send(OutboundEmail {
-            to: hr_emails,
-            subject: format!("Team needs a new manager: {employee_id}"),
-            body_text,
-        })
+        let title = format!("{employee_name}'s team needs a new manager");
+        self._safe_send(
+            Content {
+                title: title.clone(),
+                intro: format!(
+                    "{employee_name} is no longer active. No one can approve the team's leave \
+                     until HR reassigns them."
+                ),
+                rows: vec![
+                    ("Former manager", format!("{employee_name} ({employee_id})")),
+                    ("Direct reports", reports.to_string()),
+                    ("Pending requests", pending.to_string()),
+                ],
+                action: self.link("Reassign team", "employees"),
+                request: None,
+            }
+            .email(hr_emails, title),
+        )
         .await;
     }
 
     /// B7 (ADR-132): tells the new approver that an employee's pending requests now wait
     /// for them, after HR reassigned or unassigned the employee's manager.
-    pub async fn on_reassignment(&self, to: Vec<String>, employee_id: &str, pending: i64) {
-        let body_text = format!(
-            "Pending leave requests now wait for your decision.\n\n\
-             Employee ID: {employee_id}\n\
-             Pending requests: {pending}\n\n\
-             Managers: to approve or reject, ask Claude or ChatGPT:\n\
-             Review my team's pending leave\n\n\
-             HR admins (no-manager requests): review in the HR admin UI ({}/admin/leave-requests).\n",
-            self.admin_url
-        );
-        self._safe_send(OutboundEmail {
-            to,
-            subject: format!("Leave requests reassigned to you: {employee_id}"),
-            body_text,
-        })
+    pub async fn on_reassignment(
+        &self,
+        handover: Handover,
+        employee_id: &str,
+        employee_name: &str,
+    ) {
+        let title = format!("You now approve {employee_name}'s leave");
+        self._safe_send(
+            Content {
+                title: title.clone(),
+                intro: "HR changed who approves this employee's leave.".into(),
+                rows: vec![
+                    ("Employee", format!("{employee_name} ({employee_id})")),
+                    ("Pending requests", handover.pending.to_string()),
+                ],
+                action: self.decide(handover.to_manager, "Review requests"),
+                request: None,
+            }
+            .email(handover.to, title),
+        )
         .await;
     }
 
     /// B7 (ADR-132): one alert per reconcile cycle with fixed problem lines, never
     /// text from the Directory.
     pub async fn on_reconcile_alert(&self, hr_emails: Vec<String>, problems: &[String]) {
-        let lines: String = problems.iter().map(|p| format!("- {p}\n")).collect();
-        let body_text = format!(
-            "The Google Directory reconcile job needs attention.\n\n{lines}\n\
-             See the audit log in the HR admin UI ({}/admin/audit).\n",
-            self.admin_url
-        );
-        self._safe_send(OutboundEmail {
-            to: hr_emails,
-            subject: "Google Directory reconcile needs attention".into(),
-            body_text,
-        })
+        let title = "Google Directory sync needs attention";
+        self._safe_send(
+            Content {
+                title: title.into(),
+                intro: "The sync job reported this:".into(),
+                rows: problems.iter().map(|p| ("Problem", p.clone())).collect(),
+                action: self.link("Open audit log", "audit"),
+                request: None,
+            }
+            .email(hr_emails, title.into()),
+        )
         .await;
     }
+
+    fn link(&self, label: &'static str, page: &str) -> Action {
+        Action::Link(label, format!("{}/admin/{page}", self.admin_url))
+    }
+
+    fn decide(&self, to_manager: bool, label: &'static str) -> Action {
+        if to_manager {
+            Action::Chat
+        } else {
+            self.link(label, "leave-requests")
+        }
+    }
+}
+
+/// The request an email is about.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Leave {
+    pub id: Uuid,
+    pub leave_type: String,
+    pub start_date: NaiveDate,
+    pub end_date: NaiveDate,
+}
+
+impl Leave {
+    /// "4 May 2027", "4 – 6 May 2027", "30 Apr – 2 May 2027", "30 Dec 2026 – 2 Jan 2027".
+    fn dates(&self) -> String {
+        let (start, end) = (self.start_date, self.end_date);
+        let last = end.format("%-d %b %Y");
+        if start == end {
+            return last.to_string();
+        }
+        let first = if start.year() != end.year() {
+            "%-d %b %Y"
+        } else if start.month() != end.month() {
+            "%-d %b"
+        } else {
+            "%-d"
+        };
+        format!("{} – {last}", start.format(first))
+    }
+
+    fn date_row(&self) -> (&'static str, String) {
+        if self.start_date == self.end_date {
+            ("Date", self.start_date.format("%a, %-d %b %Y").to_string())
+        } else {
+            ("Dates", self.dates())
+        }
+    }
+
+    fn rows(&self) -> Vec<(&'static str, String)> {
+        vec![("Leave type", self.leave_type.clone()), self.date_row()]
+    }
+}
+
+/// Pending requests that an explicit reassignment moved to new approvers.
+pub struct Handover {
+    pub to: Vec<String>,
+    pub to_manager: bool,
+    pub pending: i64,
+}
+
+fn days(days: Decimal) -> String {
+    let unit = if days == Decimal::ONE { "day" } else { "days" };
+    format!("{} {unit}", days.normalize())
+}
+
+const CHAT_PROMPT: &str = "Review my team's pending leave";
+const FONT: &str =
+    "font-family:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#18221e;";
+
+enum Action {
+    None,
+    /// A manager decides in the chat. The links only fill in the prompt; the prompt itself stays
+    /// in the email because an app can lose it on the way.
+    Chat,
+    Link(&'static str, String),
+}
+
+/// What an email says (ADR-169). The HTML and the plain text come from the same values.
+struct Content {
+    title: String,
+    /// Left out when empty.
+    intro: String,
+    rows: Vec<(&'static str, String)>,
+    action: Action,
+    request: Option<Uuid>,
+}
+
+impl Content {
+    fn email(self, to: Vec<String>, subject: String) -> OutboundEmail {
+        OutboundEmail {
+            to,
+            // A name with a line break must not stop the email.
+            subject: subject
+                .split(|c: char| c.is_whitespace() || c.is_control())
+                .filter(|word| !word.is_empty())
+                .collect::<Vec<_>>()
+                .join(" "),
+            body_text: self.text(),
+            body_html: self.html(),
+        }
+    }
+
+    fn text(&self) -> String {
+        let mut blocks = vec![self.title.clone()];
+        if !self.intro.is_empty() {
+            blocks.push(self.intro.clone());
+        }
+        let rows: Vec<_> = self.rows.iter().map(|(k, v)| format!("{k}: {v}")).collect();
+        blocks.push(rows.join("\n"));
+        match &self.action {
+            Action::None => (),
+            Action::Chat => blocks.push(format!(
+                "To approve or reject, paste this into Claude or ChatGPT:\n{CHAT_PROMPT}"
+            )),
+            Action::Link(label, url) => blocks.push(format!("{label}: {url}")),
+        }
+        blocks.push(match self.request {
+            Some(id) => format!("Sent by Teamstead\nRequest {id}\n"),
+            None => "Sent by Teamstead\n".into(),
+        });
+        blocks.join("\n\n")
+    }
+
+    // Mail apps ignore most stylesheets, so every style is inline and the layout is tables.
+    fn html(&self) -> String {
+        let title = html_escape(&self.title);
+        let intro = if self.intro.is_empty() {
+            String::new()
+        } else {
+            format!(
+                "<p style=\"{FONT}margin:0 0 20px;font-size:15px;line-height:23px\">{}</p>\n",
+                html_escape(&self.intro)
+            )
+        };
+        let rows: String = self
+            .rows
+            .iter()
+            .map(|(label, value)| {
+                let cell = "border-top:1px solid #d5ddd9;line-height:20px;vertical-align:top";
+                format!(
+                    "<tr><td width=\"128\" style=\"{FONT}{cell};padding:9px 16px 9px 0;\
+                     font-size:14px;color:#51605a\">{label}</td>\
+                     <td style=\"{FONT}{cell};padding:9px 0;font-size:15px\">{}</td></tr>\n",
+                    html_escape(value).replace('\n', "<br>")
+                )
+            })
+            .collect();
+        let action = match &self.action {
+            Action::None => String::new(),
+            Action::Chat => {
+                let prompt = quote_path(CHAT_PROMPT);
+                format!(
+                    "{}{}<p style=\"{FONT}margin:8px 0 6px;font-size:14px;line-height:20px;\
+                     color:#51605a\">Or paste this into your chat:</p>\n\
+                     <p style=\"{FONT}margin:0;padding:10px 14px;background:#f3f6f4;\
+                     border-radius:6px;font-size:15px;line-height:22px\">{}</p>\n",
+                    button(
+                        "Open in Claude",
+                        &format!("https://claude.ai/new?q={prompt}"),
+                        true
+                    ),
+                    button(
+                        "Open in ChatGPT",
+                        &format!("https://chatgpt.com/?q={prompt}"),
+                        false
+                    ),
+                    html_escape(CHAT_PROMPT)
+                )
+            }
+            Action::Link(label, url) => button(label, url, true),
+        };
+        let request = self
+            .request
+            .map(|id| format!("<br>Request {id}"))
+            .unwrap_or_default();
+        let table =
+            "<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\"";
+        format!(
+            "<!doctype html>\n<html lang=\"en\"><head><meta charset=\"utf-8\">\
+             <meta name=\"viewport\" content=\"width=device-width\">\
+             <meta name=\"color-scheme\" content=\"light\"><title>{title}</title></head>\n\
+             <body style=\"margin:0;background:#ffffff\">\n\
+             {table}><tr><td align=\"center\" style=\"padding:24px 20px\">\n\
+             {table} style=\"max-width:520px;text-align:left\"><tr><td>\n\
+             <p style=\"{FONT}margin:0 0 28px;font-size:16px;line-height:20px;font-weight:700;\
+             color:#1c654a\">Teamstead</p>\n\
+             <h1 style=\"{FONT}margin:0 0 16px;font-size:22px;line-height:29px;font-weight:600\">\
+             {title}</h1>\n\
+             {intro}{table} style=\"margin:0 0 24px\">\n{rows}</table>\n\
+             {action}<p style=\"{FONT}margin:32px 0 0;padding-top:14px;\
+             border-top:1px solid #d5ddd9;font-size:12px;line-height:18px;color:#51605a\">\
+             Sent by Teamstead{request}</p>\n\
+             </td></tr></table>\n</td></tr></table>\n</body></html>\n"
+        )
+    }
+}
+
+fn button(label: &str, url: &str, main: bool) -> String {
+    let colors = if main {
+        "background:#1c654a;color:#ffffff;border:1px solid #1c654a"
+    } else {
+        "background:#ffffff;color:#1c654a;border:1px solid #7d8b85"
+    };
+    format!(
+        "<a href=\"{}\" style=\"{FONT}display:inline-block;margin:0 8px 8px 0;padding:11px 18px;\
+         border-radius:6px;font-size:15px;font-weight:600;text-decoration:none;{colors}\">{label}</a>\n",
+        html_escape(url)
+    )
 }
 
 /// B7 (ADR-132): the stranded-team line, shared by the manual and Directory alerts.
@@ -481,16 +739,32 @@ pub fn team_line(employee_id: &str, reports: i64, pending: i64) -> String {
 mod tests {
     use super::*;
 
+    const ID: &str = "5eed0000-0000-8000-8000-000000000104";
+
+    fn leave(start: &str, end: &str) -> Result<Leave, Box<dyn std::error::Error>> {
+        Ok(Leave {
+            id: ID.parse()?,
+            leave_type: "Annual Leave".into(),
+            start_date: start.parse()?,
+            end_date: end.parse()?,
+        })
+    }
+
     #[tokio::test]
     async fn hr_notices_carry_no_free_text() -> Result<(), Box<dyn std::error::Error>> {
         let notifier = Notifier::new(None, "http://hr.example.test");
-        let id: Uuid = "5eed0000-0000-8000-8000-000000000104".parse()?;
+        let leave = leave("2027-05-04", "2027-05-04")?;
         take_sent();
         notifier
-            .on_hr_cancellation(id, "bob@acme.test", Decimal::new(30, 1))
+            .on_hr_cancellation(&leave, "bob@acme.test", Decimal::new(30, 1))
             .await;
         notifier
-            .on_correction(id, "bob@acme.test", Decimal::new(10, 1), Decimal::new(5, 1))
+            .on_correction(
+                &leave,
+                "bob@acme.test",
+                Decimal::new(10, 1),
+                Decimal::new(5, 1),
+            )
             .await;
         let to = vec!["bob@acme.test".to_owned()];
         assert_eq!(
@@ -498,21 +772,96 @@ mod tests {
             [
                 (
                     to.clone(),
-                    format!("Leave request cancelled by HR: {id}"),
+                    "HR cancelled your leave on 4 May 2027".into(),
                     format!(
-                        "HR has cancelled your leave request.\n\nRequest ID: {id}\nRestored days: 3.0\n"
+                        "HR cancelled your leave\n\nIf you have questions, contact HR.\n\n\
+                         Leave type: Annual Leave\nDate: Tue, 4 May 2027\nDays returned: 3 days\n\n\
+                         Sent by Teamstead\nRequest {ID}\n"
                     ),
                 ),
                 (
                     to,
-                    format!("Leave request corrected by HR: {id}"),
+                    "HR corrected your leave on 4 May 2027".into(),
                     format!(
-                        "HR has corrected your approved leave request.\n\nRequest ID: {id}\nWorking days: 1.0 -> 0.5\n"
+                        "HR corrected your leave\n\n\
+                         Your leave is still approved. Only its length changed.\n\n\
+                         Leave type: Annual Leave\nDate: Tue, 4 May 2027\n\
+                         Length before: 1 day\nLength now: 0.5 days\n\n\
+                         Sent by Teamstead\nRequest {ID}\n"
                     ),
                 ),
             ]
         );
         Ok(())
+    }
+
+    /// Managers decide in the chat and HR in the admin UI, so each gets only their own way.
+    #[tokio::test]
+    async fn a_submission_tells_each_approver_only_what_they_can_do()
+    -> Result<(), Box<dyn std::error::Error>> {
+        let notifier = Notifier::new(None, "http://hr.example.test/");
+        let leave = leave("2027-05-04", "2027-05-06")?;
+        let missing = Some(DocumentStatus::Missing);
+        take_sent();
+        for (to_manager, document) in [(true, None), (false, None), (true, missing)] {
+            notifier
+                .on_submission(
+                    &leave,
+                    "Siti Aminah",
+                    Decimal::new(30, 1),
+                    document,
+                    to_manager,
+                    vec!["a@acme.test".into()],
+                )
+                .await;
+        }
+        let sent = take_sent();
+        assert_eq!(sent[0].1, "Leave request: Siti Aminah, 4 – 6 May 2027");
+        let admin = "http://hr.example.test/admin/leave-requests";
+        assert!(sent[0].2.contains(CHAT_PROMPT) && !sent[0].2.contains(admin));
+        assert!(sent[1].2.contains(admin) && !sent[1].2.contains(CHAT_PROMPT));
+        assert!(!sent[0].2.contains("Document"));
+        assert!(sent[2].2.contains("Document: Not uploaded yet"));
+        assert!(!sent[2].2.contains("Waiting for your decision."));
+        Ok(())
+    }
+
+    #[test]
+    fn dates_name_the_month_and_year_once_when_they_can() -> Result<(), Box<dyn std::error::Error>>
+    {
+        for (start, end, expected) in [
+            ("2027-05-04", "2027-05-04", "4 May 2027"),
+            ("2027-05-04", "2027-05-06", "4 – 6 May 2027"),
+            ("2027-04-30", "2027-05-02", "30 Apr – 2 May 2027"),
+            ("2026-12-30", "2027-01-02", "30 Dec 2026 – 2 Jan 2027"),
+        ] {
+            assert_eq!(leave(start, end)?.dates(), expected);
+        }
+        Ok(())
+    }
+
+    #[test]
+    fn free_text_is_escaped_and_a_name_cannot_break_the_subject() {
+        let email = Content {
+            title: "<b>Eve</b> requested leave".into(),
+            intro: String::new(),
+            rows: vec![("Note", "<img src=x>\n\"two\"".into())],
+            action: Action::Chat,
+            request: None,
+        }
+        .email(vec![], "Leave request: Eve\r\nBcc: x@acme.test".into());
+        assert_eq!(email.subject, "Leave request: Eve Bcc: x@acme.test");
+        assert!(!email.body_html.contains("<b>") && !email.body_html.contains("<img"));
+        assert!(
+            email
+                .body_html
+                .contains("&lt;img src=x&gt;<br>&quot;two&quot;")
+        );
+        assert!(
+            email.body_html.contains(
+                "href=\"https://claude.ai/new?q=Review%20my%20team%27s%20pending%20leave\""
+            )
+        );
     }
 
     #[tokio::test]
@@ -575,6 +924,7 @@ mod tests {
                     to: vec!["employee@example.test".into()],
                     subject: "Leave request".into(),
                     body_text: "Approved".into(),
+                    body_html: "<p>Approved</p>".into(),
                 })
                 .await;
         });

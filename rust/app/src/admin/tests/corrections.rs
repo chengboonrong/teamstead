@@ -105,12 +105,18 @@ async fn approved_correction_cannot_exceed_calendar_days() -> TestResult {
     assert_eq!(state(&admin, id).await?, approved);
 
     // A half day keeps the decider and the note; then HR cancels it.
+    let leave = crate::notifications::Leave {
+        id,
+        leave_type: "Annual Leave".into(),
+        start_date: DAY.parse()?,
+        end_date: DAY.parse()?,
+    };
     let (body, notice) = correct("0.5", Some("Half day only")).await?;
     assert_eq!(body["new_working_days"], "0.5");
     assert_eq!(
         notice,
         Some(Notice::Corrected {
-            request_id: id,
+            leave: leave.clone(),
             email: "carol@acme.test".into(),
             old_days: days("1.0"),
             new_days: days("0.5"),
@@ -154,7 +160,7 @@ async fn approved_correction_cannot_exceed_calendar_days() -> TestResult {
     assert_eq!(
         notice,
         Notice::Cancelled {
-            request_id: id,
+            leave: leave.clone(),
             email: "carol@acme.test".into(),
             restored_days: days("0.5"),
         }

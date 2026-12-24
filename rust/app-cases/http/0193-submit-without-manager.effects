@@ -1,20 +1,39 @@
 smtp from <hr-leave@acme.test> to <hr.admin@acme.test>
 From: hr-leave@acme.test
 To: hr.admin@acme.test
-Subject: Leave request submitted: Amina Rahman (2026-06-01 to 2026-06-02)
+Subject: Leave request: Amina Rahman, 1 – 2 Jun 2026
 part text/plain
-A new leave request has been submitted.
+Amina Rahman requested leave
 
-Employee: Amina Rahman
+This employee has no manager, so HR decides.
+
 Leave type: Annual Leave
-Dates: 2026-06-01 to 2026-06-02
-Working days: 2.0
-Document status: Not required
+Dates: 1 – 2 Jun 2026
+Length: 2 days
 
-Managers: to approve or reject, ask Claude or ChatGPT:
-Review my team's pending leave
+Review request: http://hr.example.test/admin/leave-requests
 
-HR admins (no-manager requests): review in the HR admin UI (http://hr.example.test/admin/leave-requests).
+Sent by Teamstead
+Request [..]
+part text/html
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta name="color-scheme" content="light"><title>Amina Rahman requested leave</title></head>
+<body style="margin:0;background:#ffffff">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:24px 20px">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;text-align:left"><tr><td>
+<p style="font-family:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#18221e;margin:0 0 28px;font-size:16px;line-height:20px;font-weight:700;color:#1c654a">Teamstead</p>
+<h1 style="font-family:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#18221e;margin:0 0 16px;font-size:22px;line-height:29px;font-weight:600">Amina Rahman requested leave</h1>
+<p style="font-family:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#18221e;margin:0 0 20px;font-size:15px;line-height:23px">This employee has no manager, so HR decides.</p>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 24px">
+<tr><td width="128" style="font-family:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#18221e;border-top:1px solid #d5ddd9;line-height:20px;vertical-align:top;padding:9px 16px 9px 0;font-size:14px;color:#51605a">Leave type</td><td style="font-family:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#18221e;border-top:1px solid #d5ddd9;line-height:20px;vertical-align:top;padding:9px 0;font-size:15px">Annual Leave</td></tr>
+<tr><td width="128" style="font-family:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#18221e;border-top:1px solid #d5ddd9;line-height:20px;vertical-align:top;padding:9px 16px 9px 0;font-size:14px;color:#51605a">Dates</td><td style="font-family:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#18221e;border-top:1px solid #d5ddd9;line-height:20px;vertical-align:top;padding:9px 0;font-size:15px">1 – 2 Jun 2026</td></tr>
+<tr><td width="128" style="font-family:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#18221e;border-top:1px solid #d5ddd9;line-height:20px;vertical-align:top;padding:9px 16px 9px 0;font-size:14px;color:#51605a">Length</td><td style="font-family:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#18221e;border-top:1px solid #d5ddd9;line-height:20px;vertical-align:top;padding:9px 0;font-size:15px">2 days</td></tr>
+</table>
+<a href="http://hr.example.test/admin/leave-requests" style="font-family:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#18221e;display:inline-block;margin:0 8px 8px 0;padding:11px 18px;border-radius:6px;font-size:15px;font-weight:600;text-decoration:none;background:#1c654a;color:#ffffff;border:1px solid #1c654a">Review request</a>
+<p style="font-family:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#18221e;margin:32px 0 0;padding-top:14px;border-top:1px solid #d5ddd9;font-size:12px;line-height:18px;color:#51605a">Sent by Teamstead<br>Request [..]</p>
+</td></tr></table>
+</td></tr></table>
+</body></html>
 db
 +audit_log,[..],[..]+00,MCP_TOOL,submit_leave_request,emp-ceo,ceo@acme.test,127.0.0.1,[..],OK
 -leave_balances,emp-ceo,ANNUAL,2026,18.0,0.0,1.0

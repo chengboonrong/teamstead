@@ -7,11 +7,12 @@ pub(crate) const TERMS_CHANGED: &str =
 pub(crate) enum Mail {
     /// The request, its approvers, and the HR admins to flag it to when it has none (B7).
     Submission(LeaveRequest, Vec<String>, Vec<String>),
-    Cancellation(Uuid, Vec<String>, Option<String>),
+    Cancellation(Leave, Vec<String>, Option<String>),
     Decision {
-        id: Uuid,
+        leave: Leave,
         email: String,
         decision: Decision,
+        days: Days,
         remaining: Days,
         note: Option<String>,
     },
@@ -227,7 +228,9 @@ impl Call<'_> {
         struct Row {
             employee_id: String,
             leave_type: String,
+            display_name: String,
             start_date: NaiveDate,
+            end_date: NaiveDate,
             working_days: Days,
             status: RequestStatus,
         }
@@ -236,9 +239,11 @@ impl Call<'_> {
         self.target = Some(id.to_string());
         lock_employee(self.db, &self.actor.id).await?;
         let req = sqlx::query_as::<_, Row>(
-            "SELECT employee_id, leave_type, start_date, working_days, status
-            FROM leave_requests
-            WHERE id=$1 FOR UPDATE",
+            "SELECT lr.employee_id, lr.leave_type, lt.display_name, lr.start_date, lr.end_date,
+                lr.working_days, lr.status
+            FROM leave_requests lr
+            JOIN leave_types lt ON lt.code=lr.leave_type
+            WHERE lr.id=$1 FOR UPDATE OF lr",
         )
         .bind(id)
         .fetch_optional(&mut *self.db)
@@ -270,8 +275,14 @@ impl Call<'_> {
         .bind(id)
         .execute(&mut *self.db)
         .await?;
-        self.mail = Some(Mail::Cancellation(
+        let leave = Leave {
             id,
+            leave_type: req.display_name,
+            start_date: req.start_date,
+            end_date: req.end_date,
+        };
+        self.mail = Some(Mail::Cancellation(
+            leave,
             self.approvers().await?,
             reason.map(str::to_owned),
         ));
@@ -308,6 +319,7 @@ pub(crate) async fn apply_decision(
         request: TeamRequest,
         employee_id: String,
         leave_type: String,
+        display_name: String,
         status: RequestStatus,
         work_email: String,
         reporting_manager_id: Option<String>,
@@ -316,7 +328,7 @@ pub(crate) async fn apply_decision(
     let req = sqlx::query_as::<_, Row>(
         "SELECT lr.id, lr.employee_id, lr.leave_type, lr.start_date, lr.end_date,
                 lr.working_days, lr.status, e.full_name, e.work_email,
-                e.reporting_manager_id, lt.chat_label
+                e.reporting_manager_id, lt.chat_label, lt.display_name
             FROM leave_requests lr
             JOIN employees e ON e.id=lr.employee_id
             JOIN leave_types lt ON lt.code=lr.leave_type
@@ -366,9 +378,15 @@ pub(crate) async fn apply_decision(
         .execute(&mut *db)
         .await?;
     let mail = Mail::Decision {
-        id,
+        leave: Leave {
+            id,
+            leave_type: req.display_name,
+            start_date: req.request.start_date,
+            end_date: req.request.end_date,
+        },
         email: req.work_email,
         decision,
+        days: req.request.working_days,
         remaining: balance.remaining(),
         note: note.map(str::to_owned),
     };
@@ -450,13 +468,14 @@ mod tests {
             take_sent(),
             [(
                 hr,
-                format!("Leave request needs an approver: {id}"),
+                "Stranded Staff's leave request needs an approver".to_owned(),
                 format!(
-                    "A leave request was submitted, but the employee's manager is not active, \
-                     so no one can approve it.\n\nRequest ID: {id}\nEmployee ID: emp-b7-staff\n\n\
-                     Reassign the employee's manager in the HR admin UI \
-                     (http://hr.example.test/admin/employees). \
-                     HR cannot approve it in the manager's place.\n"
+                    "Stranded Staff's leave request needs an approver\n\n\
+                     Their manager is not active, so no one can approve it. HR cannot approve it \
+                     in the manager's place. Give them a new manager.\n\n\
+                     Employee: Stranded Staff (emp-b7-staff)\n\n\
+                     Reassign manager: http://hr.example.test/admin/employees\n\n\
+                     Sent by Teamstead\nRequest {id}\n"
                 ),
             )]
         );

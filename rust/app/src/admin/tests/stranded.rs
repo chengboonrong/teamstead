@@ -78,10 +78,12 @@ async fn manual_suspension_flags_team_and_unassignment_notifies_hr() -> TestResu
         take_sent(),
         [(
             hr.clone(),
-            "Team needs a new manager: emp-b7m-mgr".to_owned(),
-            "emp-b7m-mgr is no longer active and leaves 1 active direct reports with 1 pending \
-             leave requests. No one can approve their leave until HR reassigns them.\n\n\
-             Reassign them in the HR admin UI (http://hr.example.test/admin/employees).\n"
+            "Manual Manager's team needs a new manager".to_owned(),
+            "Manual Manager's team needs a new manager\n\n\
+             Manual Manager is no longer active. No one can approve the team's leave until HR \
+             reassigns them.\n\n\
+             Former manager: Manual Manager (emp-b7m-mgr)\nDirect reports: 1\nPending requests: 1\n\n\
+             Reassign team: http://hr.example.test/admin/employees\n\nSent by Teamstead\n"
                 .to_owned(),
         )]
     );
@@ -118,12 +120,11 @@ async fn manual_suspension_flags_team_and_unassignment_notifies_hr() -> TestResu
     let sent = take_sent();
     assert_eq!(sent.len(), 1);
     assert_eq!(sent[0].0, hr);
-    assert_eq!(sent[0].1, "Leave requests reassigned to you: emp-b7m-staff");
-    assert!(
-        sent[0]
-            .2
-            .contains("Employee ID: emp-b7m-staff\nPending requests: 1\n")
-    );
+    assert_eq!(sent[0].1, "You now approve Renamed Staff's leave");
+    assert!(sent[0].2.contains(
+        "Employee: Renamed Staff (emp-b7m-staff)\nPending requests: 1\n\n\
+                 Review requests: http://hr.example.test/admin/leave-requests\n"
+    ));
     let manager: Option<String> =
         sqlx::query_scalar("SELECT reporting_manager_id FROM employees WHERE id = 'emp-b7m-staff'")
             .fetch_one(&admin)

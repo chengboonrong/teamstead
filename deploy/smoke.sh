@@ -202,7 +202,7 @@ wait_for_alert() {
         if inbox | jq -e '.total == 1 and (.messages[0] |
             .Username == env.SMTP_USERNAME and .From.Address == env.SMTP_FROM_EMAIL and
             [.To[].Address] == ["upload@example.test"] and
-            .Subject == "Team needs a new manager: manager")' >/dev/null; then
+            .Subject == "Manager\u0027s team needs a new manager")' >/dev/null; then
             # Allow time for a duplicate to appear after the first match.
             sleep 1
             inbox | jq -e '.total == 1' >/dev/null || {
