@@ -1,4 +1,9 @@
-# Teamstead
+<h1>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="site/logo-dark.svg">
+    <img src="site/logo.svg" alt="Teamstead" height="56">
+  </picture>
+</h1>
 
 Teamstead is a self-hosted HR system for leave, payslips and HR administration.
 It has an HR admin UI and an MCP connector, so employees and managers can work
