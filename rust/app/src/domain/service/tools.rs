@@ -1,7 +1,7 @@
 //! A fresh actor check for every call. Commit successful audits with their
 //! changes, roll back failures before writing an independent denial audit.
 use super::*;
-use crate::notifications::Notifier;
+use crate::notifications::{Leave, Notifier};
 use chrono::{Datelike, SubsecRound, Utc};
 use documents::{PayslipItem, PayslipListResponse};
 use leave::*;
@@ -393,49 +393,47 @@ impl Call<'_> {
 pub(crate) async fn after_commit(notifier: &Notifier, actor: &Actor, mail: Mail) {
     match mail {
         Mail::Submission(request, approver_emails, stranded_hr) => {
-            let document_status = request.document_status.map(|s| match s {
-                DocumentStatus::Missing => "MISSING",
-                DocumentStatus::Received => "RECEIVED",
-            });
+            let leave = Leave {
+                id: request.id,
+                leave_type: request.display_name,
+                start_date: request.period.start_date,
+                end_date: request.period.end_date,
+            };
             notifier
                 .on_submission(
-                    request.id,
+                    &leave,
                     &actor.full_name,
-                    &request.display_name,
-                    request.period.start_date,
-                    request.period.end_date,
                     request.working_days,
-                    document_status,
+                    request.document_status,
+                    actor.reporting_manager_id.is_some(),
                     approver_emails,
                 )
                 .await;
             if !stranded_hr.is_empty() {
                 notifier
-                    .on_stranded_submission(request.id, &actor.id, stranded_hr)
+                    .on_stranded_submission(leave.id, &actor.id, &actor.full_name, stranded_hr)
                     .await;
             }
         }
-        Mail::Cancellation(id, approver_emails, reason) => {
+        Mail::Cancellation(leave, approver_emails, reason) => {
             notifier
-                .on_cancellation(id, &actor.full_name, approver_emails, reason.as_deref())
+                .on_cancellation(&leave, &actor.full_name, approver_emails, reason.as_deref())
                 .await;
         }
         Mail::Decision {
-            id,
+            leave,
             email,
             decision,
+            days,
             remaining,
             note,
         } => {
-            let status = match decision {
-                Decision::Approved => "APPROVED",
-                Decision::Rejected => "REJECTED",
-            };
             notifier
                 .on_decision(
-                    id,
+                    &leave,
                     &email,
-                    status,
+                    decision,
+                    days,
                     remaining,
                     &actor.full_name,
                     note.as_deref(),

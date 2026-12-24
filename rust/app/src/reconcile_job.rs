@@ -355,13 +355,14 @@ mod tests {
         let before = employees(&admin).await?;
         let notifier = Notifier::new(None, "http://hr.example.test");
         let alert = |lines: &[&str]| {
-            let lines: String = lines.iter().map(|l| format!("- {l}\n")).collect();
+            let lines: String = lines.iter().map(|l| format!("Problem: {l}\n")).collect();
             (
                 hr.clone(),
-                "Google Directory reconcile needs attention".to_owned(),
+                "Google Directory sync needs attention".to_owned(),
                 format!(
-                    "The Google Directory reconcile job needs attention.\n\n{lines}\n\
-                     See the audit log in the HR admin UI (http://hr.example.test/admin/audit).\n"
+                    "Google Directory sync needs attention\n\nThe sync job reported this:\n\n\
+                     {lines}\nOpen audit log: http://hr.example.test/admin/audit\n\n\
+                     Sent by Teamstead\n"
                 ),
             )
         };
@@ -556,7 +557,13 @@ mod tests {
             );
             let hr = active_hr_emails(&db).await.map_err(|e| format!("{e:?}"))?;
             notifier
-                .on_stranded_team(hr, "emp-b7r-mgr", team.reports, team.pending)
+                .on_stranded_team(
+                    hr,
+                    "emp-b7r-mgr",
+                    "Race Manager",
+                    team.reports,
+                    team.pending,
+                )
                 .await;
             // A separately verified email change for the same person.
             sqlx::query(
@@ -619,10 +626,12 @@ mod tests {
             take_sent(),
             [(
                 hr,
-                "Team needs a new manager: emp-b7r-mgr".to_owned(),
-                "emp-b7r-mgr is no longer active and leaves 1 active direct reports with 1 pending \
-                 leave requests. No one can approve their leave until HR reassigns them.\n\n\
-                 Reassign them in the HR admin UI (http://hr.example.test/admin/employees).\n"
+                "Race Manager's team needs a new manager".to_owned(),
+                "Race Manager's team needs a new manager\n\n\
+             Race Manager is no longer active. No one can approve the team's leave until HR \
+             reassigns them.\n\n\
+             Former manager: Race Manager (emp-b7r-mgr)\nDirect reports: 1\nPending requests: 1\n\n\
+             Reassign team: http://hr.example.test/admin/employees\n\nSent by Teamstead\n"
                     .to_owned(),
             )]
         );
@@ -666,13 +675,12 @@ mod tests {
             take_sent(),
             [(
                 vec!["r.new@acme.test".to_owned()],
-                "Leave requests reassigned to you: emp-b7r-staff".to_owned(),
-                "Pending leave requests now wait for your decision.\n\n\
-                 Employee ID: emp-b7r-staff\nPending requests: 1\n\n\
-                 Managers: to approve or reject, ask Claude or ChatGPT:\n\
-                 Review my team's pending leave\n\n\
-                 HR admins (no-manager requests): review in the HR admin UI \
-                 (http://hr.example.test/admin/leave-requests).\n"
+                "You now approve Race Staff's leave".to_owned(),
+                "You now approve Race Staff's leave\n\n\
+                 HR changed who approves this employee's leave.\n\n\
+                 Employee: Race Staff (emp-b7r-staff)\nPending requests: 1\n\n\
+                 To approve or reject, paste this into Claude or ChatGPT:\n\
+                 Review my team's pending leave\n\nSent by Teamstead\n"
                     .to_owned(),
             )]
         );
@@ -823,11 +831,11 @@ mod tests {
         assert_eq!(sent.len(), 1);
         assert_eq!(sent[0].0, ["hr.admin@acme.test"]);
         assert!(sent[0].2.contains(
-            "- The Directory disabled emp-hr, the last active HR admin. They stay active"
+            "Problem: The Directory disabled emp-hr, the last active HR admin. They stay active"
         ));
         // The Directory-suspended manager's team is in the same alert.
         assert!(sent[0].2.contains(
-            "- emp-zb7-leaver is no longer active and leaves 1 active direct reports with 0 \
+            "Problem: emp-zb7-leaver is no longer active and leaves 1 active direct reports with 0 \
              pending leave requests."
         ));
         Ok(())
@@ -899,9 +907,9 @@ mod tests {
         );
         let sent = take_sent();
         assert_eq!(sent.len(), 1);
-        let team = "- emp-b7f-mgr is no longer active and leaves 1 active direct reports with 0 \
+        let team = "Problem: emp-b7f-mgr is no longer active and leaves 1 active direct reports with 0 \
                     pending leave requests. No one can approve their leave until HR reassigns them.\n\
-                    - The reconcile cycle failed; see the job log.\n";
+                    Problem: The reconcile cycle failed; see the job log.\n";
         assert!(sent[0].2.contains(team), "{}", sent[0].2);
         Ok(())
     }

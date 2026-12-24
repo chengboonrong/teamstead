@@ -1,15 +1,39 @@
 smtp from <hr-leave@acme.test> to <ceo@acme.test>
 From: hr-leave@acme.test
 To: ceo@acme.test
-Subject: Leave request approved: 5eed0000-0000-8000-8000-000000000107
+Subject: Your leave on 16 Feb 2026 is approved
 part text/plain
-Your leave request has been APPROVED.
+Your leave is approved
 
-Request ID: 5eed0000-0000-8000-8000-000000000107
-Status: APPROVED
+Leave type: Annual Leave
+Date: Mon, 16 Feb 2026
+Length: 1 day
 Decided by: Daniel Lim
-Remaining balance: 15.0 days
 Note: Approved by HR
+Balance left: 15 days
+
+Sent by Teamstead
+Request 5eed0000-0000-8000-8000-000000000107
+part text/html
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta name="color-scheme" content="light"><title>Your leave is approved</title></head>
+<body style="margin:0;background:#ffffff">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:24px 20px">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;text-align:left"><tr><td>
+<p style="font-family:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#18221e;margin:0 0 28px;font-size:16px;line-height:20px;font-weight:700;color:#1c654a">Teamstead</p>
+<h1 style="font-family:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#18221e;margin:0 0 16px;font-size:22px;line-height:29px;font-weight:600">Your leave is approved</h1>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 24px">
+<tr><td width="128" style="font-family:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#18221e;border-top:1px solid #d5ddd9;line-height:20px;vertical-align:top;padding:9px 16px 9px 0;font-size:14px;color:#51605a">Leave type</td><td style="font-family:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#18221e;border-top:1px solid #d5ddd9;line-height:20px;vertical-align:top;padding:9px 0;font-size:15px">Annual Leave</td></tr>
+<tr><td width="128" style="font-family:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#18221e;border-top:1px solid #d5ddd9;line-height:20px;vertical-align:top;padding:9px 16px 9px 0;font-size:14px;color:#51605a">Date</td><td style="font-family:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#18221e;border-top:1px solid #d5ddd9;line-height:20px;vertical-align:top;padding:9px 0;font-size:15px">Mon, 16 Feb 2026</td></tr>
+<tr><td width="128" style="font-family:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#18221e;border-top:1px solid #d5ddd9;line-height:20px;vertical-align:top;padding:9px 16px 9px 0;font-size:14px;color:#51605a">Length</td><td style="font-family:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#18221e;border-top:1px solid #d5ddd9;line-height:20px;vertical-align:top;padding:9px 0;font-size:15px">1 day</td></tr>
+<tr><td width="128" style="font-family:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#18221e;border-top:1px solid #d5ddd9;line-height:20px;vertical-align:top;padding:9px 16px 9px 0;font-size:14px;color:#51605a">Decided by</td><td style="font-family:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#18221e;border-top:1px solid #d5ddd9;line-height:20px;vertical-align:top;padding:9px 0;font-size:15px">Daniel Lim</td></tr>
+<tr><td width="128" style="font-family:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#18221e;border-top:1px solid #d5ddd9;line-height:20px;vertical-align:top;padding:9px 16px 9px 0;font-size:14px;color:#51605a">Note</td><td style="font-family:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#18221e;border-top:1px solid #d5ddd9;line-height:20px;vertical-align:top;padding:9px 0;font-size:15px">Approved by HR</td></tr>
+<tr><td width="128" style="font-family:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#18221e;border-top:1px solid #d5ddd9;line-height:20px;vertical-align:top;padding:9px 16px 9px 0;font-size:14px;color:#51605a">Balance left</td><td style="font-family:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#18221e;border-top:1px solid #d5ddd9;line-height:20px;vertical-align:top;padding:9px 0;font-size:15px">15 days</td></tr>
+</table>
+<p style="font-family:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#18221e;margin:32px 0 0;padding-top:14px;border-top:1px solid #d5ddd9;font-size:12px;line-height:18px;color:#51605a">Sent by Teamstead<br>Request 5eed0000-0000-8000-8000-000000000107</p>
+</td></tr></table>
+</td></tr></table>
+</body></html>
 db
 +audit_log,[..],[..]+00,HR_ADMIN,decide_no_manager_request,emp-hr,hr.admin@acme.test,127.0.0.1,5eed0000-0000-8000-8000-000000000107,OK
 -browser_sessions,160d64a7022bcb95b81679f4de5625d2e64b401dd38d098c70acf83492b26060,emp-hr,[..]+00,,[..]+00,[..]+00

@@ -516,8 +516,14 @@ pub async fn employee_set_status(
             if let Some(team) = change.team {
                 match active_hr_emails(ctx.pool).await {
                     Ok(hr) => {
+                        let name: String =
+                            sqlx::query_scalar("SELECT full_name FROM employees WHERE id=$1")
+                                .bind(employee_id)
+                                .fetch_one(ctx.pool)
+                                .await
+                                .unwrap_or_else(|_| employee_id.into());
                         notifier
-                            .on_stranded_team(hr, employee_id, team.reports, team.pending)
+                            .on_stranded_team(hr, employee_id, &name, team.reports, team.pending)
                             .await
                     }
                     Err(_) => eprintln!("Could not alert HR about a stranded team"),

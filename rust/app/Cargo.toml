@@ -42,7 +42,3 @@ uuid = { version = "1", features = ["serde", "v4"] }
 [[example]]
 name = "foundation-check"
 path = "tests/support/foundation.rs"
-
-[[example]]
-name = "notifications-check"
-path = "tests/support/notifications.rs"

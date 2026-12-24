@@ -1,13 +1,34 @@
 smtp from <hr-leave@acme.test> to <mgr.a@acme.test>
 From: hr-leave@acme.test
 To: mgr.a@acme.test
-Subject: Leave request cancelled: Bob Ismail
+Subject: Leave request withdrawn: Bob Ismail, 9 Feb 2026
 part text/plain
-Bob Ismail has withdrawn their pending leave request.
+Bob Ismail withdrew a leave request
 
-Request ID: 5eed0000-0000-8000-8000-000000000105
+You don't need to do anything.
+
+Date: Mon, 9 Feb 2026
 Reason: Not needed
-No action is required.
+
+Sent by Teamstead
+Request 5eed0000-0000-8000-8000-000000000105
+part text/html
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta name="color-scheme" content="light"><title>Bob Ismail withdrew a leave request</title></head>
+<body style="margin:0;background:#ffffff">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:24px 20px">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;text-align:left"><tr><td>
+<p style="font-family:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#18221e;margin:0 0 28px;font-size:16px;line-height:20px;font-weight:700;color:#1c654a">Teamstead</p>
+<h1 style="font-family:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#18221e;margin:0 0 16px;font-size:22px;line-height:29px;font-weight:600">Bob Ismail withdrew a leave request</h1>
+<p style="font-family:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#18221e;margin:0 0 20px;font-size:15px;line-height:23px">You don&#x27;t need to do anything.</p>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 24px">
+<tr><td width="128" style="font-family:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#18221e;border-top:1px solid #d5ddd9;line-height:20px;vertical-align:top;padding:9px 16px 9px 0;font-size:14px;color:#51605a">Date</td><td style="font-family:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#18221e;border-top:1px solid #d5ddd9;line-height:20px;vertical-align:top;padding:9px 0;font-size:15px">Mon, 9 Feb 2026</td></tr>
+<tr><td width="128" style="font-family:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#18221e;border-top:1px solid #d5ddd9;line-height:20px;vertical-align:top;padding:9px 16px 9px 0;font-size:14px;color:#51605a">Reason</td><td style="font-family:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#18221e;border-top:1px solid #d5ddd9;line-height:20px;vertical-align:top;padding:9px 0;font-size:15px">Not needed</td></tr>
+</table>
+<p style="font-family:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#18221e;margin:32px 0 0;padding-top:14px;border-top:1px solid #d5ddd9;font-size:12px;line-height:18px;color:#51605a">Sent by Teamstead<br>Request 5eed0000-0000-8000-8000-000000000105</p>
+</td></tr></table>
+</td></tr></table>
+</body></html>
 db
 +audit_log,[..],[..]+00,MCP_TOOL,cancel_leave_request,emp-bob,bob@acme.test,127.0.0.1,5eed0000-0000-8000-8000-000000000105,OK
 -leave_balances,emp-bob,ANNUAL,2026,18.0,3.0,1.0

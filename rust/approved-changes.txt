@@ -90,7 +90,7 @@
 . 0316-admin-leave-requests ADR-125
 . 0317-admin-pending-leave-requests ADR-125
 . 0318-admin-leave-requests-bad-status ADR-125,ADR-138
-. 0319-admin-decide ADR-125
+. 0319-admin-decide ADR-125,ADR-169
 . 0320-admin-decide-again ADR-125
 . 0321-admin-decide-bad-decision ADR-125,ADR-138
 . 0322-admin-reject-without-note ADR-125
@@ -99,11 +99,11 @@
 . 0325-admin-document-received ADR-125
 . 0326-admin-document-received-again ADR-125
 . 0327-admin-document-received-unknown-request ADR-125
-. 0328-admin-cancel-approved-request ADR-125,ADR-131
+. 0328-admin-cancel-approved-request ADR-125,ADR-131,ADR-169
 . 0329-admin-cancel-again ADR-125
 . 0330-admin-cancel-rejected-request ADR-125
 . 0331-admin-cancel-bad-request-id ADR-125,ADR-138
-. 0332-admin-adjust ADR-125,ADR-131
+. 0332-admin-adjust ADR-125,ADR-131,ADR-169
 . 0333-admin-adjust-to-zero ADR-125
 . 0334-admin-adjust-pending-request ADR-125
 . 0335-admin-adjust-beyond-balance ADR-125
@@ -199,7 +199,7 @@ rust/prodmode trap-300-get-authorize ADR-123,ADR-138
 . 0352-my-requests-after-changes ADR-131
 . queue-a-cancel-preview ADR-133,ADR-138,ADR-164
 . queue-b-cancel-stale-confirm ADR-133,ADR-161,ADR-164
-. queue-c-cancel-confirm ADR-133,ADR-164
+. queue-c-cancel-confirm ADR-133,ADR-164,ADR-169
 . queue-d-forged-decide-preview ADR-133,ADR-138,ADR-161,ADR-164
 . 0300b-admin-confirm-balances ADR-128,ADR-138
 . 0340b-admin-review-payroll ADR-128
@@ -563,3 +563,13 @@ rust/prodmode trap-296-get-authorize ADR-138
 rust/prodmode trap-298-get-authorize ADR-138
 rust/prodmode trap-299-get-authorize ADR-138
 . 0138-index-with-expired-session ADR-140,ADR-164
+. 0181-submit ADR-169
+. 0192-submit-document-type ADR-169
+. 0193-submit-without-manager ADR-169
+. 0194-submit-half-day ADR-169
+. 0205-cancel ADR-169
+. 0217-approve ADR-169
+. 0221-approve-as-its-manager ADR-169
+. 0224-approve-request-of-suspended-employee ADR-169
+. 0226-reject ADR-169
+rust/prodmode 0017-submit-document-type ADR-169
