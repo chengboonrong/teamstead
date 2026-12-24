@@ -4,6 +4,11 @@ Teamstead is a self-hosted HR system for leave, payslips and HR administration.
 It has an HR admin UI and an MCP connector, so employees and managers can work
 with it from Claude or ChatGPT.
 
+[![Watch the 27-second intro video: leave, approvals and payslips from Claude or ChatGPT](docs/intro.png)](docs/intro.mp4)
+
+The people and the company in the [video](docs/intro.mp4) are made up. Its music
+is credited under [License](#license).
+
 **Status: early.** Teamstead has been tested with synthetic data only. It has
 not yet been used with real employee data. Google sign-in has been tested with
 a real Google organization. The Directory reconcile has been tested only against
@@ -178,3 +183,9 @@ underscore). Run from the repository root.
 Teamstead is free software under the [GNU Affero General Public License v3.0 only](LICENSE).
 Licences of bundled third-party components are listed in
 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+
+The [intro video](docs/intro.mp4) uses "Wonderful" by
+[Scott Buckley](https://www.scottbuckley.com.au/library/wonderful/), released
+under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), shortened and
+mixed with sound effects. The music stays under that licence. The interface
+sounds are by [Kenney](https://opengameart.org/content/interface-sounds) (CC0).
