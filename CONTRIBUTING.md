@@ -13,6 +13,7 @@ You need:
 - `psql`, `createdb` and `dropdb` (Postgres client tools) and `openssl`;
 - Python 3.12 and [uv](https://docs.astral.sh/uv/), for the Python reference
   and drift checks (run `uv sync --locked`);
+- Node 22 or later, for the MCP conformance check;
 - rust-anything on `PATH`, for the replays and the drift check. Install the
   version CI uses, set as `RUST_ANYTHING_VERSION` in
   [.github/workflows/ci.yml](.github/workflows/ci.yml):
@@ -60,6 +61,8 @@ docker compose exec -T postgres psql -X -v ON_ERROR_STOP=1 -U hr_admin -d hr_lea
 cargo build --locked --manifest-path rust/app/Cargo.toml
 rust/app/target/debug/teamstead migrate
 sh rust/test-db.sh
+npm ci --prefix rust/conformance --ignore-scripts
+node rust/conformance/run.mjs
 sh rust/replay.sh
 sh rust/replay.sh drift
 docker compose down -v
@@ -69,6 +72,11 @@ docker compose down -v
   unmarked database; `sh rust/recording/db.sh check` shows whether it is
   marked.
 - `rust/test-db.sh` runs the database tests on a fresh child database.
+- `rust/conformance/run.mjs` checks the MCP endpoint with the official
+  [MCP conformance suite](https://github.com/modelcontextprotocol/conformance).
+  [expected-failures.yml](rust/conformance/expected-failures.yml) lists the
+  checks that Teamstead is expected to fail, with the reasons. To see why a
+  scenario fails, add `--scenario <name>`.
 - `rust/replay.sh` runs all four replays: main (`rust/app-cases`), dev mode
   (`rust/devmode`), production settings (`rust/prodmode`) and jobs
   (`rust/jobs`). Every case must pass.

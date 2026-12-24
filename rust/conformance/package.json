@@ -1,0 +1,10 @@
+{
+  "name": "teamstead-conformance",
+  "private": true,
+  "license": "AGPL-3.0-only",
+  "description": "Runs the official MCP conformance suite against Teamstead (ADR-168)",
+  "type": "module",
+  "devDependencies": {
+    "@modelcontextprotocol/conformance": "0.2.0"
+  }
+}

@@ -3089,3 +3089,27 @@ The answers in the chat were right.
   others. It changes no leave request, and the access token alone decides whose records it shows.
 - The tools themselves still refuse an unknown argument, so a model learns about its mistake.
 - The page does not change, so cards that a chat app has already stored work again too.
+
+## ADR-168: Check the MCP endpoint with the official conformance suite
+Status: accepted (2026-12-24)
+
+The maintainer approved this on 2026-12-24, after a trial run found no fault. `/mcp/employee` is
+written by hand (ADR-010). The recordings prove that its answers stay the same, not that they follow
+the MCP specification.
+
+- CI runs the MCP project's conformance suite, `@modelcontextprotocol/conformance` 0.2.0, against
+  the debug build. It checks MCP 2025-11-25, the newest version that Teamstead supports, and the
+  OAuth server metadata.
+- The suite is a development tool. `rust/conformance/package-lock.json` pins it and every package it
+  needs, and npm runs no install scripts. Nothing of it gets into the binary or the image.
+- The suite cannot send an access token. `rust/conformance/run.mjs` therefore puts a small local
+  proxy in front of the server, which adds one.
+- `rust/conformance/expected-failures.yml` lists the 22 MCP checks that Teamstead is expected to
+  fail, with the reasons. Most of them need test tools, prompts or resources that only the suite's
+  own server has. Any other failure or warning fails CI, and so does a listed check that starts to
+  pass.
+- For the OAuth metadata the suite fails on errors only, not on warnings. The recorded cases 0008
+  and 0009 pin that answer.
+- Teamstead does not support MCP 2026-07-28, so CI does not check that version.
+
+No recorded case changes.

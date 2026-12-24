@@ -198,6 +198,12 @@ jobs:
           trap - EXIT
           test "$status" = 143
           test "$(psql "$ADMIN_DATABASE_URL" -XAtc 'SELECT version_num FROM alembic_version')" = 0010_audit_batch_members
+      # The recordings pin the behaviour. This checks it against the MCP specification (ADR-168).
+      # Node comes with the runner.
+      - name: Check the MCP endpoint with the official conformance suite
+        run: |
+          npm ci --prefix rust/conformance --ignore-scripts --no-audit --no-fund
+          node rust/conformance/run.mjs
       - name: Replay server, dev mode, production settings and jobs
         run: sh rust/replay.sh
       - name: Stop Postgres
