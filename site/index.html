@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Teamstead: a self-hosted HR system for Claude and ChatGPT</title>
+<meta name="description" content="Open-source HR system for leave, payslips and HR administration. Employees and managers use it from Claude or ChatGPT. You run it on your own server.">
+<style>
+/* Funnel, latin subset, SIL Open Font License 1.1: fonts/OFL.txt */
+@font-face { font-family: "Funnel Display"; src: url(fonts/funnel-display.woff2) format("woff2"); font-weight: 500 600; font-display: swap; }
+@font-face { font-family: "Funnel Sans"; src: url(fonts/funnel-sans.woff2) format("woff2"); font-weight: 400 600; font-display: swap; }
+.ts { --ground: #123f2f; --deep: #0d3024; --mint: #a3e0c1; --pale: #cfe5da; --accent: #1c654a; --accent-down: #144a36;
+  --ink: #18221e; --soft: #51605a; --line: #d5ddd9; --panel: #f3f6f4; --hold: #f4c65a;
+  --gutter: clamp(20px, 5vw, 72px);
+  color-scheme: light; color: var(--ink); background: #fff; font: 1.0625rem/1.55 "Funnel Sans", system-ui, sans-serif; }
+body { margin: 0; }
+.ts *, .ts *::before { box-sizing: border-box; }
+.ts h1, .ts h2, .ts h3, .ts p, .ts ul, .ts dl, .ts dd { margin: 0; }
+.ts h1, .ts h2, .ts h3 { font-family: "Funnel Display", system-ui, sans-serif; font-weight: 600; text-wrap: balance; }
+.ts h2 { font-size: clamp(1.75rem, 3.4vw, 2.5rem); line-height: 1.12; letter-spacing: -0.02em; }
+.ts h3 { font-size: 1.25rem; line-height: 1.3; }
+.ts p { max-width: 62ch; text-wrap: pretty; }
+.ts a { color: var(--accent); text-underline-offset: 4px; }
+.ts a:hover { color: var(--accent-down); }
+.ts button { font: inherit; cursor: pointer; }
+.ts button.btn { font-weight: 600; }
+.ts :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.ts [hidden] { display: none !important; }
+.wrap { max-width: 78rem; margin: 0 auto; padding-inline: var(--gutter); }
+
+.btn { display: inline-flex; align-items: center; min-height: 48px; padding: 10px 20px; border: 1.5px solid transparent; border-radius: 8px; font-weight: 600; text-decoration: none; }
+.ts .btn.solid { color: var(--ground); background: #fff; }
+.ts .btn.solid:hover { background: var(--mint); }
+.ts .btn.line { color: #fff; background: none; border-color: #7fae99; }
+.ts .btn.line:hover { border-color: #fff; }
+.ts .btn:disabled { color: #9dbcae; background: #24513f; cursor: not-allowed; }
+
+/* Hero */
+.top { color: var(--pale); background: var(--ground); }
+.top :focus-visible { outline-color: #fff; }
+.bar { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 28px; padding-block: 20px; }
+.bar strong { margin-right: auto; color: #fff; font: 600 1.25rem "Funnel Display", system-ui, sans-serif; }
+.ts .bar a { padding-block: 8px; color: #fff; text-decoration-color: #7fae99; }
+.hero { display: grid; gap: 48px; padding-block: clamp(32px, 5vw, 72px) clamp(48px, 7vw, 96px); }
+.hero > * { min-width: 0; }
+.ts h1 { color: #fff; font-size: clamp(2.375rem, 5vw, 3.75rem); line-height: 1.04; letter-spacing: -0.03em; }
+.pitch p { margin-top: 24px; font-size: 1.1875rem; }
+.go { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
+.ts .early a { color: #fff; }
+.ts .pitch .early { margin-top: 28px; font-size: 1rem; }
+
+/* The month: days that count fill in, days that do not stay open. */
+.try h2 { color: #fff; font-size: 1.375rem; letter-spacing: -0.01em; }
+.try > p { margin-top: 4px; font-size: 1rem; }
+.month { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px 0; margin-top: 20px; }
+.month span { padding-bottom: 2px; font-size: 0.875rem; text-align: center; }
+.ts .day { position: relative; min-height: clamp(48px, 6vw, 64px); padding: 6px 8px; color: #fff; background: var(--deep); border: 0; border-inline: 3px solid var(--ground); border-radius: 10px; font-size: 1.0625rem; text-align: left; vertical-align: top; display: flex; flex-direction: column; justify-content: space-between; }
+.ts .day.off { color: #93b8a6; background: none; box-shadow: inset 0 0 0 1px #2d5b49; }
+.day small { overflow: hidden; max-width: 100%; font-size: 0.75rem; line-height: 1.1; }
+.ts .day:hover { background: #1f5a45; }
+.ts .day.in { box-shadow: inset 0 0 0 2px var(--mint); }
+.ts .day.in.counts { color: var(--ground); background: var(--mint); font-weight: 600; }
+.ts .waiting .day.in.counts { background: var(--hold); }
+.ts .waiting .day.in { box-shadow: inset 0 0 0 2px var(--hold); }
+.ts .day:disabled { cursor: default; }
+.sum { display: grid; grid-template-columns: auto 1fr; align-items: end; gap: 4px 20px; margin-top: 20px; }
+.sum b { grid-row: span 2; color: #fff; font: 600 3.5rem/0.9 "Funnel Display", system-ui, sans-serif; font-variant-numeric: tabular-nums; min-width: 1.15em; }
+.sum strong { color: #fff; }
+.left { display: grid; grid-template-columns: repeat(18, 1fr); gap: 3px; margin-top: 18px; }
+.left i { height: 14px; background: #fff; border-radius: 3px; }
+.left i.held { background: var(--hold); }
+.left i.picked { background: var(--mint); }
+.left i.used { background: #2d5b49; }
+.ts .left + p { margin-top: 8px; font-size: 1rem; }
+.act { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 20px; min-height: 48px; }
+
+/* Sections */
+.part { padding-block: clamp(56px, 8vw, 112px); }
+.ts .part h2 + p { margin-top: 16px; color: var(--soft); }
+
+.chat { display: grid; gap: 48px; }
+.talk { padding: clamp(16px, 3vw, 32px); background: var(--panel); border-radius: 20px; }
+.ts .said { width: fit-content; margin: 0 0 20px auto; padding: 10px 16px; background: #dfe8e3; border-radius: 18px 18px 4px 18px; }
+.card { padding: 20px; background: #fff; border: 1px solid #c4ccd4; border-radius: 12px; }
+.card h3 { font: 600 1.125rem/1.4 "Funnel Sans", system-ui, sans-serif; }
+.card div { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 16px; margin-top: 12px; }
+.card small { display: block; color: #5b6670; font-size: 0.875rem; }
+.card .fake { justify-content: start; gap: 8px; margin-top: 18px; }
+.fake span { padding: 9px 16px; border: 1px solid #c4ccd4; border-radius: 8px; font-weight: 600; font-size: 0.9375rem; }
+.fake span:first-child { color: #fff; background: #0b5cad; border-color: #0b5cad; }
+.ts .talk .note { margin-top: 14px; color: var(--soft); font-size: 0.9375rem; }
+.does { padding: 0; list-style: none; }
+.ts .does { margin-top: 28px; }
+.does li { padding-block: 12px; border-top: 1px solid var(--line); }
+
+.who { background: var(--panel); }
+.who table { width: 100%; margin-top: 40px; border-collapse: collapse; }
+.who th, .who td { padding: 18px 24px 18px 0; text-align: left; vertical-align: top; border-top: 1px solid #c3cfc9; }
+.who thead :is(th, td) { padding-top: 0; border: 0; color: var(--soft); font-weight: 600; }
+.who tbody th { width: 20%; font: 600 1.125rem/1.4 "Funnel Display", system-ui, sans-serif; }
+.who td { width: 26.6%; }
+.who td.none { color: var(--soft); }
+
+.admin { display: grid; gap: 32px; }
+.jobs { display: grid; gap: 28px 40px; }
+.jobs p { margin-top: 6px; color: var(--soft); }
+
+.run { color: var(--pale); background: var(--ground); }
+.run :focus-visible { outline-color: #fff; }
+.run h2, .run h3 { color: #fff; }
+.ts .run h2 + p { color: inherit; }
+.ts .run a:not(.btn) { color: #fff; }
+.ways { display: grid; gap: 40px; margin-top: 48px; }
+.ways ul { padding-left: 1.1em; }
+.ways ul, .ways p { margin-top: 12px; }
+.ways .btn { margin-top: 24px; }
+
+.true { display: grid; gap: 24px; }
+.true ul { padding-left: 1.1em; }
+.true li + li { margin-top: 10px; }
+.end { border-top: 1px solid var(--line); }
+.end .wrap { display: flex; flex-wrap: wrap; gap: 8px 28px; padding-block: 28px; color: var(--soft); }
+.end p { margin-right: auto; }
+
+@media (min-width: 56rem) {
+  .hero { grid-template-columns: 5fr 6fr; gap: clamp(48px, 6vw, 96px); align-items: center; }
+  .chat { grid-template-columns: 1fr 1fr; gap: 80px; align-items: center; }
+  .admin, .true { grid-template-columns: 2fr 3fr; gap: 80px; }
+  .jobs { grid-template-columns: 1fr 1fr; }
+  .ways { grid-template-columns: 1fr 1fr; gap: 80px; }
+}
+@media (max-width: 44rem) {
+  .day small { display: none; }
+  .who thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .who table, .who tbody, .who tr, .who tbody th, .who td { display: block; width: auto; }
+  .who tr { padding-block: 20px; border-top: 1px solid #c3cfc9; }
+  .who tbody th, .who td { padding: 0; border: 0; }
+  .who td { margin-top: 10px; }
+  .who td::before { display: block; color: var(--soft); font-size: 0.9375rem; font-weight: 600; content: attr(data-who); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .day, .left i { transition: background-color 0.18s, box-shadow 0.18s; }
+}
+</style>
+</head>
+<body>
+<div class="ts">
+<header class="top">
+  <div class="wrap">
+    <nav class="bar" aria-label="Main">
+      <strong>Teamstead</strong>
+      <a href="https://github.com/chengboonrong/teamstead/blob/main/deploy/free/README.md">Free setup guide</a>
+      <a href="https://github.com/chengboonrong/teamstead">GitHub</a>
+    </nav>
+    <div class="hero">
+      <div class="pitch">
+        <h1>The HR system you host yourself and use from Claude or ChatGPT</h1>
+        <p>Teamstead handles leave, payslips and HR administration. Employees and managers ask in chat. HR works in the browser. The records live on your own server.</p>
+        <div class="go">
+          <a class="btn solid" href="https://github.com/chengboonrong/teamstead">View on GitHub</a>
+          <a class="btn line" href="https://github.com/chengboonrong/teamstead/blob/main/deploy/free/README.md">Read the free setup guide</a>
+        </div>
+        <p class="early">Version 0.2.0 is an early release, <a href="#status">tested with made-up data only</a>.</p>
+      </div>
+
+      <section class="try" aria-labelledby="try-h">
+        <h2 id="try-h">Try the leave rules: February 2027</h2>
+        <p id="hint">Pick a first day, then a last day. Only working days count.</p>
+        <div class="month" id="month"></div>
+        <div aria-live="polite">
+          <div class="sum"><b id="n"></b><strong id="unit"></strong><span id="why"></span></div>
+          <div class="left" id="left" aria-hidden="true"></div>
+          <p id="bal"></p>
+        </div>
+        <div class="act">
+          <button class="btn solid" id="submit">Submit request</button>
+          <button class="btn solid" id="approve" hidden>Approve as manager</button>
+          <button class="btn line" id="reject" hidden>Reject</button>
+          <button class="btn line" id="again" hidden>Start again</button>
+        </div>
+        <noscript><p>This demo needs JavaScript. The rest of the page does not.</p></noscript>
+      </section>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="part">
+    <div class="wrap chat">
+      <div class="talk">
+        <p class="said">How much leave do I have left?</p>
+        <div class="card">
+          <h3>Leave left in 2027</h3>
+          <div><span><b>Annual Leave</b><small>18 in total, 4 waiting</small></span><b>14 days</b></div>
+          <div class="fake" aria-hidden="true"><span>Request leave</span><span>My requests</span></div>
+        </div>
+        <p class="note">An illustration of the balance card, with made-up data.</p>
+      </div>
+      <div>
+        <h2>Ask a question, get a card you can act on</h2>
+        <p>Claude and ChatGPT show Teamstead’s answers as cards with buttons. Other MCP clients get the same answers as text.</p>
+        <ul class="does">
+          <li>Check your balance and your requests</li>
+          <li>Preview a request before you send it, then submit or cancel it</li>
+          <li>Find your payslips</li>
+          <li>Approve or reject your team’s leave</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="part who">
+    <div class="wrap">
+      <h2>Each person sees only their part</h2>
+      <p>Everyone signs in with Google. Teamstead checks the account’s status on every request, so access ends as soon as HR marks someone as terminated.</p>
+      <table>
+        <thead><tr><td></td><th scope="col">Employee</th><th scope="col">Manager</th><th scope="col">HR</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Leave request</th><td data-who="Employee">Previews, submits and cancels their own</td><td data-who="Manager">Approves or rejects the team’s, never their own</td><td data-who="HR">Decides when there is no manager</td></tr>
+          <tr><th scope="row">Medical certificate</th><td data-who="Employee">Uploads it as a PDF, PNG or JPEG</td><td data-who="Manager">Sees only whether it was received</td><td data-who="HR">Can open the file, and each opening is logged</td></tr>
+          <tr><th scope="row">Payslip</th><td data-who="Employee">Downloads their own, and each download is logged</td><td data-who="Manager">Downloads their own only</td><td data-who="HR">Uploads a whole pay period as one zip</td></tr>
+          <tr><th scope="row">Audit log</th><td class="none" data-who="Employee">No access</td><td class="none" data-who="Manager">No access</td><td data-who="HR">Reads it. The app can add entries but not change or delete them</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="part">
+    <div class="wrap admin">
+      <div>
+        <h2>HR gets a proper admin site</h2>
+        <p>No chat app needed. It opens in the browser, for active HR admins only.</p>
+      </div>
+      <div class="jobs">
+        <div><h3>People</h3><p>Add and update employees. A change of status, HR access or email shows its effect first and waits for a confirmation.</p></div>
+        <div><h3>Leave</h3><p>Set leave types, balances and holidays, and see every request.</p></div>
+        <div><h3>Opening balances</h3><p>Import them from a CSV. If one row is wrong, nothing is imported.</p></div>
+        <div><h3>Payslips</h3><p>Upload one zip of PDFs, each named by employee ID. It goes in whole or not at all.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="part run">
+    <div class="wrap">
+      <h2>Run it on your own server</h2>
+      <p>Teamstead is one Rust service on Postgres, started with Docker Compose. There is no hosted version.</p>
+      <div class="ways">
+        <div>
+          <h3>Try it for free</h3>
+          <p>Run a release on your own computer, with a public address, Google sign-in and real mail. The services it uses have free plans, but you need a spare domain. The guide includes a prompt that lets an AI agent do most of the setup with you.</p>
+          <a class="btn solid" href="https://github.com/chengboonrong/teamstead/blob/main/deploy/free/README.md">Read the free setup guide</a>
+        </div>
+        <div>
+          <h3>Set it up for a company</h3>
+          <ul>
+            <li>A Linux host with Docker Compose</li>
+            <li>A Google Workspace domain</li>
+            <li>An SMTP server for email</li>
+            <li>A public DNS name with TLS</li>
+          </ul>
+          <a class="btn line" href="https://github.com/chengboonrong/teamstead/blob/main/deploy/README.md">Read the deployment guide</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="part" id="status">
+    <div class="wrap true">
+      <h2>Know this before you use it</h2>
+      <ul>
+        <li>Teamstead has not been used with real employee data. All testing so far used made-up data.</li>
+        <li>Google sign-in was tested with a real Google organization. The sync that suspends employees when Google does was tested only against stand-in servers.</li>
+        <li>Your records are on your server, but what someone asks or sees in chat also passes through Claude or ChatGPT.</li>
+        <li>Working days are Monday to Friday. There is no automatic carry-forward: HR sets each year’s entitlement.</li>
+      </ul>
+    </div>
+  </section>
+</main>
+
+<footer class="end">
+  <div class="wrap">
+    <p>Teamstead is open source under AGPL-3.0-only.</p>
+    <a href="https://github.com/chengboonrong/teamstead">GitHub</a>
+    <a href="https://github.com/chengboonrong/teamstead/blob/main/LICENSE">License</a>
+  </div>
+</footer>
+</div>
+
+<script>
+// February 2027 starts on a Monday, so day d falls on weekday (d - 1) % 7.
+const $ = id => document.getElementById(id), HOLIDAY = 8, TOTAL = 18;
+const off = d => (d - 1) % 7 > 4 || d === HOLIDAY;
+const counted = (a, b) => { let n = 0; for (let d = a; d <= b; d++) if (!off(d)) n++; return n; };
+const days = n => n + (n === 1 ? ' day' : ' days');
+let first = 4, last = 10, open = false, state = 'pick';
+
+$('month').innerHTML = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map(d => `<span aria-hidden="true">${d}</span>`).join('');
+const cells = Array.from({ length: 28 }, (_, i) => {
+  const d = i + 1, b = document.createElement('button');
+  b.innerHTML = d + (d === HOLIDAY ? '<small>Holiday</small>' : '');
+  b.setAttribute('aria-label', new Date(2027, 1, d).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })
+    + (d === HOLIDAY ? ', public holiday' : off(d) ? ', weekend' : ''));
+  b.onclick = () => {
+    if (open && d >= first) { last = d; open = false; } else { first = last = d; open = true; }
+    draw();
+  };
+  $('month').append(b);
+  return b;
+});
+
+function draw() {
+  const n = counted(first, last), skipped = last - first + 1 - n, ok = n > 0 && n <= TOTAL, done = state === 'approved' || state === 'rejected';
+  $('month').className = 'month ' + state;
+  cells.forEach((b, i) => {
+    const d = i + 1, inside = d >= first && d <= last;
+    b.className = 'day' + (off(d) ? ' off' : '') + (inside ? ' in' : '') + (inside && !off(d) ? ' counts' : '');
+    b.setAttribute('aria-pressed', inside);
+    b.disabled = state !== 'pick';
+  });
+  $('n').textContent = n;
+  $('unit').textContent = n === 1 ? 'working day' : 'working days';
+  $('why').textContent = skipped ? `${days(skipped)} not counted: weekend or holiday` : 'Every day you picked counts';
+  const taken = state === 'rejected' ? 0 : Math.min(n, TOTAL);
+  const look = { pick: 'picked', waiting: 'held', approved: 'used' }[state];
+  $('left').innerHTML = Array.from({ length: TOTAL }, (_, i) => `<i class="${i >= TOTAL - taken ? look : ''}"></i>`).join('');
+  $('bal').textContent = {
+    pick: n > TOTAL ? `Only ${TOTAL} days are left, so this cannot be sent.` : n ? `Annual leave: ${TOTAL} days now, ${TOTAL - n} after this request.` : 'Pick at least one working day.',
+    waiting: `Sent. ${days(n)} held until the manager decides.`,
+    approved: `Approved. ${days(n)} used, ${TOTAL - n} left.`,
+    rejected: `Rejected. All ${TOTAL} days are free again.`,
+  }[state];
+  $('submit').hidden = state !== 'pick'; $('submit').disabled = !ok;
+  $('approve').hidden = $('reject').hidden = state !== 'waiting';
+  $('again').hidden = !done;
+}
+const go = (id, next, focus) => $(id).onclick = () => { state = next; open = false; draw(); $(focus).focus({ preventScroll: true }); };
+go('submit', 'waiting', 'approve'); go('approve', 'approved', 'again'); go('reject', 'rejected', 'again'); go('again', 'pick', 'submit');
+draw();
+</script>
+</body>
+</html>

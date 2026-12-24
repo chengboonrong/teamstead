@@ -88,6 +88,12 @@ version, copyright notice and licence.
 `docs/architecture.html` uses the HTML and CSS template.
 Teamstead supplies the system layout, labels and connections.
 
+## Landing page fonts
+
+- `site/fonts/` holds the latin subsets of Funnel Display and Funnel Sans, as served by Google Fonts.
+  Copyright 2024 The Funnel Project Authors (https://github.com/Dicotype/Funnel). They are under the
+  SIL Open Font License 1.1 ([site/fonts/OFL.txt](site/fonts/OFL.txt)).
+
 ## Linked libraries
 
 The `teamstead` binary statically links Rust crates, the Rust standard library
