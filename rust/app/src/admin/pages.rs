@@ -63,7 +63,7 @@ pub fn layout(title: &str, section: &str, actor: &Actor, body: &str) -> String {
         "wide",
         &format!(
             r#"<header>
-<div class="brand">Teamstead <span>Signed in as {} ({})</span>
+<div class="brand">{} <span>Signed in as {} ({})</span>
 <form method="post" action="/logout"><button class="quiet">Sign out</button></form></div>
 <nav aria-label="HR Admin">{nav}</nav>
 </header>
@@ -71,6 +71,7 @@ pub fn layout(title: &str, section: &str, actor: &Actor, body: &str) -> String {
 <h1>{}</h1>
 {body}
 </main>"#,
+            page::brand_name(),
             esc(&actor.full_name),
             esc(&actor.work_email),
             esc(title),

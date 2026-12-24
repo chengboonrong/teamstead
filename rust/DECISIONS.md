@@ -3113,3 +3113,24 @@ the MCP specification.
 - Teamstead does not support MCP 2026-07-28, so CI does not check that version.
 
 No recorded case changes.
+
+## ADR-171: The company's name, logo and colour on the pages
+Status: accepted (2026-12-24)
+
+The maintainer asked for this and approved it on 2026-12-24, after seeing the pages. An installation serves one company, so the look is a
+setting of the installation, like its time zone (ADR-012).
+
+- `COMPANY_NAME`, `COMPANY_COLOR` and `COMPANY_LOGO` (the path of a PNG or SVG file) are optional.
+  Without them every page keeps the bytes it had. A wrong value stops the start.
+- They change the start page, HR Admin, the consent page and the other browser pages. Text about the
+  software itself, the development sign-in, the MCP texts and the chat cards still say Teamstead.
+- The colour replaces the accent of the shared stylesheet (ADR-164). The app makes the other shades
+  from it, and darkens it until its text has a contrast of 4.5:1. The message that something is done
+  stays green, and errors stay red.
+- `GET /logo` is public, like the stylesheet. Its content security policy stops scripts in an SVG
+  file. The consent page's policy now also allows images from the same origin.
+
+There is no page in HR Admin for this. It would need a table, an upload and audit rows for something
+that a company sets once.
+
+No recorded case changes.
