@@ -58,17 +58,20 @@ pub struct Card {
 
 impl Card {
     pub(super) fn request(args: Option<Decoded>) -> Result<(Tool, Self), String> {
-        let allowed = |key: &[u32]| {
-            ["screen", "arguments"]
-                .iter()
-                .any(|name| key.iter().copied().eq(name.chars().map(u32::from)))
-        };
+        let is = |key: &[u32], name: &str| key.iter().copied().eq(name.chars().map(u32::from));
+        let allowed = |key: &[u32]| is(key, "screen") || is(key, "arguments");
         let (screen, args) = args
             .filter(|a| a.items().is_some_and(|mut i| i.all(|(k, _)| allowed(k))))
             .and_then(|a| Some((a.get("screen").and_then(string)?, a.get("arguments"))))
             .filter(|(screen, _)| SCREENS.contains(&screen.as_str()))
             .ok_or("400: Unknown card.")?;
-        let args = args.filter(|v| !v.is_null());
+        // The page repeats the arguments that the chat app reports, and a chat app can add some:
+        // ChatGPT names the account (link_id) when a person has connected two (ADR-167).
+        let known = validation::known_tool(&screen)
+            .and_then(|tool| tool["inputSchema"]["properties"].as_object());
+        let args = args
+            .filter(|v| !v.is_null())
+            .map(|v| v.retain(|key| known.is_some_and(|k| k.keys().any(|name| is(key, name)))));
         let values = args
             .as_ref()
             .and_then(|v| python::response(v, SESSION_DEPTH).ok())
@@ -746,10 +749,6 @@ mod tests {
                 "Missing required argument",
             ),
             (
-                json!({"screen": "list_payslips", "arguments": {"year": 2026, "employee_id": "x"}}),
-                "Unexpected keyword argument",
-            ),
-            (
                 json!({"screen": "preview_leave_request",
                     "arguments": {"leave_type": "ANNUAL", "start_date": "", "end_date": ""}}),
                 "400: Choose the first day.",
@@ -768,6 +767,18 @@ mod tests {
                 "{event}"
             );
         }
+    }
+
+    #[test]
+    fn a_chat_app_can_add_an_argument() {
+        let Reply::Invoke {
+            card: Some(card), ..
+        } = call(json!({"screen": "list_my_leave_requests",
+            "arguments": {"year": 2027, "status": "APPROVED", "link_id": "link_1"}}))
+        else {
+            panic!("no card");
+        };
+        assert_eq!(card.args, json!({"year": 2027, "status": "APPROVED"}));
     }
 
     #[test]

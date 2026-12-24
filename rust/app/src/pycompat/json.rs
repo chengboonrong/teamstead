@@ -105,7 +105,7 @@ pub enum EncodeError {
     NonFinite,
 }
 
-#[derive(Debug)]
+#[derive(Debug, Clone)]
 enum Node {
     Null,
     Bool(bool),
@@ -172,6 +172,18 @@ impl Decoded {
         self.items()?
             .find(|(k, _)| k.iter().copied().eq(key.chars().map(u32::from)))
             .map(|(_, v)| v)
+    }
+
+    /// The same object without the keys that `keep` turns down.
+    pub fn retain(&self, keep: impl Fn(&[u32]) -> bool) -> Self {
+        let mut nodes = self.nodes.to_vec();
+        if let Node::Object(pairs) = &mut nodes[self.index] {
+            pairs.retain(|(key, _)| keep(key));
+        }
+        Self {
+            nodes: nodes.into(),
+            index: self.index,
+        }
     }
 
     pub fn elements(&self) -> Option<impl Iterator<Item = Self> + '_> {

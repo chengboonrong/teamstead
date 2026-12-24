@@ -3075,3 +3075,17 @@ sentence. The list also left out some of what the tools return.
 
 The form, the CSRF token, the headers and the answers to the client stay the same. A consent already
 given stays valid, as in ADR-156. No recorded case changes, because none contains this page.
+
+## ADR-167: A card ignores what a chat app adds to the arguments
+Status: accepted (2026-12-24)
+
+The maintainer approved this on 2026-12-24, after a trial of v0.2.0-rc.1 found the problem. A card
+repeats the arguments that the chat app reports for the model's call (ADR-165). When a person has
+connected two Teamstead accounts, ChatGPT adds `link_id`, the account, to them. Teamstead refused
+that as an unknown argument, so every card of both accounts said "This card could not be loaded."
+The answers in the chat were right.
+
+- `load_card` leaves out the arguments that its reading tool does not know, before it checks the
+  others. It changes no leave request, and the access token alone decides whose records it shows.
+- The tools themselves still refuse an unknown argument, so a model learns about its mistake.
+- The page does not change, so cards that a chat app has already stored work again too.
