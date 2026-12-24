@@ -148,6 +148,16 @@ fn time_zone(name: &str) -> bool {
             })
 }
 
+/// `#1c654a`, or without the `#`, which starts a comment in some environment files.
+fn color(text: &str) -> Option<[u8; 3]> {
+    let hex = text.strip_prefix('#').unwrap_or(text);
+    if hex.len() != 6 || !hex.bytes().all(|b| b.is_ascii_hexdigit()) {
+        return None;
+    }
+    let [_, r, g, b] = u32::from_str_radix(hex, 16).ok()?.to_be_bytes();
+    Some([r, g, b])
+}
+
 #[derive(Clone)]
 #[cfg_attr(test, derive(serde::Serialize))]
 pub struct Settings {
@@ -188,6 +198,13 @@ pub struct Settings {
     pub trusted_ingress_ips: Vec<std::net::IpAddr>,
     #[cfg_attr(test, serde(skip))]
     pub time_zone: String,
+    #[cfg_attr(test, serde(skip))]
+    pub company_name: String,
+    #[cfg_attr(test, serde(skip))]
+    pub company_color: Option<[u8; 3]>,
+    /// The path of a PNG or SVG file, or nothing.
+    #[cfg_attr(test, serde(skip))]
+    pub company_logo: String,
     pub host: String,
     pub port: Integer,
 }
@@ -307,6 +324,18 @@ impl Settings {
                 .filter(|name| time_zone(name))
                 .ok_or("invalid TIME_ZONE")?
                 .into(),
+            company_name: match value("company_name", "")?.trim() {
+                "" => "Teamstead".into(),
+                name if name.chars().count() <= 80 && !name.chars().any(char::is_control) => {
+                    name.into()
+                }
+                _ => return Err("invalid COMPANY_NAME".into()),
+            },
+            company_color: match value("company_color", "")?.trim() {
+                "" => None,
+                text => Some(color(text).ok_or("invalid COMPANY_COLOR")?),
+            },
+            company_logo: value("company_logo", "")?.into(),
             host: value("host", "0.0.0.0")?.into(),
             port: int("port", "8000")?,
         })
@@ -330,6 +359,27 @@ impl Settings {
 mod tests {
     use super::*;
     use serde_json::{Map, Value};
+
+    #[test]
+    fn company_look() -> Result<(), String> {
+        let with = |key: &str, value: &str| Settings::from_vars([(key.into(), value.into())]);
+        // Compose passes an empty value for a setting that is not given.
+        assert_eq!(with("COMPANY_NAME", " ")?.company_name, "Teamstead");
+        assert_eq!(with("COMPANY_NAME", "Acme & Co")?.company_name, "Acme & Co");
+        assert!(with("COMPANY_NAME", "a\nb").is_err());
+        assert!(with("COMPANY_NAME", &"a".repeat(81)).is_err());
+        assert_eq!(with("COMPANY_COLOR", "")?.company_color, None);
+        for text in ["#0B5cad", "0b5cad"] {
+            assert_eq!(
+                with("COMPANY_COLOR", text)?.company_color,
+                Some([11, 92, 173])
+            );
+        }
+        for text in ["blue", "#fff", "+b5cad", "#0b5cad;}", "#é1234"] {
+            assert!(with("COMPANY_COLOR", text).is_err(), "{text}");
+        }
+        Ok(())
+    }
 
     // Recorded by constructing Settings(_env_file=None) in each environment.
     // The first row contains all defaults. Later rows store only differences,

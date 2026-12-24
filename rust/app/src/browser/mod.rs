@@ -158,7 +158,7 @@ pub async fn error_page(request: Request, next: Next) -> Response {
         HeaderValue::from_static("text/html; charset=utf-8"),
     );
     let page = crate::page::simple(
-        &format!("{message} — Teamstead"),
+        &format!("{message} — {}", crate::page::brand().name),
         &format!("<h1>{}</h1>\n<p>{advice}</p>", html_escape(message)),
     );
     Response::from_parts(parts, page.into())

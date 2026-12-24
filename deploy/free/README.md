@@ -259,6 +259,9 @@ Google Cloud and the folder `~/teamstead-free`.
   service account key, and Google blocks those keys in new organizations. To try it, make the key as
   in [Provision](../README.md#provision), save it as `~/teamstead-free/directory.json`, put the line
   `GOOGLE_DIRECTORY_DELEGATED_ADMIN=<admin account>` in `~/teamstead-free/directory.env` and run `up`.
+- **Your company's name, colour and logo.** To see them, put lines such as `COMPANY_NAME="Acme Sdn Bhd"`,
+  `COMPANY_COLOR=0b5cad` and `COMPANY_LOGO_FILE=/full/path/logo.svg` in `~/teamstead-free/company.env`
+  and run `up`. Give a changed logo a new file name, or `up` keeps the old one. See [Provision](../README.md#provision).
 - **Backups, encryption and the [production checklist](../OPERATIONS.md#before-using-employee-data).**
   Never put real employees in a trial.
 

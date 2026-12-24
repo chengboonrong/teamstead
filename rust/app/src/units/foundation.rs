@@ -21,6 +21,7 @@ pub fn router<S: Clone + Send + Sync + 'static>(state: IndexState) -> Router<S> 
         .route("/health", get(health).fallback(method_not_allowed))
         .route("/", get(index).fallback(method_not_allowed))
         .route(page::STYLE_PATH, get(style).fallback(method_not_allowed))
+        .route(page::LOGO_PATH, get(logo).fallback(method_not_allowed))
         .with_state(state)
 }
 
@@ -46,8 +47,28 @@ async fn style() -> impl IntoResponse {
             (header::CONTENT_TYPE, "text/css; charset=utf-8"),
             (header::CACHE_CONTROL, "max-age=300"),
         ],
-        page::STYLE,
+        page::brand().style.as_str(),
     )
+}
+
+/// Public too. An SVG file can hold scripts, and the policy stops them when someone opens it.
+async fn logo() -> Response {
+    let Some((kind, file)) = &page::brand().logo else {
+        return StatusCode::NOT_FOUND.into_response();
+    };
+    (
+        [
+            (header::CONTENT_TYPE, *kind),
+            (header::CACHE_CONTROL, "max-age=300"),
+            (header::X_CONTENT_TYPE_OPTIONS, "nosniff"),
+            (
+                header::CONTENT_SECURITY_POLICY,
+                "default-src 'none'; style-src 'unsafe-inline'; sandbox",
+            ),
+        ],
+        file.as_slice(),
+    )
+        .into_response()
 }
 
 pub async fn index(State(state): State<IndexState>, request: Request) -> Response {
@@ -78,10 +99,11 @@ fn start_page(actor: Option<Actor>) -> Response {
     } else {
         r#"<p><a href="/login">Sign in</a> to access browser routes or HR Admin.</p>"#.into()
     };
+    let title = format!("{} MCP Connector", page::brand().name);
     let html = page::simple(
-        "Teamstead MCP Connector",
+        &title,
         &format!(
-            r#"<h1>Teamstead MCP Connector</h1>
+            r#"<h1>{}</h1>
 {session_block}
 <h2>Endpoints</h2>
 <ul>
@@ -90,7 +112,8 @@ fn start_page(actor: Option<Actor>) -> Response {
 <li><a href="/.well-known/oauth-authorization-server">OAuth Authorization Server Metadata</a></li>
 <li><a href="/admin">HR Admin UI</a> (requires <code>is_hr_admin = true</code>)</li>
 <li><a href="/health">Health Check</a></li>
-</ul>"#
+</ul>"#,
+            escape(&title)
         ),
     );
     (
