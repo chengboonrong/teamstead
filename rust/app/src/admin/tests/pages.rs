@@ -56,7 +56,7 @@ impl Site {
             ),
             ("STORAGE_LOCAL_DIR".into(), storage.clone().into_os_string()),
         ])?;
-        let mut prepared = crate::prepare_server(settings, false)
+        let mut prepared = crate::prepare_server(settings, false, None)
             .await?
             .ok_or("server")?;
         let listener = prepared.listeners.pop().ok_or("listener")?;

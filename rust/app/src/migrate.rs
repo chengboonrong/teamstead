@@ -38,6 +38,10 @@ const REVISIONS: &[(&str, &str)] = &[
         "0010_audit_batch_members",
         include_str!("../migrations/0010_audit_batch_members.sql"),
     ),
+    (
+        "0011_oauth_code_family",
+        include_str!("../migrations/0011_oauth_code_family.sql"),
+    ),
 ];
 
 // sqlx accepts arbitrary schemes and ignores unknown query keys. Alembic uses

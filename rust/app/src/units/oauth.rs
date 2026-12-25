@@ -540,6 +540,10 @@ async fn session_info(State(s): State<App>, request: Request) -> Result<Response
 mod consent_tests;
 
 #[cfg(test)]
+#[path = "oauth_grants.rs"]
+mod grant_tests;
+
+#[cfg(test)]
 mod tests {
     use super::*;
     #[tokio::test]

@@ -121,7 +121,7 @@
 . 0348-admin-upload-payslips-empty-file ADR-125
 . 0349-admin-payslips-page ADR-125,ADR-128,ADR-164
 . 0353-new-payslip ADR-125,ADR-138
-. 0354-admin-terminate-employee ADR-125
+. 0354-admin-terminate-employee ADR-125,ADR-173
 . 0358-admin-audit ADR-125,ADR-128,ADR-138
 . 0359-admin-audit-page ADR-125,ADR-138,ADR-164
 . 0360-admin-audit-superscript-limit ADR-125,ADR-127,ADR-128,ADR-130,ADR-138
@@ -573,3 +573,4 @@ rust/prodmode trap-299-get-authorize ADR-138
 . 0224-approve-request-of-suspended-employee ADR-169
 . 0226-reject ADR-169
 rust/prodmode 0017-submit-document-type ADR-169
+. 0106-token-code-replay ADR-173

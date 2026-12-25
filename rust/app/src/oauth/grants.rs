@@ -9,6 +9,7 @@ struct AuthorizationCode {
     employee_id: String,
     redirect_uri: String,
     code_challenge: String,
+    family_id: Option<Uuid>,
     scope: String,
     expires_at: DateTime<Utc>,
     used_at: Option<DateTime<Utc>>,
@@ -145,10 +146,18 @@ impl Grant<'_> {
         Ok(())
     }
 
-    fn payload(&self, id: &str, scope: &str, refresh: &str, versions: (i64, i64)) -> Result<Value> {
+    fn payload(
+        &self,
+        id: &str,
+        scope: &str,
+        refresh: &str,
+        family: Uuid,
+        versions: (i64, i64),
+    ) -> Result<Value> {
         let settings = &self.service.settings;
         let mut signer = access::AccessToken::new(settings);
         (signer.generation, signer.epoch) = versions;
+        signer.family_id = Some(family);
         let token = signer.issue(id, Some(&self.client), scope, self.now)?;
         let ttl = settings
             .access_token_ttl_seconds
@@ -187,18 +196,9 @@ impl Grant<'_> {
         };
         let id = &row.employee_id;
         crate::audit::actor(id, "");
-        if row.used_at.is_some() {
-            tx.rollback().await?;
-            self.log("oauth_code_replay", Some(id), None, "FORBIDDEN")
-                .await?;
-            return Err(bad(
-                "invalid_grant",
-                "Authorization code has already been used.",
-            ));
-        }
         let generation = session::generation(&mut tx, id).await?;
         if generation != session::version(code)
-            || self.now > row.expires_at
+            || now() >= row.expires_at
             || row.client_id != self.client
             || row.redirect_uri != uri
             || !pkce(verifier, &row.code_challenge)?
@@ -210,12 +210,29 @@ impl Grant<'_> {
                 "Authorization code validation or PKCE verification failed.",
             ));
         }
+        if row.used_at.is_some() {
+            if let Some(family) = row.family_id {
+                self.revoke_family(&mut tx, family).await?;
+            }
+            // As with refresh reuse, an audit failure must not undo revocation.
+            tx.commit().await?;
+            self.log("oauth_code_replay", Some(id), None, "FORBIDDEN")
+                .await?;
+            return Err(bad(
+                "invalid_grant",
+                "Authorization code has already been used.",
+            ));
+        }
         self.check_quotas(id)?;
-        sqlx::query("UPDATE oauth_authorization_codes SET used_at=$1 WHERE code_hash=$2")
-            .bind(self.now)
-            .bind(hash)
-            .execute(&mut *tx)
-            .await?;
+        let family = Uuid::new_v4();
+        sqlx::query(
+            "UPDATE oauth_authorization_codes SET used_at=$1, family_id=$2 WHERE code_hash=$3",
+        )
+        .bind(self.now)
+        .bind(family)
+        .bind(hash)
+        .execute(&mut *tx)
+        .await?;
         let emp = session::employee(&mut tx, id).await?;
         let email = emp.as_ref().map(|a| a.work_email.as_str());
         if !emp.as_ref().is_some_and(|a| a.status == "ACTIVE") {
@@ -228,10 +245,10 @@ impl Grant<'_> {
             ));
         }
         let refresh = session::versioned(random::<40>("rt_")?, generation);
-        self.insert(&mut tx, &refresh, Uuid::new_v4(), id, &row.scope)
+        self.insert(&mut tx, &refresh, family, id, &row.scope)
             .await?;
         let versions = session::versions(&mut tx, id).await?;
-        let response = self.payload(id, &row.scope, &refresh, versions)?;
+        let response = self.payload(id, &row.scope, &refresh, family, versions)?;
         transaction_audit(
             &mut tx,
             "SYSTEM",
@@ -260,8 +277,9 @@ impl Grant<'_> {
     async fn refresh(&self, raw: &str) -> Result<Value> {
         let mut tx = self.service.pool.begin().await?;
         let token_hash = self.service.settings.grant_hash(&self.client, raw)?;
-        // Lock employee before grant, in the same order as revocation.
-        sqlx::query("SELECT id FROM employees WHERE id=(SELECT employee_id FROM oauth_refresh_tokens WHERE token_hash=$1) FOR SHARE")
+        // Serialize rotations with each other and with exchange's employee SHARE lock.
+        // A family update must see any successor committed while it waited (ADR-173).
+        sqlx::query("SELECT id FROM employees WHERE id=(SELECT employee_id FROM oauth_refresh_tokens WHERE token_hash=$1) FOR NO KEY UPDATE")
             .bind(&token_hash).execute(&mut *tx).await?;
         let row: Option<RefreshToken> =
             sqlx::query_as("SELECT * FROM oauth_refresh_tokens WHERE token_hash=$1 FOR UPDATE")
@@ -311,7 +329,7 @@ impl Grant<'_> {
                     self.insert(&mut tx, &next, r.family_id, &r.employee_id, &r.scope)
                         .await?;
                     let versions = session::versions(&mut tx, &r.employee_id).await?;
-                    Ok(self.payload(&r.employee_id, &r.scope, &next, versions)?)
+                    Ok(self.payload(&r.employee_id, &r.scope, &next, r.family_id, versions)?)
                 }
             }
         } else {

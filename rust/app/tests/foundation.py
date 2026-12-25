@@ -113,14 +113,15 @@ def schema(env):
     return run("pg_dump", *args, url.geturl())
 
 
-# Rust-only revisions after Python's head (ADR-124, ADR-126, ADR-127, ADR-128, ADR-131, ADR-138). Python's schema plus exactly
+# Rust-only revisions after Python's head (ADR-124, ADR-126, ADR-127, ADR-128, ADR-131, ADR-138, ADR-173). Python's schema plus exactly
 # these is what Rust's migrate leaves: each revision's SQL, both checks validated on a
 # database with no bad rows, and the last stamp.
 RUST_ONLY = [APP / "migrations/0004_leave_balance_invariants.sql", APP / "migrations/0005_preview_quotes.sql",
              APP / "migrations/0006_employee_identity.sql", APP / "migrations/0008_leave_request_history.sql",
              APP / "migrations/0009_import_reviews.sql",
-             APP / "migrations/0010_audit_batch_members.sql"]
-RUST_HEAD = "0010_audit_batch_members"
+             APP / "migrations/0010_audit_batch_members.sql",
+             APP / "migrations/0011_oauth_code_family.sql"]
+RUST_HEAD = "0011_oauth_code_family"
 PYTHON_HEAD = "0003_leave_documents"
 CHECKS = ("leave_balances_nonnegative", "leave_balances_within_entitlement")
 
@@ -143,6 +144,7 @@ def to_python_head(env):
     sql(
         env,
         "-c",
+        "ALTER TABLE oauth_authorization_codes DROP COLUMN family_id; "
         "DROP TABLE audit_batch_members, import_reviews, payroll_roster, leave_request_history, employee_credential_versions, employee_google_identities; "
         "DROP FUNCTION lock_payroll_roster(); ALTER TABLE leave_previews DROP COLUMN remaining_before; "
         f"DROP VIEW leave_balance_discrepancies; ALTER TABLE leave_balances {drop}; "

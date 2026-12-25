@@ -24,11 +24,15 @@ fn seconds(v: &Value) -> Option<i64> {
     }
 }
 
-pub(crate) fn decode_access_token(
-    token: &str,
-    settings: &Settings,
-    now: i64,
-) -> Option<(String, i64, i64)> {
+#[derive(Debug, PartialEq)]
+pub(crate) struct Subject {
+    pub id: String,
+    pub generation: i64,
+    pub epoch: i64,
+    pub family_id: Option<uuid::Uuid>,
+}
+
+pub(crate) fn decode_access_token(token: &str, settings: &Settings, now: i64) -> Option<Subject> {
     let key = DecodingKey::from_secret(settings.token_secret.as_bytes()).ok()?;
     let mut validation = Validation::new(Algorithm::HS256);
     // jsonwebtoken requires unsigned numeric exp and has no iat check.
@@ -62,7 +66,15 @@ pub(crate) fn decode_access_token(
         Some(value) => value.as_i64(),
     };
     // A token from before B7, or the Python original, has no epoch: epoch 0.
-    Some((sub.to_owned(), version("generation")?, version("epoch")?))
+    Some(Subject {
+        id: sub.to_owned(),
+        generation: version("generation")?,
+        epoch: version("epoch")?,
+        family_id: match claims.get("family_id") {
+            None => None,
+            Some(value) => Some(value.as_str()?.parse().ok()?),
+        },
+    })
 }
 
 #[cfg(test)]
@@ -77,7 +89,12 @@ fn python_tokens() -> Result<(), Box<dyn std::error::Error>> {
     for (i, (token, subject)) in cases.into_iter().enumerate() {
         assert_eq!(
             decode_access_token(&token, &settings, now),
-            subject.map(|id| (id, 0, 0)),
+            subject.map(|id| Subject {
+                id,
+                generation: 0,
+                epoch: 0,
+                family_id: None
+            }),
             "token case {i}"
         );
     }

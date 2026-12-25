@@ -44,7 +44,8 @@ One Rust service (`rust/app`) on Postgres:
 - **OAuth 2.1 authorization server.** Discovery metadata, dynamic client
   registration (RFC 7591) and Client ID Metadata Documents, PKCE S256,
   15-minute access tokens and rotating refresh tokens that revoke the chain on
-  reuse. Sign-in goes through Google; no Google tokens are stored.
+  reuse. A repeated valid code exchange also retires that login’s access and
+  refresh tokens. Teamstead uses Google sign-in without storing Google tokens.
 - **Browser sign-in** through Google with a Postgres-backed `HttpOnly` session
   cookie. Account status is checked live on every request, with no cache.
 - **Email** for submissions, decisions and cancellations over SMTP, or to the
@@ -73,7 +74,11 @@ You need Docker Compose and the Rust toolchain pinned in
 [rust-toolchain.toml](rust-toolchain.toml). Use a clean shell in the repository
 root. The root Compose file also defines the Python reference service, so start
 only its Postgres service, on a free local port and in a separate project.
-Leave `APP_PROFILE` unset.
+Leave `APP_PROFILE` unset. The server defaults to `HOST=127.0.0.1`. With the
+built-in development key, every address for `HOST` must be loopback, such as
+`127.0.0.1` or `::1`. For another interface, generate a private key once with
+`openssl rand -hex 32` and set the same `TOKEN_SECRET` in both shells.
+Keep the demo private and use the production profile for a deployment.
 
 ```sh
 export POSTGRES_PORT=55451 COMPOSE_PROJECT_NAME=teamstead-demo

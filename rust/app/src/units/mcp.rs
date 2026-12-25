@@ -88,37 +88,46 @@ async fn token_current(
     id: &str,
     generation: i64,
     epoch: i64,
+    family: Option<uuid::Uuid>,
 ) -> Result<bool, sqlx::Error> {
-    let (live_generation, live_epoch, protected): (i64, i64, bool) = sqlx::query_as(
-        "SELECT COALESCE(v.generation,0), COALESCE(v.consent_epoch,0),
-            COALESCE(e.status='ACTIVE' AND e.is_hr_admin,false)
+    let (live_generation, live_epoch, protected, live_family): (i64, i64, bool, bool) =
+        sqlx::query_as(
+            "SELECT COALESCE(v.generation,0), COALESCE(v.consent_epoch,0),
+            COALESCE(e.status='ACTIVE' AND e.is_hr_admin,false),
+            $2::uuid IS NULL OR EXISTS (
+                SELECT FROM oauth_refresh_tokens WHERE family_id=$2 AND employee_id=$1
+                    AND used_at IS NULL AND revoked_at IS NULL)
         FROM (SELECT $1::text AS id) k LEFT JOIN employees e ON e.id=k.id
         LEFT JOIN employee_credential_versions v ON v.employee_id=k.id",
-    )
-    .bind(id)
-    .fetch_one(conn)
-    .await?;
-    Ok(generation == live_generation && (!protected || epoch == live_epoch))
+        )
+        .bind(id)
+        .bind(family)
+        .fetch_one(conn)
+        .await?;
+    Ok(live_family && generation == live_generation && (!protected || epoch == live_epoch))
 }
 
-/// The employee a bearer token names, if its credential generation, and for an ACTIVE HR
-/// admin its consent epoch (B7, ADR-132), are still current. Only the protected sign-out
-/// revokes an employee who stays ACTIVE, and it applies only to the last HR admin.
+/// Legacy and standalone development tokens have no family. OAuth tokens
+/// also need a current member of the family that issued them (ADR-173).
 pub(crate) async fn live_subject(
     pool: &PgPool,
     settings: &Settings,
     token: &str,
 ) -> Result<Option<String>, ()> {
-    let Some((id, generation, epoch)) =
-        mcp::decode_access_token(token, settings, Utc::now().timestamp())
-    else {
+    let Some(subject) = mcp::decode_access_token(token, settings, Utc::now().timestamp()) else {
         return Ok(None);
     };
     let mut conn = pool.acquire().await.map_err(|_| ())?;
-    let current = token_current(&mut conn, &id, generation, epoch)
-        .await
-        .map_err(|_| ())?;
-    Ok(current.then_some(id))
+    let current = token_current(
+        &mut conn,
+        &subject.id,
+        subject.generation,
+        subject.epoch,
+        subject.family_id,
+    )
+    .await
+    .map_err(|_| ())?;
+    Ok(current.then_some(subject.id))
 }
 
 async fn authenticate(

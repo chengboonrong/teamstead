@@ -46,6 +46,7 @@ services:
     command: ["serve"]
     environment:
       <<: *db
+      HOST: "0.0.0.0"
       OAUTH_CLIENTS: ${OAUTH_CLIENTS:?approved client registry required}
       TRUSTED_INGRESS_IPS: ${NETWORK_GATEWAY_IP:-172.30.247.254}
       TIME_ZONE: ${TIME_ZONE:?IANA time zone such as Asia/Kuala_Lumpur required}

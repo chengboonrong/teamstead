@@ -30,7 +30,7 @@ async fn each_handled_operation_has_one_sanitized_audit_event()
     let bearer = AccessToken::new(&settings)
         .issue("audit-hr", None, "mcp:employee", chrono::Utc::now())
         .map_err(|_| "token")?;
-    let mut server = crate::prepare_server(settings, false)
+    let mut server = crate::prepare_server(settings, false, None)
         .await?
         .ok_or("server")?;
     std::fs::write(dir.join("private.pdf"), b"private bytes")?;

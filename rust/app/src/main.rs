@@ -95,7 +95,7 @@ fn bind_address(settings: &Settings) -> Result<(&str, u16), ExitCode> {
     Ok((&settings.host, port))
 }
 
-async fn bind_all((host, port): (&str, u16)) -> io::Result<Vec<TcpListener>> {
+async fn resolve((host, port): (&str, u16)) -> io::Result<Vec<SocketAddr>> {
     let mut addresses = if host.is_empty() {
         vec![
             SocketAddr::from((Ipv4Addr::UNSPECIFIED, port)),
@@ -112,6 +112,10 @@ async fn bind_all((host, port): (&str, u16)) -> io::Result<Vec<TcpListener>> {
             "HOST resolved to no addresses",
         ));
     }
+    Ok(addresses)
+}
+
+fn bind_all(addresses: Vec<SocketAddr>) -> io::Result<Vec<TcpListener>> {
     let mut listeners = Vec::with_capacity(addresses.len());
     for address in addresses {
         let socket = if address.is_ipv6() {
@@ -148,6 +152,7 @@ struct Server {
 async fn prepare_server(
     settings: Settings,
     production: bool,
+    local: Option<Vec<SocketAddr>>,
 ) -> Result<Option<Server>, Box<dyn std::error::Error>> {
     let settings = std::sync::Arc::new(settings);
     let pool = db::server_pool(&settings.database_url)?;
@@ -179,7 +184,11 @@ async fn prepare_server(
             return Ok(None);
         }
     };
-    let listeners = match bind_all(address).await {
+    let addresses = match local {
+        Some(addresses) => Ok(addresses),
+        None => resolve(address).await,
+    };
+    let listeners = match addresses.and_then(bind_all) {
         Ok(listeners) => listeners,
         Err(error) => {
             eprintln!("cannot bind server: {error}");
@@ -205,15 +214,31 @@ async fn run_server() -> Result<ExitCode, Box<dyn std::error::Error>> {
                 signals.finish_shutdown(sig)?;
                 return Ok(ExitCode::SUCCESS);
             }
-            result = prepare_server(settings, true) => result?,
+            result = prepare_server(settings, true, None) => result?,
         };
         (server, Some(signals))
     } else {
-        // Preserve migration before settings and signal handling after bind.
+        // Check the development key before any database work. Keep migration
+        // errors ahead of ordinary settings and port errors (ADR-117).
+        let settings = Settings::from_env();
+        let local = if let Ok(s) = &settings
+            && (s.token_secret.trim().is_empty()
+                || s.token_secret.trim() == settings::DEFAULT_TOKEN_SECRET)
+            && let Ok(address) = bind_address(s)
+        {
+            let addresses = resolve(address).await?;
+            if addresses.iter().any(|a| !a.ip().is_loopback()) {
+                return Err("Set TOKEN_SECRET or use a loopback HOST for development".into());
+            }
+            // Bind these exact addresses, even if DNS changes during migration.
+            Some(addresses)
+        } else {
+            None
+        };
         migrate::run(None).await?;
-        let settings = Settings::from_env()?;
+        let settings = settings?;
         page::install_brand(&settings)?;
-        (prepare_server(settings, false).await?, None)
+        (prepare_server(settings, false, local).await?, None)
     };
     let Some(Server { routes, listeners }) = server else {
         return Ok(ExitCode::from(BIND_FAILURE));
@@ -274,12 +299,11 @@ mod tests {
         bind_address(&settings).map(|(_, port)| port)
     }
 
-    // Reference: hr_leave_mcp.config.Settings in the Python 3.12 environment.
     #[test]
     fn default_address() -> Result<(), String> {
         assert_eq!(
             bind_address(&Settings::from_vars([])?),
-            Ok(("0.0.0.0", 8000))
+            Ok(("127.0.0.1", 8000))
         );
         Ok(())
     }
@@ -301,7 +325,7 @@ mod tests {
     // socket would also accept IPv4 when HOST is explicitly "::".
     #[tokio::test]
     async fn wildcard_listeners_are_separate() -> io::Result<()> {
-        let listeners = bind_all(("", 0)).await?;
+        let listeners = bind_all(resolve(("", 0)).await?)?;
         let ips = listeners
             .iter()
             .map(|l| l.local_addr().map(|a| a.ip()))
@@ -313,7 +337,7 @@ mod tests {
                 std::net::IpAddr::V6(Ipv6Addr::UNSPECIFIED)
             ]
         );
-        let ipv6 = bind_all(("::", 0)).await?;
+        let ipv6 = bind_all(resolve(("::", 0)).await?)?;
         let port = ipv6[0].local_addr()?.port();
         let _ipv4 = TcpListener::bind((Ipv4Addr::UNSPECIFIED, port)).await?;
         Ok(())
@@ -322,11 +346,7 @@ mod tests {
     #[tokio::test]
     async fn unavailable_address_fails_the_whole_bind() -> io::Result<()> {
         let reserved = TcpListener::bind((Ipv4Addr::LOCALHOST, 0)).await?;
-        assert!(
-            bind_all(("localhost", reserved.local_addr()?.port()))
-                .await
-                .is_err()
-        );
+        assert!(bind_all(resolve(("localhost", reserved.local_addr()?.port())).await?).is_err());
         Ok(())
     }
 

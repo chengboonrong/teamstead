@@ -223,7 +223,7 @@ items = ["env:SMTP_PASSWORD", "env:SMTP_USERNAME", "export:src/hr_leave_mcp/conf
 [[waive]]
 adr = "ADR-064"
 date = "2026-12-19"
-reason = "Missed M0002. Listener setup precedes every HTTP request. Check launch and bind behavior separately."
+reason = "Missed M0002. Listener setup precedes every HTTP request. The launch tests in main.rs and tests/foundation.rs cover HOST and PORT separately (ADR-172)."
 items = ["env:HOST", "export:src/hr_leave_mcp/config.py#Settings.host", "export:src/hr_leave_mcp/config.py#Settings.port"]
 
 [[waive]]

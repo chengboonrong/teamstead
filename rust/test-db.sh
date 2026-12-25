@@ -52,6 +52,7 @@ for test in \
   admin::tests::publication::second_pdf_failure_preserves_published_batch \
   admin::tests::publication::concurrent_same_bytes_new_pay_date_is_rejected \
   front_door::tests::mcp_origin_and_peer_audit \
+  oauth_routes::grant_tests::code_reuse_is_scoped_to_one_verified_grant \
   oauth_routes::consent_tests::google_callback_requires_bound_consent_before_code \
   oauth_routes::tests::production_login_quota_reads_sessions_without_audit_or_updates \
   quota::tests::only_verified_grants_charge_public_clients

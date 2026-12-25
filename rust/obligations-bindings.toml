@@ -1865,8 +1865,8 @@ reason = "`oauth.py:1191` `OAuthService.exchange_authorization_code` exercised b
 
 [[bind]]
 obligation = "error:src/hr_leave_mcp/oauth.py#OAuthService.exchange_authorization_code:raise OAuthError( \"invalid_grant\", \"Authorization code has a"
-cases = ["http:0098-token-used-code"]
-reason = "`oauth.py:1204` `OAuthService.exchange_authorization_code` exercised by `http:0098-token-used-code`."
+cases = ["http:0098-token-used-code", "http:0106-token-code-replay"]
+reason = "`oauth.py:1204` `OAuthService.exchange_authorization_code` exercised by `http:0098-token-used-code` (unlinked) and `http:0106-token-code-replay` (linked, ADR-173)."
 
 [[bind]]
 obligation = "error:src/hr_leave_mcp/oauth.py#OAuthService.exchange_authorization_code:raise OAuthError( \"invalid_grant\", \"Authorization code valid"
