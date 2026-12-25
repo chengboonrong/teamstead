@@ -197,7 +197,7 @@ jobs:
           wait "$server" || status=$?
           trap - EXIT
           test "$status" = 143
-          test "$(psql "$ADMIN_DATABASE_URL" -XAtc 'SELECT version_num FROM alembic_version')" = 0010_audit_batch_members
+          test "$(psql "$ADMIN_DATABASE_URL" -XAtc 'SELECT version_num FROM alembic_version')" = 0011_oauth_code_family
       # The recordings pin the behaviour. This checks it against the MCP specification (ADR-168).
       # Node comes with the runner.
       - name: Check the MCP endpoint with the official conformance suite

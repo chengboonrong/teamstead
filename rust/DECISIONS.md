@@ -3159,3 +3159,40 @@ There is no page in HR Admin for this. It would need a table, an upload and audi
 that a company sets once.
 
 No recorded case changes.
+
+## ADR-172: Local development listeners
+Status: accepted (2026-12-25)
+
+The maintainer approved a loopback default and a separate signing key for other
+listeners. Both server entry points use 127.0.0.1 by default. With the development
+key or an empty key, check every resolved IP before migration and bind those same
+addresses. This includes host names and IPv6. Ordinary settings errors still follow
+migration errors (ADR-117). The production Compose service sets its container
+listener explicitly and keeps the production key requirements.
+
+The launch tests cover HOST separately from the HTTP recordings (ADR-064).
+No recorded case changes.
+
+## ADR-173: Keep each authorization code with its token family
+Status: accepted (2026-12-25)
+
+The maintainer approved retiring the tokens from a repeated, verified code exchange.
+Revision 0011 adds a nullable family ID. Exchange stores it in the transaction that
+marks a code used and creates the first refresh token. Leave earlier exchanges
+unlinked because two logins can share an employee and client. Existing access tokens
+keep their original lifetime. Use the deployment guide's stopped upgrade sequence.
+
+Check the client, callback, credential generation, expiry and PKCE before acting on
+a used code. The employee lock comes before the code or refresh row. A rotation
+takes a stronger lock so an exchange waiting for it sees the new token before
+revoking the family. Commit revocation before logging the refusal, as for refresh
+reuse. New OAuth access tokens carry the family ID. The MCP gate checks for a
+current family member in its existing credential query. Standalone development
+tokens still work.
+
+In the main recordings, 0105, 0107, 0111, 0113 and 0354 include the new column.
+The UUID wildcard also matches the empty field from Python. The database test
+checks the actual link through token use. Case 0106 records the change to the
+refresh token and 0354 already differs on termination. In development mode,
+0008, 0016, 0017 and 0018 include the empty column on new codes in both services.
+Only 0106 and 0354 need drift entries. HTTP responses stay the same.

@@ -2,6 +2,7 @@
 //! at the point of use, e.g. when binding a TCP port, not during validation.
 use std::{collections::HashMap, env, ffi::OsString, fmt, str::FromStr};
 
+pub const DEFAULT_TOKEN_SECRET: &str = "dev-only-secret-change-in-production-32bytes!";
 pub const DEFAULT_ADMIN_URL: &str =
     "postgresql://hr_admin:hr_admin_dev_password@localhost:5439/hr_leave";
 /// The embedded MCP texts name this zone (`mcp::in_zone`).
@@ -250,11 +251,7 @@ impl Settings {
             )?
             .into(),
             admin_database_url: value("admin_database_url", DEFAULT_ADMIN_URL)?.into(),
-            token_secret: value(
-                "token_secret",
-                "dev-only-secret-change-in-production-32bytes!",
-            )?
-            .into(),
+            token_secret: value("token_secret", DEFAULT_TOKEN_SECRET)?.into(),
             token_issuer: value("token_issuer", "http://localhost:8090")?.into(),
             token_audience: value("token_audience", "http://localhost:8090/mcp/employee")?.into(),
             access_token_ttl_seconds: int("access_token_ttl_seconds", "900")?,
@@ -336,7 +333,7 @@ impl Settings {
                 text => Some(color(text).ok_or("invalid COMPANY_COLOR")?),
             },
             company_logo: value("company_logo", "")?.into(),
-            host: value("host", "0.0.0.0")?.into(),
+            host: value("host", "127.0.0.1")?.into(),
             port: int("port", "8000")?,
         })
     }
@@ -403,6 +400,10 @@ mod tests {
             }
             let mut expected = defaults.clone();
             expected.extend(changes);
+            // ADR-172 changes the Rust default only. Keep the reference fixtures intact.
+            if !vars.keys().any(|key| key.eq_ignore_ascii_case("host")) {
+                expected.insert("host".into(), "127.0.0.1".into());
+            }
             let settings = result?;
             let mut actual = serde_json::to_value(&settings)?;
             actual["public_issuer"] = settings.public_issuer().into();

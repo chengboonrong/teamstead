@@ -9,6 +9,7 @@ pub struct AccessToken<'a> {
     pub algorithm: Algorithm,
     ttl: &'a Integer,
     pub generation: i64,
+    pub family_id: Option<uuid::Uuid>,
     /// B7 (ADR-132): the consent epoch at minting; a later revocation refuses the token.
     pub epoch: i64,
 }
@@ -20,6 +21,7 @@ impl<'a> AccessToken<'a> {
             secret: settings.token_secret.as_bytes(),
             algorithm: Algorithm::HS256,
             generation: 0,
+            family_id: None,
             epoch: 0,
             ttl: &settings.access_token_ttl_seconds,
         }
@@ -45,6 +47,9 @@ impl<'a> AccessToken<'a> {
         }
         if self.epoch != 0 {
             claims["epoch"] = json!(self.epoch);
+        }
+        if let Some(family) = self.family_id {
+            claims["family_id"] = json!(family);
         }
         if let Some(id) = client {
             claims["client_id"] = json!(id);

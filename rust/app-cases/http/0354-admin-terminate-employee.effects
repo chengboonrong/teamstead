@@ -6,8 +6,8 @@ db
 +browser_sessions,160d64a7022bcb95b81679f4de5625d2e64b401dd38d098c70acf83492b26060,emp-hr,[..]+00,,[..]+00,[..]+00
 -employees,emp-bob,bob@acme.test,Bob Ismail,Engineering,ACTIVE,emp-mgr-a,f,[..]+00
 +employees,emp-bob,bob@acme.test,Bob Ismail,Engineering,TERMINATED,emp-mgr-a,f,[..]+00
--oauth_authorization_codes,1d97e0234daa14907863364efc161c3ec4851b79268286a40d9c0f04b063b6c2,rec-public-client,emp-bob,http://127.0.0.1:33418/callback,13QMMIJtH9CDpRlj-SUHoYAaIEVxRWBOdnaTwlvDJVY,S256,mcp:employee,http://hr.example.test/mcp/employee,[..]+00,[..]+00,[..]+00
--oauth_authorization_codes,cbcd8f313c6f05218b8ecec8316f958fa5aafe822b13d9f6e8f2fe9605aa0ab9,rec-secret-client,emp-bob,https://client.example.test/cb,13QMMIJtH9CDpRlj-SUHoYAaIEVxRWBOdnaTwlvDJVY,S256,mcp:employee,http://hr.example.test/mcp/employee,[..]+00,[..]+00,[..]+00
+-oauth_authorization_codes,1d97e0234daa14907863364efc161c3ec4851b79268286a40d9c0f04b063b6c2,rec-public-client,emp-bob,http://127.0.0.1:33418/callback,13QMMIJtH9CDpRlj-SUHoYAaIEVxRWBOdnaTwlvDJVY,S256,mcp:employee,http://hr.example.test/mcp/employee,[..]+00,[..]+00,[..]+00,[..]
+-oauth_authorization_codes,cbcd8f313c6f05218b8ecec8316f958fa5aafe822b13d9f6e8f2fe9605aa0ab9,rec-secret-client,emp-bob,https://client.example.test/cb,13QMMIJtH9CDpRlj-SUHoYAaIEVxRWBOdnaTwlvDJVY,S256,mcp:employee,http://hr.example.test/mcp/employee,[..]+00,[..]+00,[..]+00,[..]
 -oauth_refresh_tokens,b59ed0d9ad34a803e3ecc7b6b0b7e515684058a5a8e5e33dec111db40a06bb55,5eed0000-0000-8000-8000-000000000303,emp-bob,rec-public-client,mcp:employee,[..]+00,,[..]+00,,[..]+00
 -oauth_refresh_tokens,5acae22d7cf30bea112df05aeaa121a89f72b84b91e2e16918b780d8a5687417,5eed0000-0000-8000-8000-000000000305,emp-bob,rec-secret-client,mcp:employee,[..]+00,[..]+00,,[..],[..]+00
 -oauth_refresh_tokens,[..],[..],emp-bob,rec-public-client,mcp:employee,[..]+00,,,,[..]+00

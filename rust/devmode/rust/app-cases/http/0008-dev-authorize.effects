@@ -1,4 +1,4 @@
 db
 +audit_log,[..],[..]+00,WEB_ROUTE,dev_oauth_authorize,emp-alice,alice@acme.test,127.0.0.1,rec-public-client,OK
-+oauth_authorization_codes,[..],rec-public-client,emp-alice,http://127.0.0.1:33418/callback,13QMMIJtH9CDpRlj-SUHoYAaIEVxRWBOdnaTwlvDJVY,S256,mcp:employee,http://hr.example.test/mcp/employee,[..]+00,,[..]+00
++oauth_authorization_codes,[..],rec-public-client,emp-alice,http://127.0.0.1:33418/callback,13QMMIJtH9CDpRlj-SUHoYAaIEVxRWBOdnaTwlvDJVY,S256,mcp:employee,http://hr.example.test/mcp/employee,[..]+00,,[..]+00,
 -oauth_login_states,a39cf3305dee9ddd5a64b119b3ad13e5b49358630b9163cd4793979d65b7bbcb,rec-nonce-dev,MCP_OAUTH,rec-public-client,http://127.0.0.1:33418/callback,dev-state-1,13QMMIJtH9CDpRlj-SUHoYAaIEVxRWBOdnaTwlvDJVY,S256,mcp:employee,http://hr.example.test/mcp/employee,,[..]+00,[..]+00
