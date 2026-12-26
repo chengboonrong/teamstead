@@ -162,17 +162,66 @@ mod tests {
 
     #[test]
     fn colours_stay_readable() {
+        let luminance = |color: [u8; 3]| {
+            let [r, g, b] = color.map(|c| {
+                let c = f64::from(c) / 255.0;
+                if c <= 0.04045 {
+                    c / 12.92
+                } else {
+                    ((c + 0.055) / 1.055).powf(2.4)
+                }
+            });
+            0.2126 * r + 0.7152 * g + 0.0722 * b
+        };
+        let ratio = |a: [u8; 3], b: [u8; 3]| {
+            let (la, lb) = (luminance(a), luminance(b));
+            (la.max(lb) + 0.05) / (la.min(lb) + 0.05)
+        };
+        let mix = |a: [u8; 3], pct: f64, b: [u8; 3]| -> [u8; 3] {
+            [0, 1, 2].map(|i| (f64::from(a[i]) * pct + f64::from(b[i]) * (1.0 - pct)).round() as u8)
+        };
+
         assert!(palette([0x0b, 0x5c, 0xad]).starts_with(":root { --accent: #0b5cad;"));
-        for color in [[255, 255, 255], [255, 210, 0], [0, 255, 255], [255, 0, 0]] {
+        for color in [
+            [255, 255, 255],
+            [255, 210, 0],
+            [0, 255, 255],
+            [255, 0, 0],
+            [0, 0, 255],
+            [0, 0, 0],
+            [255, 0, 255],
+        ] {
             let css = palette(color);
             let hex = css.split_once('#').map_or("", |(_, rest)| &rest[..6]);
             let used = [0, 2, 4].map(|i| u8::from_str_radix(&hex[i..i + 2], 16).unwrap_or(255));
+            let deep = mix(used, 0.62, [0, 0, 0]);
+            let light = mix(used, 0.35, [255, 255, 255]);
+            let pale = mix(used, 0.20, [255, 255, 255]);
             assert!(contrast(used) >= 4.5, "{css}");
+            assert!(ratio([255, 255, 255], used) >= 4.5, "{css}");
+            assert!(ratio([255, 255, 255], deep) >= 4.5, "{css}");
+            assert!(ratio(light, deep) >= 4.5, "{css}");
+            assert!(ratio(pale, deep) >= 4.5, "{css}");
         }
         // Each shade in the override must exist in the stylesheet, or it does nothing.
         for name in palette([0; 3]).split("--").skip(1) {
             let name = name.split(':').next().unwrap_or("");
             assert!(STYLE.contains(&format!("var(--{name})")), "{name}");
+        }
+    }
+
+    #[test]
+    fn stylesheet_keeps_mobile_and_a11y_rules() {
+        for rule in [
+            ":focus-visible { outline: 3px solid var(--accent);",
+            "dl { display: grid; grid-template-columns: max-content minmax(0, 1fr);",
+            "dl { grid-template-columns: 1fr; gap: 2px; }",
+            ".fields label.check { padding: 10px 0; }",
+            "header nav a, .pager a { padding: 11px 0 10px; }",
+            "tbody tr:hover td:has(> button) { background: var(--panel);",
+            "@media (prefers-reduced-motion: reduce)",
+        ] {
+            assert!(STYLE.contains(rule), "missing rule in page.css: {rule}");
         }
     }
 

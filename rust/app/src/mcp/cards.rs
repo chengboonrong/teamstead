@@ -933,4 +933,19 @@ mod tests {
         assert_eq!(events(&card, "open_link"), [&json!({"url": link})]);
         Ok(())
     }
+
+    #[test]
+    fn card_page_keeps_focus_touch_target_and_motion_rules() {
+        for rule in [
+            "--a2ui-color-border: var(--color-border-primary, light-dark(#76828d, #8a8780));",
+            "#app :focus-visible",
+            "outline: 3px solid light-dark(#0b5cad, #7ab4ff);",
+            "body .a2ui-button {\n  min-height: 44px;",
+            "body .a2ui-chip {\n  min-height: 44px;",
+            "body label.a2ui-checkbox {\n  min-height: 44px;",
+            "@media (prefers-reduced-motion: reduce)",
+        ] {
+            assert!(PAGE.contains(rule), "card.html missing: {rule}");
+        }
+    }
 }

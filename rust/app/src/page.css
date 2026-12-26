@@ -38,7 +38,7 @@ a { color: var(--accent); text-underline-offset: 3px; }
 a:hover { color: var(--accent-down); }
 code, pre { font: 0.875em/1.5 ui-monospace, monospace; overflow-wrap: anywhere; }
 pre { padding: 8px 12px; background: #fff; border: 1px solid var(--line); border-radius: 6px; white-space: pre-wrap; }
-dl { display: grid; grid-template-columns: max-content 1fr; gap: 8px 24px; }
+dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 8px 24px; }
 dt { color: var(--soft); }
 dt::first-letter { text-transform: uppercase; }
 dd { margin: 0; }
@@ -207,13 +207,17 @@ td > button { min-height: 32px; margin: -5px 0; padding: 3px 12px; font-size: 0.
 @media (pointer: coarse) {
   input:not([type="checkbox"]), select, button, td > button { min-height: 44px; }
   input[type="checkbox"] { width: 24px; height: 24px; vertical-align: -6px; }
-  header nav a, .pager a { padding: 11px 0 8px; }
+  .fields label.check { padding: 10px 0; }
+  header nav a, .pager a { padding: 11px 0 10px; }
 }
 @media (max-width: 36rem) {
   .brand form { margin-left: auto; }
   .brand span { order: 1; flex-basis: 100%; margin: 0; }
+  dl { grid-template-columns: 1fr; gap: 2px; }
+  dd + dt { margin-top: 10px; }
   .fields label { flex-basis: 100%; max-width: none; }
   .fields > button, .choices button { width: 100%; }
   /* A row's button stays in view while its table scrolls sideways. */
   td:has(> button) { position: sticky; right: 0; background: #fff; box-shadow: -8px 0 8px -4px #fff; }
+  tbody tr:hover td:has(> button) { background: var(--panel); box-shadow: -8px 0 8px -4px var(--panel); }
 }
