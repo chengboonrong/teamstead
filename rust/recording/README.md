@@ -53,9 +53,9 @@ docker compose -f docker-compose.yml -p "$project" exec -T postgres \
   -c "COMMENT ON DATABASE hr_leave IS 'hr-leave-disposable-test'"
 sh rust/recording/db.sh check
 sh rust/test-db.sh
-HOST=127.0.0.1 PORT=55438 STORAGE_LOCAL_DIR="$scratch" rust/app/target/debug/teamstead serve &
+HOST=127.0.0.1 PORT=25438 STORAGE_LOCAL_DIR="$scratch" rust/app/target/debug/teamstead serve &
 server=$!
-curl -fsS --retry 10 --retry-connrefused --retry-delay 1 http://127.0.0.1:55438/health
+curl -fsS --retry 10 --retry-connrefused --retry-delay 1 http://127.0.0.1:25438/health
 kill -TERM "$server"
 wait "$server" || test "$?" = 143
 unset server
