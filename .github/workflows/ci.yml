@@ -185,13 +185,14 @@ jobs:
           sh rust/recording/db.sh check
       - name: Run ignored Rust database tests on a fresh foundation database
         run: sh rust/test-db.sh
+      # The port is below 32768 because Linux uses higher ones for outgoing connections.
       - name: Check server startup and migrations on an empty database
         run: |
           test "$(psql "$ADMIN_DATABASE_URL" -XAtc "SELECT to_regclass('alembic_version') IS NULL")" = t
-          HOST=127.0.0.1 PORT=55438 STORAGE_LOCAL_DIR="$RUNNER_TEMP/storage" rust/app/target/debug/teamstead serve &
+          HOST=127.0.0.1 PORT=25438 STORAGE_LOCAL_DIR="$RUNNER_TEMP/storage" rust/app/target/debug/teamstead serve &
           server=$!
           trap 'kill -TERM "$server" 2>/dev/null || true' EXIT
-          curl --fail --silent --show-error --retry 10 --retry-connrefused --retry-delay 1 http://127.0.0.1:55438/health
+          curl --fail --silent --show-error --retry 10 --retry-connrefused --retry-delay 1 http://127.0.0.1:25438/health
           kill -TERM "$server"
           status=0
           wait "$server" || status=$?
