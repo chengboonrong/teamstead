@@ -29,11 +29,12 @@ networks:
 services:
   gateway:
     ports: !reset []
-  app:
+  app: &trust-smtp-ca
     environment:
       SSL_CERT_FILE: /smtp-ca.pem
     volumes:
       - ${SMTP_CA}:/smtp-ca.pem:ro
+  reconcile: *trust-smtp-ca
   mailpit:
     image: axllent/mailpit:v1.35.1@sha256:1f1a10999bb1ff72519f4d2693b1e08d878dd90f3beeb6abb5ecf1889f960721
     networks:
@@ -102,6 +103,8 @@ test "$(consent_post "https://$PUBLIC_HOST")" = '403 application/json'
 test "$(consent_post null)" = '403 text/html'
 test "$(db "SELECT has_table_privilege('hr_app','alembic_version','SELECT') AND NOT has_table_privilege('hr_app','alembic_version','UPDATE')")" = t
 stack run --rm --no-deps -T reconcile reconcile --help
+# The hourly job would also email HR. The last mail check runs one cycle on its own.
+stack stop reconcile
 db "INSERT INTO employees (id,work_email,full_name,department,status,is_hr_admin)
     VALUES ('upload-test','upload@example.test','Test','HR','ACTIVE',true);
     INSERT INTO browser_sessions(session_hash,employee_id,expires_at)
@@ -237,6 +240,17 @@ stack exec -T gateway curl -fsS --retry 5 --retry-connrefused --retry-delay 1 \
 manager_status SUSPENDED
 wait_for_alert
 echo "HR notification delivered over STARTTLS with SMTP AUTH"
+
+# Google is out of reach here, so the Directory sync fails and must tell HR.
+if stack run --rm --no-deps -T reconcile reconcile --once > "$work/reconcile" 2>&1; then exit 1; fi
+inbox | jq -e '.total == 2 and (.messages[0] |
+    .Username == env.SMTP_USERNAME and [.To[].Address] == ["upload@example.test"] and
+    .Subject == "Google Directory sync needs attention")' >/dev/null || {
+    echo "Expected the failed Directory sync to email HR" >&2
+    cat "$work/reconcile" >&2
+    exit 1
+}
+echo "Directory sync alert delivered to HR"
 
 # A future schema must stop a fresh app without changing the version.
 db "UPDATE alembic_version SET version_num = 'future'"

@@ -3212,3 +3212,19 @@ Teamstead.
 
 Subjects, recipients and the sender address stay the same. With both settings unset,
 pages and emails keep the same bytes. No recorded case changes.
+
+## ADR-175: The Directory sync can email HR
+Status: accepted (2026-12-27)
+
+`reconcile` tells HR when a sync fails, when the Directory disables the last HR admin and
+when a team has no active manager. In the Compose stack it had no mail settings, so these
+alerts only reached the job log.
+
+- `app` and `reconcile` share the same `SMTP_*` settings and `APP_BASE_URL`, which the
+  email uses for its link to the audit log. Operators set nothing new.
+- In production `reconcile` now refuses to start without a safe mail setup, with the same
+  SMTP checks as `serve`. The cost is that the sync job also holds the mail password.
+- `deploy/smoke.sh` runs a sync that cannot reach Google and checks that HR gets the email.
+
+Development mode is unchanged: without `SMTP_HOST`, alerts go to the log. No recorded case
+changes.

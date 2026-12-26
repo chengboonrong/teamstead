@@ -212,6 +212,31 @@ fn production_commands_require_their_own_credentials() -> io::Result<()> {
             "",
             "invalid production setting: GOOGLE_DIRECTORY_DELEGATED_ADMIN",
         ),
+        // The sync emails HR, so it needs the same mail settings as the app.
+        (
+            "reconcile",
+            "APP_BASE_URL",
+            "http://hr.example.test",
+            "invalid production setting: APP_BASE_URL",
+        ),
+        (
+            "reconcile",
+            "SMTP_HOST",
+            "",
+            "invalid production setting: SMTP_HOST",
+        ),
+        (
+            "reconcile",
+            "SMTP_USE_TLS",
+            "false",
+            "invalid production setting: SMTP_USE_TLS",
+        ),
+        (
+            "reconcile",
+            "SMTP_PASSWORD",
+            DB_KEY,
+            "invalid production setting: SMTP_PASSWORD",
+        ),
     ] {
         let mut cmd = Command::new(env!("CARGO_BIN_EXE_teamstead"));
         cmd.env_clear()
@@ -224,7 +249,15 @@ fn production_commands_require_their_own_credentials() -> io::Result<()> {
                     format!("postgresql://hr_app:{DB_KEY}@127.0.0.1:1/teamstead"),
                 )
                 .env("GOOGLE_WORKSPACE_DOMAIN", "example.test")
-                .env("GOOGLE_DIRECTORY_DELEGATED_ADMIN", "admin@example.test");
+                .env("GOOGLE_DIRECTORY_DELEGATED_ADMIN", "admin@example.test")
+                .envs([
+                    ("APP_BASE_URL", "https://hr.example.test"),
+                    ("SMTP_HOST", "smtp.example.test"),
+                    ("SMTP_USE_TLS", "true"),
+                    ("SMTP_FROM_EMAIL", "leave@example.test"),
+                    ("SMTP_USERNAME", "leave"),
+                    ("SMTP_PASSWORD", "synthetic-mail-credential"),
+                ]);
         }
         let output = cmd.env(key, value).output()?;
         assert_eq!(output.status.code(), Some(1));

@@ -11,7 +11,8 @@ This standalone [Compose stack](compose.yaml) runs the Rust binary in a scratch 
 From a clean checkout, build for the local Docker host and run the isolated release check.
 The smoke test needs Bash, OpenSSL 3 and jq. It uses a fresh project, synthetic secrets, an
 internal network with no host ports or external access, and removes its volumes.
-It checks that an HR alert reaches Mailpit over authenticated STARTTLS only when the app trusts the SMTP certificate.
+It checks that an HR alert reaches Mailpit over authenticated STARTTLS only when the app trusts the SMTP certificate,
+and that a failed Directory sync emails HR.
 It checks the deployed profile, migration, app permissions, HTTPS, Directory key loading,
 storage across app recreation and refusal of an incompatible schema.
 
@@ -184,7 +185,8 @@ teamstead_compose ps -a
 [Compose dependencies](https://docs.docker.com/compose/how-tos/startup-order/) gate `serve` and
 `reconcile --interval-seconds 3600` on a successful one-shot `migrate`. Only that command
 gets the admin DSN. The app reads the migration stamp as `hr_app` before binding and
-never receives the Directory key. Only reconcile mounts the key. The gateway checks
+never receives the Directory key. Only reconcile mounts the key. Both get the SMTP
+settings, because reconcile emails HR when the sync needs attention. The gateway checks
 `http://app:8000/health` with wget, outside the shell-free app image.
 
 ### Operator readiness

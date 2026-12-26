@@ -56,6 +56,25 @@ fn database_password(dsn: &str, role: &str) -> Option<String> {
     url.password().filter(|p| secret(p)).map(str::to_owned)
 }
 
+fn https_origin(url: &str) -> bool {
+    url.strip_prefix("https://").is_some_and(domain)
+        && reqwest::Url::parse(url).is_ok_and(|parsed| parsed.origin().ascii_serialization() == url)
+}
+
+fn check_mail(s: &Settings, keys: &HashSet<String>) -> Result<(), String> {
+    require(domain(&s.smtp_host), "SMTP_HOST")?;
+    require(s.smtp_port.parse::<u16>().is_ok_and(|p| p > 0), "SMTP_PORT")?;
+    require(
+        keys.contains("SMTP_USE_TLS") && s.smtp_use_tls,
+        "SMTP_USE_TLS",
+    )?;
+    require(!s.smtp_username.trim().is_empty(), "SMTP_USERNAME")?;
+    require(
+        keys.contains("SMTP_FROM_EMAIL") && s.smtp_from_email.parse::<lettre::Address>().is_ok(),
+        "SMTP_FROM_EMAIL",
+    )
+}
+
 /// None preserves the original migration-before-settings order outside production.
 pub fn settings(role: Role) -> Result<Option<Settings>, String> {
     let mut selectors = env::vars_os().filter(|(name, _)| name.eq_ignore_ascii_case("APP_PROFILE"));
@@ -110,6 +129,13 @@ pub fn settings(role: Role) -> Result<Option<Settings>, String> {
         "GOOGLE_TOKEN_ENDPOINT",
     )?;
     if role == Role::Reconcile {
+        // HR gets an email when the sync needs attention, with a link to the audit log.
+        require(https_origin(&s.app_base_url), "APP_BASE_URL")?;
+        check_mail(&s, &keys)?;
+        require(
+            !s.smtp_password.trim().is_empty() && s.smtp_password != password,
+            "SMTP_PASSWORD",
+        )?;
         require(
             s.google_directory_users_url == defaults.google_directory_users_url,
             "GOOGLE_DIRECTORY_USERS_URL",
@@ -148,12 +174,7 @@ pub fn settings(role: Role) -> Result<Option<Settings>, String> {
         secret(&s.token_secret) && !s.token_secret.eq_ignore_ascii_case(&password),
         "TOKEN_SECRET",
     )?;
-    require(
-        s.token_issuer.strip_prefix("https://").is_some_and(domain)
-            && reqwest::Url::parse(&s.token_issuer)
-                .is_ok_and(|url| url.origin().ascii_serialization() == s.token_issuer),
-        "TOKEN_ISSUER",
-    )?;
+    require(https_origin(&s.token_issuer), "TOKEN_ISSUER")?;
     require(s.app_base_url == s.token_issuer, "APP_BASE_URL")?;
     let audience = s.mcp_resource_url();
     require(
@@ -170,17 +191,7 @@ pub fn settings(role: Role) -> Result<Option<Settings>, String> {
         "GOOGLE_JWKS_URI",
     )?;
     require(!s.google_client_id.trim().is_empty(), "GOOGLE_CLIENT_ID")?;
-    require(domain(&s.smtp_host), "SMTP_HOST")?;
-    require(s.smtp_port.parse::<u16>().is_ok_and(|p| p > 0), "SMTP_PORT")?;
-    require(
-        keys.contains("SMTP_USE_TLS") && s.smtp_use_tls,
-        "SMTP_USE_TLS",
-    )?;
-    require(!s.smtp_username.trim().is_empty(), "SMTP_USERNAME")?;
-    require(
-        keys.contains("SMTP_FROM_EMAIL") && s.smtp_from_email.parse::<lettre::Address>().is_ok(),
-        "SMTP_FROM_EMAIL",
-    )?;
+    check_mail(&s, &keys)?;
     for (name, credential) in [
         ("GOOGLE_CLIENT_SECRET", &s.google_client_secret),
         ("SMTP_PASSWORD", &s.smtp_password),

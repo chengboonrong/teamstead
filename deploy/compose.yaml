@@ -12,6 +12,16 @@ x-db: &db
   DATABASE_URL: postgresql://hr_app:${HR_APP_PASSWORD:?required}@postgres:5432/teamstead
   GOOGLE_WORKSPACE_DOMAIN: ${GOOGLE_WORKSPACE_DOMAIN:?required}
 
+x-mail: &mail
+  # Emails link to this address.
+  APP_BASE_URL: https://${PUBLIC_HOST:?required}
+  SMTP_HOST: ${SMTP_HOST:?required}
+  SMTP_PORT: ${SMTP_PORT:-587}
+  SMTP_USE_TLS: "true"
+  SMTP_USERNAME: ${SMTP_USERNAME:?required}
+  SMTP_PASSWORD: ${SMTP_PASSWORD:?required}
+  SMTP_FROM_EMAIL: ${SMTP_FROM_EMAIL:?required}
+
 services:
   postgres:
     # deploy/recovery.py uses the same image. Change both together.
@@ -45,24 +55,17 @@ services:
     <<: *runtime
     command: ["serve"]
     environment:
-      <<: *db
+      <<: [*db, *mail]
       HOST: "0.0.0.0"
       OAUTH_CLIENTS: ${OAUTH_CLIENTS:?approved client registry required}
       TRUSTED_INGRESS_IPS: ${NETWORK_GATEWAY_IP:-172.30.247.254}
       TIME_ZONE: ${TIME_ZONE:?IANA time zone such as Asia/Kuala_Lumpur required}
       TOKEN_ISSUER: https://${PUBLIC_HOST:?public DNS name required}
-      APP_BASE_URL: https://${PUBLIC_HOST:?required}
       TOKEN_SECRET: ${TOKEN_SECRET:?required}
       DEV_LOGIN_ENABLED: "false"
       SESSION_COOKIE_SECURE: "true"
       GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:?required}
       GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:?required}
-      SMTP_HOST: ${SMTP_HOST:?required}
-      SMTP_PORT: ${SMTP_PORT:-587}
-      SMTP_USE_TLS: "true"
-      SMTP_USERNAME: ${SMTP_USERNAME:?required}
-      SMTP_PASSWORD: ${SMTP_PASSWORD:?required}
-      SMTP_FROM_EMAIL: ${SMTP_FROM_EMAIL:?required}
       STORAGE_LOCAL_DIR: /data/storage
       COMPANY_NAME: ${COMPANY_NAME:-}
       COMPANY_COLOR: ${COMPANY_COLOR:-}
@@ -78,7 +81,7 @@ services:
     init: true
     command: ["reconcile", "--interval-seconds", "3600"]
     environment:
-      <<: *db
+      <<: [*db, *mail]
       GOOGLE_DIRECTORY_DELEGATED_ADMIN: ${GOOGLE_DIRECTORY_DELEGATED_ADMIN:?required}
       GOOGLE_DIRECTORY_SERVICE_ACCOUNT_JSON: /run/secrets/directory
       COMPANY_NAME: ${COMPANY_NAME:-}
