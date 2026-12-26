@@ -247,6 +247,13 @@ async fn run_server() -> Result<ExitCode, Box<dyn std::error::Error>> {
         Some(signals) => signals,
         None => signals::Signals::for_server()?,
     };
+    // Let the conformance runner distinguish our listener from a competing process.
+    #[cfg(debug_assertions)]
+    if std::env::var("TEAMSTEAD_REPORT_PORT").as_deref() == Ok("1")
+        && let [listener] = listeners.as_slice()
+    {
+        println!("{}", listener.local_addr()?.port());
+    }
     let app = routes;
     let (shutdown, receiver) = tokio::sync::watch::channel(());
     let mut servers = JoinSet::new();
