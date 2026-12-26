@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Teamstead: a self-hosted HR system for Claude and ChatGPT</title>
 <meta name="description" content="Open-source HR system for leave, payslips and HR administration. Employees and managers use it from Claude or ChatGPT. You run it on your own server.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
 <style>
 /* Funnel, latin subset, SIL Open Font License 1.1: fonts/OFL.txt */
 @font-face { font-family: "Funnel Display"; src: url(fonts/funnel-display.woff2) format("woff2"); font-weight: 500 600; font-display: swap; }
@@ -39,7 +40,7 @@ body { margin: 0; }
 .top { color: var(--pale); background: var(--ground); }
 .top :focus-visible { outline-color: #fff; }
 .bar { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 28px; padding-block: 20px; }
-.bar strong { margin-right: auto; color: #fff; font: 600 1.25rem "Funnel Display", system-ui, sans-serif; }
+.bar img { width: auto; height: 32px; margin-right: auto; }
 .ts .bar a { padding-block: 8px; color: #fff; text-decoration-color: #7fae99; }
 .hero { display: grid; gap: 48px; padding-block: clamp(32px, 5vw, 72px) clamp(48px, 7vw, 96px); }
 .hero > * { min-width: 0; }
@@ -148,7 +149,7 @@ body { margin: 0; }
 <header class="top">
   <div class="wrap">
     <nav class="bar" aria-label="Main">
-      <strong>Teamstead</strong>
+      <img src="logo-dark.svg" width="375" height="64" alt="Teamstead">
       <a href="https://github.com/chengboonrong/teamstead/blob/main/deploy/free/README.md">Free setup guide</a>
       <a href="https://github.com/chengboonrong/teamstead">GitHub</a>
     </nav>
