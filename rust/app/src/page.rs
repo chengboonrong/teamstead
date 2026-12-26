@@ -8,10 +8,11 @@ pub const STYLE: &str = include_str!("page.css");
 pub const LOGO_PATH: &str = "/logo";
 const LOGO_LIMIT: usize = 512 * 1024;
 
-/// The company's name, colour and logo on the pages (ADR-171).
+/// Pages and emails share the name and accent. Only pages use the logo.
 pub struct Brand {
     /// Plain text.
     pub name: String,
+    pub accent: String,
     pub style: String,
     /// The content type and the file.
     pub logo: Option<(&'static str, Vec<u8>)>,
@@ -19,29 +20,45 @@ pub struct Brand {
 
 static BRAND: OnceLock<Brand> = OnceLock::new();
 
-/// Teamstead's own look, unless `serve` started with another one.
+/// Teamstead's own look, unless the process started with another one.
 pub fn brand() -> &'static Brand {
-    BRAND.get_or_init(|| Brand {
-        name: "Teamstead".into(),
-        style: STYLE.into(),
-        logo: None,
-    })
+    BRAND.get_or_init(|| Brand::new("Teamstead", None))
+}
+
+impl Brand {
+    pub fn new(name: &str, color: Option<[u8; 3]>) -> Self {
+        let mut style = STYLE.to_owned();
+        let accent = match color {
+            None => "#1c654a".into(),
+            Some(color) => {
+                let accent = accent(color);
+                style.push_str(&palette(&accent));
+                accent
+            }
+        };
+        Self {
+            name: name.into(),
+            accent,
+            style,
+            logo: None,
+        }
+    }
+
+    pub fn install(self) -> Result<(), String> {
+        BRAND
+            .set(self)
+            .map_err(|_| "the brand is already set".into())
+    }
 }
 
 /// Reads the logo once, so a wrong file stops the start and not a page.
 pub fn install_brand(settings: &Settings) -> Result<(), String> {
-    let logo = match settings.company_logo.as_str() {
+    let mut brand = Brand::new(&settings.company_name, settings.company_color);
+    brand.logo = match settings.company_logo.as_str() {
         "" => None,
         path => logo(std::fs::read(path).map_err(|e| format!("cannot read COMPANY_LOGO: {e}"))?)?,
     };
-    let style = match settings.company_color {
-        None => STYLE.into(),
-        Some(color) => format!("{STYLE}{}", palette(color)),
-    };
-    let name = settings.company_name.clone();
-    BRAND
-        .set(Brand { name, style, logo })
-        .map_err(|_| "the brand is already set".into())
+    brand.install()
 }
 
 /// An empty file means no logo: Compose mounts /dev/null when none is given.
@@ -78,17 +95,19 @@ fn contrast(color: [u8; 3]) -> f64 {
     (luminance([0xf3, 0xf6, 0xf4]) + 0.05) / (luminance(color) + 0.05)
 }
 
-/// The shades of `page.css` made from one colour, darkened until its text is readable.
-fn palette(mut color: [u8; 3]) -> String {
+/// Darken the accent until text in this colour is readable.
+fn accent(mut color: [u8; 3]) -> String {
     while contrast(color) < 4.5 {
         color = color.map(|c| (f64::from(c) * 0.97) as u8);
     }
     let [r, g, b] = color;
-    let mix = |share: u8, with: &str| {
-        format!("color-mix(in srgb, #{r:02x}{g:02x}{b:02x} {share}%, {with})")
-    };
+    format!("#{r:02x}{g:02x}{b:02x}")
+}
+
+fn palette(accent: &str) -> String {
+    let mix = |share: u8, with: &str| format!("color-mix(in srgb, {accent} {share}%, {with})");
     format!(
-        ":root {{ --accent: #{r:02x}{g:02x}{b:02x}; --accent-down: {}; --accent-deep: {}; \
+        ":root {{ --accent: {accent}; --accent-down: {}; --accent-deep: {}; \
          --accent-line: {}; --accent-light: {}; --accent-pale: {}; }}\n",
         mix(75, "#000"),
         mix(62, "#000"),
@@ -181,7 +200,7 @@ mod tests {
             [0, 1, 2].map(|i| (f64::from(a[i]) * pct + f64::from(b[i]) * (1.0 - pct)).round() as u8)
         };
 
-        assert!(palette([0x0b, 0x5c, 0xad]).starts_with(":root { --accent: #0b5cad;"));
+        assert!(palette(&accent([0x0b, 0x5c, 0xad])).starts_with(":root { --accent: #0b5cad;"));
         for color in [
             [255, 255, 255],
             [255, 210, 0],
@@ -191,7 +210,7 @@ mod tests {
             [0, 0, 0],
             [255, 0, 255],
         ] {
-            let css = palette(color);
+            let css = palette(&accent(color));
             let hex = css.split_once('#').map_or("", |(_, rest)| &rest[..6]);
             let used = [0, 2, 4].map(|i| u8::from_str_radix(&hex[i..i + 2], 16).unwrap_or(255));
             let deep = mix(used, 0.62, [0, 0, 0]);
@@ -204,7 +223,7 @@ mod tests {
             assert!(ratio(pale, deep) >= 4.5, "{css}");
         }
         // Each shade in the override must exist in the stylesheet, or it does nothing.
-        for name in palette([0; 3]).split("--").skip(1) {
+        for name in palette("#000000").split("--").skip(1) {
             let name = name.split(':').next().unwrap_or("");
             assert!(STYLE.contains(&format!("var(--{name})")), "{name}");
         }

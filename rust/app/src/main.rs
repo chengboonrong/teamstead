@@ -63,6 +63,7 @@ async fn run_reconcile(
         Some(settings) => settings,
         None => Settings::from_env()?,
     };
+    page::Brand::new(&settings.company_name, settings.company_color).install()?;
     reconcile_job::main(&settings, args).await
 }
 

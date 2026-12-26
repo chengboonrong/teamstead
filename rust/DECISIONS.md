@@ -3196,3 +3196,19 @@ checks the actual link through token use. Case 0106 records the change to the
 refresh token and 0354 already differs on termination. In development mode,
 0008, 0016, 0017 and 0018 include the empty column on new codes in both services.
 Only 0106 and 0354 need drift entries. HTTP responses stay the same.
+
+## ADR-174: The company's name and colour in emails
+Status: accepted (2026-12-27)
+
+The pages can show the company's name and colour (ADR-171), but emails still said
+Teamstead.
+
+- Both `serve` and `reconcile` use `COMPANY_NAME` in the HTML header and in the
+  "Sent by" line in HTML and plain text.
+- The header and buttons use the same readable shade of `COMPANY_COLOR` as the pages.
+  Email apps may ignore CSS variables and colour mixing, so the HTML gives the colour
+  directly, for example `#0b5cad`.
+- Emails still have no images (ADR-169). Only `serve` reads the logo.
+
+Subjects, recipients and the sender address stay the same. With both settings unset,
+pages and emails keep the same bytes. No recorded case changes.

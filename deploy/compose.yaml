@@ -81,6 +81,8 @@ services:
       <<: *db
       GOOGLE_DIRECTORY_DELEGATED_ADMIN: ${GOOGLE_DIRECTORY_DELEGATED_ADMIN:?required}
       GOOGLE_DIRECTORY_SERVICE_ACCOUNT_JSON: /run/secrets/directory
+      COMPANY_NAME: ${COMPANY_NAME:-}
+      COMPANY_COLOR: ${COMPANY_COLOR:-}
     secrets: [directory]
 
   gateway:

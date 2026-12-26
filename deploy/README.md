@@ -41,16 +41,16 @@ Inject these values from a secret manager into the deployment shell. Keep keys, 
 | `DIRECTORY_KEY_FILE`, `GOOGLE_DIRECTORY_DELEGATED_ADMIN` | Absolute path to delegated service-account JSON and admin email. Organizations created since May 2024 block these keys: an Organization Policy Administrator first turns off `iam.managed.disableServiceAccountKeyCreation`, or the older `iam.disableServiceAccountKeyCreation`, for that project. Grant Directory users read-only scope. Confirm the returned domain covers every active employee before starting hourly sync. |
 | `SMTP_HOST`, `SMTP_PORT` (default 587), `SMTP_USERNAME`, `SMTP_PASSWORD`, `SMTP_FROM_EMAIL` | Authenticated STARTTLS relay with a lowercase DNS name and verified sender. Test delivery to a controlled inbox. |
 
-Three optional settings put the company's own look on the web pages:
+Three optional settings control how pages and emails look.
 
 | Input | Value |
 |---|---|
-| `COMPANY_NAME` | At most 80 characters, instead of "Teamstead" at the top of the pages. |
-| `COMPANY_COLOR` | One colour as `#0b5cad` or `0b5cad`. The app makes the other shades from it, and darkens a colour that is too light to read as text. |
-| `COMPANY_LOGO_FILE` | Absolute path of a PNG or SVG file of at most 512 KB. The pages show it 32 pixels high on white, next to the name. |
+| `COMPANY_NAME` | Up to 80 characters. Replaces "Teamstead" at the top of pages and HTML emails and in the "Sent by" line of every email. |
+| `COMPANY_COLOR` | One colour as `#0b5cad` or `0b5cad`. Teamstead darkens it if needed to keep text readable. Email headers and buttons use the same shade as the pages. |
+| `COMPANY_LOGO_FILE` | Absolute path of a PNG or SVG file of at most 512 KB. Only pages show the logo, 32 pixels high on white, next to the name. |
 
-The app reads them when it starts, so run `teamstead_compose up -d --force-recreate app` (see
-[Deployment shell](#deployment-shell)) after a change.
+Both services read their settings at startup. After a change, recreate both with
+`teamstead_compose up -d --force-recreate app reconcile` (see [Deployment shell](#deployment-shell)).
 Browsers show the new look within five minutes. The logo and the name are public, like the start page.
 Cards in the chat keep the chat app's look.
 

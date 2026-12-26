@@ -14,6 +14,7 @@ use uuid::Uuid;
 
 use crate::{
     domain::requests::{Decision, DocumentStatus},
+    page,
     pycompat::web::{html_escape, quote_path},
     settings::{Integer, Settings},
 };
@@ -606,6 +607,7 @@ struct Content {
 
 impl Content {
     fn email(self, to: Vec<String>, subject: String) -> OutboundEmail {
+        let brand = page::brand();
         OutboundEmail {
             to,
             // A name with a line break must not stop the email.
@@ -614,12 +616,12 @@ impl Content {
                 .filter(|word| !word.is_empty())
                 .collect::<Vec<_>>()
                 .join(" "),
-            body_text: self.text(),
-            body_html: self.html(),
+            body_text: self.text(&brand.name),
+            body_html: self.html(brand),
         }
     }
 
-    fn text(&self) -> String {
+    fn text(&self, name: &str) -> String {
         let mut blocks = vec![self.title.clone()];
         if !self.intro.is_empty() {
             blocks.push(self.intro.clone());
@@ -634,14 +636,16 @@ impl Content {
             Action::Link(label, url) => blocks.push(format!("{label}: {url}")),
         }
         blocks.push(match self.request {
-            Some(id) => format!("Sent by Teamstead\nRequest {id}\n"),
-            None => "Sent by Teamstead\n".into(),
+            Some(id) => format!("Sent by {name}\nRequest {id}\n"),
+            None => format!("Sent by {name}\n"),
         });
         blocks.join("\n\n")
     }
 
     // Mail apps ignore most stylesheets, so every style is inline and the layout is tables.
-    fn html(&self) -> String {
+    fn html(&self, brand: &page::Brand) -> String {
+        let name = html_escape(&brand.name);
+        let accent = &brand.accent;
         let title = html_escape(&self.title);
         let intro = if self.intro.is_empty() {
             String::new()
@@ -676,17 +680,19 @@ impl Content {
                     button(
                         "Open in Claude",
                         &format!("https://claude.ai/new?q={prompt}"),
-                        true
+                        true,
+                        accent
                     ),
                     button(
                         "Open in ChatGPT",
                         &format!("https://chatgpt.com/?q={prompt}"),
-                        false
+                        false,
+                        accent
                     ),
                     html_escape(CHAT_PROMPT)
                 )
             }
-            Action::Link(label, url) => button(label, url, true),
+            Action::Link(label, url) => button(label, url, true, accent),
         };
         let request = self
             .request
@@ -702,23 +708,23 @@ impl Content {
              {table}><tr><td align=\"center\" style=\"padding:24px 20px\">\n\
              {table} style=\"max-width:520px;text-align:left\"><tr><td>\n\
              <p style=\"{FONT}margin:0 0 28px;font-size:16px;line-height:20px;font-weight:700;\
-             color:#1c654a\">Teamstead</p>\n\
+             color:{accent}\">{name}</p>\n\
              <h1 style=\"{FONT}margin:0 0 16px;font-size:22px;line-height:29px;font-weight:600\">\
              {title}</h1>\n\
              {intro}{table} style=\"margin:0 0 24px\">\n{rows}</table>\n\
              {action}<p style=\"{FONT}margin:32px 0 0;padding-top:14px;\
              border-top:1px solid #d5ddd9;font-size:12px;line-height:18px;color:#51605a\">\
-             Sent by Teamstead{request}</p>\n\
+             Sent by {name}{request}</p>\n\
              </td></tr></table>\n</td></tr></table>\n</body></html>\n"
         )
     }
 }
 
-fn button(label: &str, url: &str, main: bool) -> String {
+fn button(label: &str, url: &str, main: bool, accent: &str) -> String {
     let colors = if main {
-        "background:#1c654a;color:#ffffff;border:1px solid #1c654a"
+        format!("background:{accent};color:#ffffff;border:1px solid {accent}")
     } else {
-        "background:#ffffff;color:#1c654a;border:1px solid #7d8b85"
+        format!("background:#ffffff;color:{accent};border:1px solid #7d8b85")
     };
     format!(
         "<a href=\"{}\" style=\"{FONT}display:inline-block;margin:0 8px 8px 0;padding:11px 18px;\
@@ -837,6 +843,37 @@ mod tests {
         ] {
             assert_eq!(leave(start, end)?.dates(), expected);
         }
+        Ok(())
+    }
+
+    #[test]
+    fn email_branding() -> Result<(), Box<dyn std::error::Error>> {
+        let leave = leave("2026-03-02", "2026-03-04")?;
+        let mut rows = leave.rows();
+        rows.push(("Length", "3 days".into()));
+        let content = Content {
+            title: "Alice Chong requested leave".into(),
+            intro: "Waiting for your decision.".into(),
+            rows,
+            action: Action::Chat,
+            request: Some(leave.id),
+        };
+        let brand = page::Brand::new("Acme & Co", Some([255; 3]));
+        let html = content.html(&brand);
+        assert!(html.contains("color:#6f6f6f\">Acme &amp; Co</p>"));
+        assert!(html.contains("Sent by Acme &amp; Co<br>"));
+        assert!(html.contains("background:#6f6f6f;color:#ffffff;border:1px solid #6f6f6f"));
+        assert!(html.contains("background:#ffffff;color:#6f6f6f"));
+        assert!(!html.contains("#1c654a"));
+        assert!(content.text(&brand.name).contains("Sent by Acme & Co\n"));
+
+        let default = content.email(vec![], "Leave request: Alice Chong, 2 – 4 Mar 2026".into());
+        let recorded = include_str!("../../app-cases/http/0181-submit.effects")
+            .replace("Request [..]", &format!("Request {ID}"));
+        assert!(recorded.contains(&format!(
+            "Subject: {}\npart text/plain\n{}part text/html\n{}db\n",
+            default.subject, default.body_text, default.body_html
+        )));
         Ok(())
     }
 
