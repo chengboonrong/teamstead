@@ -8,7 +8,7 @@
   --a2ui-color-on-secondary: var(--color-text-primary, light-dark(#1f2933, #ececea));
   --a2ui-color-input: var(--color-background-primary, light-dark(#fff, #30302e));
   --a2ui-color-on-input: var(--color-text-primary, light-dark(#1f2933, #ececea));
-  --a2ui-color-border: var(--color-border-primary, light-dark(#c4ccd4, #55534e));
+  --a2ui-color-border: var(--color-border-primary, light-dark(#76828d, #8a8780));
   --a2ui-color-primary: light-dark(#0b5cad, #2468b4);
   --a2ui-color-primary-hover: light-dark(#094b8d, #1d5698);
   --a2ui-text-caption-color: var(--color-text-secondary, light-dark(#5b6670, #a9a7a0));
@@ -73,10 +73,21 @@ body[aria-busy] {
   background: light-dark(#fbe9e7, #4a2521);
 }
 /* A2UI has no variables for these. Its elements have no shadow root, so plain rules reach them. */
+:focus-visible,
+#app :focus-visible {
+  outline: 3px solid light-dark(#0b5cad, #7ab4ff);
+  outline-offset: 2px;
+}
 body .a2ui-button {
   min-height: 44px;
   font: inherit;
   font-weight: 600;
+}
+body .a2ui-chip {
+  min-height: 44px;
+}
+body label.a2ui-checkbox {
+  min-height: 44px;
 }
 body input:not([type='checkbox']) {
   box-sizing: border-box;
@@ -92,4 +103,9 @@ body .a2ui-text-caption {
 }
 body .a2ui-text-caption em {
   font-style: normal;
+}
+@media (prefers-reduced-motion: reduce) {
+  #app .a2ui-chip {
+    transition: none;
+  }
 }

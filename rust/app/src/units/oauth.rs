@@ -665,4 +665,26 @@ mod tests {
         }
         Ok(())
     }
+
+    #[test]
+    fn oauth_templates_keep_viewport_landmarks_and_focus_rules() {
+        for (name, html) in [
+            ("login.html", include_str!("../oauth/login.html")),
+            ("authorize.html", include_str!("../oauth/authorize.html")),
+        ] {
+            for needle in [
+                r#"<meta name="viewport" content="width=device-width, initial-scale=1" />"#,
+                "<main>",
+                "</main>",
+                ":focus-visible",
+                "overflow-wrap: anywhere;",
+                "min-height: 44px;",
+            ] {
+                assert!(html.contains(needle), "{name} missing {needle}");
+            }
+        }
+        let consent = include_str!("../oauth/consent.html");
+        assert!(consent.contains("<main>") && consent.contains("</main>"));
+        assert!(consent.contains(r#"aria-hidden="true""#));
+    }
 }
