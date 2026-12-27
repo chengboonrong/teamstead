@@ -66,6 +66,25 @@ Half-day leave covers a single date. A request stays within one calendar year
 and cannot take a balance below zero. There is no automatic carry-forward: HR
 sets each year's entitlement.
 
+## Screenshots
+
+All screenshots below were captured from a local Teamstead instance using
+synthetic data. The people and the company are made up.
+
+### Chat cards (Claude and ChatGPT)
+
+| Leave balance | Manager approvals |
+| --- | --- |
+| ![Employee leave balance card in chat showing 2027 entitlements, used and waiting days, and Request leave and My requests buttons](site/screenshots/chat-balance-card.webp) | ![Manager approval card in chat showing pending requests from Alice Chong and Bob Ismail with teammate overlap counts and Approve and Reject buttons](site/screenshots/chat-approvals-card.webp) |
+
+### HR admin UI (desktop and mobile)
+
+![HR Admin Leave Requests page on desktop showing synthetic 2027 leave requests, statuses, HR Manage actions and navigation bar](site/screenshots/admin-leave-requests.webp)
+
+<p>
+  <img src="site/screenshots/admin-employees-mobile.webp" alt="HR Admin Employees page on a mobile screen showing responsive header, wrapped navigation and stacked Create Employee form" width="320">
+</p>
+
 ## Architecture
 
 ![Teamstead architecture](docs/architecture.png)
