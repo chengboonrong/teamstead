@@ -83,8 +83,10 @@ body { margin: 0; }
 .chat + .chat { margin-top: clamp(48px, 6vw, 80px); }
 .talk { padding: clamp(16px, 3vw, 28px); background: var(--panel); border-radius: 20px; }
 .ts .said { width: fit-content; margin: 0 0 18px auto; padding: 10px 16px; background: #dfe8e3; border-radius: 18px 18px 4px 18px; }
+.shot-link { display: block; border-radius: 12px; text-decoration: none; }
 .shot { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 12px; background: #fff; }
 .talk .shot { border: 0; }
+.shot-link:hover .shot { box-shadow: 0 2px 12px rgb(24 34 30 / 0.14); }
 .ts .talk .note { margin-top: 14px; color: var(--soft); font-size: 0.9375rem; }
 .ts .chat h3 + p { margin-top: 14px; color: var(--soft); }
 .does { padding: 0; list-style: none; }
@@ -104,7 +106,8 @@ body { margin: 0; }
 .jobs p { margin-top: 6px; color: var(--soft); }
 .screens { display: grid; gap: 28px; margin-top: clamp(40px, 5vw, 64px); align-items: start; }
 .screens figure { min-width: 0; }
-.screens .phone .shot { max-width: 280px; border-radius: 20px; }
+.screens .phone .shot-link { max-width: 280px; border-radius: 20px; }
+.screens .phone .shot { border-radius: 20px; }
 .screens figcaption { margin-top: 12px; color: var(--soft); font-size: 0.9375rem; }
 
 .run { color: var(--pale); background: var(--ground); }
@@ -130,7 +133,7 @@ body { margin: 0; }
   .admin, .true { grid-template-columns: 2fr 3fr; gap: 80px; }
   .jobs { grid-template-columns: 1fr 1fr; }
   .screens { grid-template-columns: minmax(0, 1fr) minmax(0, 236px); gap: 32px; }
-  .screens .phone .shot { max-width: none; }
+  .screens .phone .shot-link { max-width: none; }
   .ways { grid-template-columns: 1fr 1fr; gap: 80px; }
 }
 @media (max-width: 44rem) {
@@ -144,6 +147,7 @@ body { margin: 0; }
 }
 @media (prefers-reduced-motion: no-preference) {
   .day, .left i { transition: background-color 0.18s, box-shadow 0.18s; }
+  .shot { transition: box-shadow 0.18s; }
 }
 </style>
 </head>
@@ -194,7 +198,9 @@ body { margin: 0; }
       <div class="chat">
         <div class="talk">
           <p class="said">How much leave do I have left?</p>
-          <img class="shot" src="screenshots/chat-balance-card.webp" width="1040" height="1144" loading="lazy" alt="Teamstead leave balance card in chat showing 2027 entitlements, used and waiting days, and Request leave and My requests buttons">
+          <a class="shot-link" href="screenshots/chat-balance-card.webp" title="Open full-size screenshot">
+            <img class="shot" src="screenshots/chat-balance-card.webp" width="1040" height="1144" loading="lazy" alt="Teamstead leave balance card in chat showing 2027 entitlements, used and waiting days, and Request leave and My requests buttons">
+          </a>
           <p class="note">Balance card rendered by Teamstead, with made-up data.</p>
         </div>
         <div>
@@ -216,7 +222,9 @@ body { margin: 0; }
         </div>
         <div class="talk">
           <p class="said">Any leave waiting for my approval?</p>
-          <img class="shot" src="screenshots/chat-approvals-card.webp" width="1040" height="682" loading="lazy" alt="Teamstead manager approval card in chat showing pending requests from Alice Chong and Bob Ismail with teammate overlap counts and Approve and Reject buttons">
+          <a class="shot-link" href="screenshots/chat-approvals-card.webp" title="Open full-size screenshot">
+            <img class="shot" src="screenshots/chat-approvals-card.webp" width="1040" height="682" loading="lazy" alt="Teamstead manager approval card in chat showing pending requests from Alice Chong and Bob Ismail with teammate overlap counts and Approve and Reject buttons">
+          </a>
           <p class="note">Approval card rendered by Teamstead, with made-up people and dates.</p>
         </div>
       </div>
@@ -256,11 +264,15 @@ body { margin: 0; }
 
       <div class="screens">
         <figure>
-          <img class="shot" src="screenshots/admin-leave-requests.webp" width="2560" height="1520" loading="lazy" alt="Teamstead HR Admin Leave Requests page on desktop showing six synthetic 2027 requests, statuses, HR Manage actions and navigation bar">
+          <a class="shot-link" href="screenshots/admin-leave-requests.webp" title="Open full-size screenshot">
+            <img class="shot" src="screenshots/admin-leave-requests.webp" width="2560" height="1520" loading="lazy" alt="Teamstead HR Admin Leave Requests page on desktop showing six synthetic 2027 requests, statuses, HR Manage actions and navigation bar">
+          </a>
           <figcaption>Leave requests queue on desktop, with requests HR can decide first. Made-up people and company data.</figcaption>
         </figure>
         <figure class="phone">
-          <img class="shot" src="screenshots/admin-employees-mobile.webp" width="780" height="1688" loading="lazy" alt="Teamstead HR Admin Employees page on a mobile screen showing responsive header, wrapped navigation and stacked Create Employee form">
+          <a class="shot-link" href="screenshots/admin-employees-mobile.webp" title="Open full-size screenshot">
+            <img class="shot" src="screenshots/admin-employees-mobile.webp" width="780" height="1688" loading="lazy" alt="Teamstead HR Admin Employees page on a mobile screen showing responsive header, wrapped navigation and stacked Create Employee form">
+          </a>
           <figcaption>Employees page on a phone.</figcaption>
         </figure>
       </div>
