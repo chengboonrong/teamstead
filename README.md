@@ -1,4 +1,4 @@
-<h1>
+<h1 id="teamstead">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="site/logo-dark.svg">
     <img src="site/logo.svg" alt="Teamstead" height="56">
