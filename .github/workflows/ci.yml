@@ -219,7 +219,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        platform: [linux/amd64, linux/arm64]
+        arch: [amd64, arm64]
+    env:
+      ARCH: ${{ matrix.arch }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -228,8 +230,6 @@ jobs:
         if: runner.os == 'Linux'
         run: docker buildx create --driver docker-container --use
       - name: Build and verify the static musl image
-        env:
-          PLATFORM: ${{ matrix.platform }}
         run: |
-          docker buildx build -f rust/Dockerfile --platform "$PLATFORM" \
+          docker buildx build -f rust/Dockerfile --platform "linux/$ARCH" \
             --progress plain --provenance=false --output type=cacheonly .
