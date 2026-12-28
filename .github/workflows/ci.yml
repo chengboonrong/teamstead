@@ -229,7 +229,28 @@ jobs:
       - name: Select a multi-platform builder
         if: runner.os == 'Linux'
         run: docker buildx create --driver docker-container --use
+      # The Cargo target cache of the image build. Pull requests only read it; a push to
+      # main saves it when the key is new, so every branch can read it.
+      - name: Restore the image build cache
+        id: image-cache
+        if: runner.os == 'Linux'
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/buildkit-cache/${{ matrix.arch }}
+          key: buildkit-cargo-${{ matrix.arch }}-${{ hashFiles('rust-toolchain.toml', 'rust/app/Cargo.lock', 'rust/Dockerfile') }}
+      - name: Load the image build cache
+        if: runner.os == 'Linux'
+        run: sh .github/buildkit-cache.sh load "$RUNNER_TEMP/buildkit-cache" "$ARCH"
       - name: Build and verify the static musl image
         run: |
           docker buildx build -f rust/Dockerfile --platform "linux/$ARCH" \
             --progress plain --provenance=false --output type=cacheonly .
+      - name: Copy out the image build cache
+        if: github.event_name == 'push' && steps.image-cache.outcome == 'success' && steps.image-cache.outputs.cache-hit != 'true'
+        run: sh .github/buildkit-cache.sh save "$RUNNER_TEMP/buildkit-cache" "$ARCH"
+      - name: Save the image build cache
+        if: github.event_name == 'push' && steps.image-cache.outcome == 'success' && steps.image-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/buildkit-cache/${{ matrix.arch }}
+          key: buildkit-cargo-${{ matrix.arch }}-${{ hashFiles('rust-toolchain.toml', 'rust/app/Cargo.lock', 'rust/Dockerfile') }}
