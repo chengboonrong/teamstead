@@ -90,7 +90,7 @@ jobs:
           echo "/opt/homebrew/opt/postgresql@17/bin" >> "$GITHUB_PATH"
       - &ubuntu-tools
         name: Install Rust and recording tools
-        if: &linux-rust runner.os == 'Linux' && (github.job == 'rust' || github.event_name == 'workflow_dispatch')
+        if: &linux-rust runner.os == 'Linux' && (github.job != 'test' || github.event_name == 'workflow_dispatch')
         run: |
           rustup toolchain install --no-self-update
           sudo apt-get update
@@ -147,7 +147,8 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Set up Python for the recovery test
+      - &setup-python
+        name: Set up Python for the recovery test
         if: runner.os == 'Linux'
         uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
@@ -177,7 +178,8 @@ jobs:
       - name: Check unmarked and opted-out databases in an isolated project
         working-directory: rust/app
         run: cargo test --locked --features recording-isolation --test recording
-      - name: Start and mark disposable Rust test Postgres
+      - &start-rust-postgres
+        name: Start and mark disposable Rust test Postgres
         run: |
           docker compose up -d --wait postgres
           docker compose exec -T postgres psql -X -v ON_ERROR_STOP=1 -U hr_admin -d hr_leave \
@@ -205,9 +207,11 @@ jobs:
         run: |
           npm ci --prefix rust/conformance --ignore-scripts --no-audit --no-fund
           node rust/conformance/run.mjs
-      - name: Replay server, dev mode, production settings and jobs
-        run: sh rust/replay.sh
-      - name: Stop Postgres
+      # The replay job runs the main suite.
+      - name: Replay dev mode, production settings and jobs
+        run: sh rust/replay.sh replay devmode prodmode jobs
+      - &stop-postgres
+        name: Stop Postgres
         if: always()
         run: docker compose down -v
 
@@ -233,3 +237,43 @@ jobs:
         run: |
           docker buildx build -f rust/Dockerfile --platform "linux/$ARCH" \
             --progress plain --provenance=false --output type=cacheonly .
+
+  # The main replay is the longest Rust check, so it runs in its own job, alongside the
+  # Rust job, which runs the other three replays.
+  replay:
+    runs-on: *runner
+    timeout-minutes: 45
+    env:
+      HR_ALLOW_TEST_TRUNCATE: "1"
+      RECORDING_POSTGRES_PORT: "55439"
+      COMPOSE_PROJECT_NAME: hr-leave-mcp-replay-ci-${{ github.run_id }}-${{ github.run_attempt }}
+      POSTGRES_PORT: "55439"
+      ADMIN_DATABASE_URL: postgresql://hr_admin:hr_admin_dev_password@127.0.0.1:55439/hr_leave
+      DATABASE_URL: postgresql://hr_app:hr_app_dev_password@127.0.0.1:55439/hr_leave
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - *setup-python
+      - *mac-path
+      - *ubuntu-tools
+      # Restore only: the Rust job saves this cache, and it holds more of the build.
+      - name: Restore the Rust job's Cargo cache
+        if: *linux-rust
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cargo/registry/cache
+            ~/.cargo/registry/index
+            rust/app/target
+          key: cargo-${{ runner.os }}-${{ runner.arch }}-rust-${{ hashFiles('rust-toolchain.toml', 'rust/app/Cargo.lock') }}
+      - *replay-cache
+      - *install-replay
+      - name: Build the standalone binary
+        run: cargo build --locked --manifest-path rust/app/Cargo.toml
+      - *start-rust-postgres
+      - name: Migrate the test database
+        run: rust/app/target/debug/teamstead migrate
+      - name: Replay the server
+        run: sh rust/replay.sh replay main
+      - *stop-postgres
