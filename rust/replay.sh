@@ -34,8 +34,20 @@ case "$1" in
 esac
 PYTHON_JOBS
     ;;
-  *) echo "usage: sh rust/replay.sh [replay|drift]" >&2; exit 2 ;;
+  *) echo "usage: sh rust/replay.sh [replay|drift] [main|devmode|prodmode|jobs]..." >&2; exit 2 ;;
 esac
+# Suite names after the mode run only those suites, so CI can run them in parallel jobs.
+[ $# -eq 0 ] || shift
+suites=${*:-main devmode prodmode jobs}
+for suite in $suites; do
+  case "$suite" in
+    main|devmode|prodmode|jobs) ;;
+    *) echo "usage: sh rust/replay.sh [replay|drift] [main|devmode|prodmode|jobs]..." >&2; exit 2 ;;
+  esac
+done
+selected() {
+  case " $suites " in *" $1 "*) ;; *) return 1 ;; esac
+}
 
 run_suite() {
   if [ "$check" = replay ]; then
@@ -48,9 +60,17 @@ run_suite() {
   fi
 }
 
-run_suite . --build "sh rust/recording/env.sh '$bin'"
-run_suite rust/devmode \
-  --build "sh ../recording/env.sh env GOOGLE_CLIENT_ID= STORAGE_LOCAL_DIR=storage '$bin'"
-run_suite rust/prodmode \
-  --build "sh ../recording/env.sh env SESSION_COOKIE_SECURE=true APP_BASE_URL=https://hr.example.test/portal// DEV_LOGIN_ENABLED=false STORAGE_LOCAL_DIR=storage '$bin'"
-run_suite "$jobs" --build "sh env.sh '$bin'"
+if selected main; then
+  run_suite . --build "sh rust/recording/env.sh '$bin'"
+fi
+if selected devmode; then
+  run_suite rust/devmode \
+    --build "sh ../recording/env.sh env GOOGLE_CLIENT_ID= STORAGE_LOCAL_DIR=storage '$bin'"
+fi
+if selected prodmode; then
+  run_suite rust/prodmode \
+    --build "sh ../recording/env.sh env SESSION_COOKIE_SECURE=true APP_BASE_URL=https://hr.example.test/portal// DEV_LOGIN_ENABLED=false STORAGE_LOCAL_DIR=storage '$bin'"
+fi
+if selected jobs; then
+  run_suite "$jobs" --build "sh env.sh '$bin'"
+fi
