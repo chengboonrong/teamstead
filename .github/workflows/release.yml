@@ -1,13 +1,14 @@
 name: Release
 
 # A version tag on main publishes the scratch image from rust/Dockerfile to GHCR and a
-# GitHub release with the static musl binaries. Pull requests that change this file or deploy/,
-# and manual runs, build, package and check the same files without publishing anything.
+# GitHub release with the static musl binaries. Pull requests that change this file, its cache
+# script or deploy/, and manual runs, build, package and check the same files without
+# publishing anything.
 on:
   push:
     tags: ["v[0-9]+.[0-9]+.[0-9]+*"]
   pull_request:
-    paths: [.github/workflows/release.yml, "deploy/**"]
+    paths: [.github/workflows/release.yml, .github/buildkit-cache.sh, "deploy/**"]
   workflow_dispatch:
 
 permissions:
@@ -56,6 +57,23 @@ jobs:
           echo "REVISION=$revision" >> "$GITHUB_ENV"
       - name: Select a multi-platform builder
         run: docker buildx create --driver docker-container --use
+      # Checks only: CI on main saves these Cargo target caches. A tag's release compiles
+      # everything from source, without them.
+      - name: Restore the amd64 build cache
+        if: env.PUBLISH != 'true'
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/buildkit-cache/amd64
+          key: buildkit-cargo-amd64-${{ hashFiles('rust-toolchain.toml', 'rust/app/Cargo.lock', 'rust/Dockerfile') }}
+      - name: Restore the arm64 build cache
+        if: env.PUBLISH != 'true'
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/buildkit-cache/arm64
+          key: buildkit-cargo-arm64-${{ hashFiles('rust-toolchain.toml', 'rust/app/Cargo.lock', 'rust/Dockerfile') }}
+      - name: Load the build caches
+        if: env.PUBLISH != 'true'
+        run: sh .github/buildkit-cache.sh load "$RUNNER_TEMP/buildkit-cache" amd64 arm64
       - name: Build the static binaries
         run: |
           docker buildx build -f rust/Dockerfile --platform linux/amd64,linux/arm64 \
