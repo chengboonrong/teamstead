@@ -250,10 +250,10 @@ jobs:
           docker buildx build -f rust/Dockerfile --platform "linux/$ARCH" \
             --progress plain --provenance=false --output type=cacheonly .
       - name: Copy out the image build cache
-        if: (github.event_name == 'push' || github.head_ref == 'chengboonrong/ci-win-measure-all') && steps.image-cache.outcome == 'success' && steps.image-cache.outputs.cache-hit != 'true'
+        if: github.event_name == 'push' && steps.image-cache.outcome == 'success' && steps.image-cache.outputs.cache-hit != 'true'
         run: sh .github/buildkit-cache.sh save "$RUNNER_TEMP/buildkit-cache" "$ARCH"
       - name: Save the image build cache
-        if: (github.event_name == 'push' || github.head_ref == 'chengboonrong/ci-win-measure-all') && steps.image-cache.outcome == 'success' && steps.image-cache.outputs.cache-hit != 'true'
+        if: github.event_name == 'push' && steps.image-cache.outcome == 'success' && steps.image-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ${{ runner.temp }}/buildkit-cache/${{ matrix.arch }}
