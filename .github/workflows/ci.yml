@@ -210,10 +210,26 @@ jobs:
       - name: Stop Postgres
         if: always()
         run: docker compose down -v
+
+  # The release builds are the slowest check, so each platform builds in its own job,
+  # alongside the other jobs instead of after them.
+  images:
+    runs-on: *runner
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        platform: [linux/amd64, linux/arm64]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - name: Select a multi-platform builder
         if: runner.os == 'Linux'
         run: docker buildx create --driver docker-container --use
-      - name: Build and verify both static musl images
+      - name: Build and verify the static musl image
+        env:
+          PLATFORM: ${{ matrix.platform }}
         run: |
-          docker buildx build -f rust/Dockerfile --platform linux/arm64,linux/amd64 \
+          docker buildx build -f rust/Dockerfile --platform "$PLATFORM" \
             --progress plain --provenance=false --output type=cacheonly .
