@@ -159,8 +159,12 @@
     }
     if (url.protocol !== 'https:' || url.port || url.username || url.password ||
         url.search || url.hash || !/^\/(mcp\/employee\/?)?$/.test(url.pathname)) return '';
-    const labels = url.hostname.split('.');
-    if (labels.length < 2 || /^(localhost|local|internal|lan|arpa|test|example|invalid|onion|alt|\d+)$/.test(labels.at(-1)) ||
+    // Reserved, private-use and example names (RFC 2606, RFC 6761, ICANN) never reach the apps.
+    const name = url.hostname;
+    const labels = name.split('.');
+    if (name.length > 253 || labels.length < 2 ||
+        /^(localhost|local|internal|lan|home|corp|mail|arpa|test|example|invalid|onion|alt|\d+)$/.test(labels.at(-1)) ||
+        /(^|\.)example\.(com|net|org)$/.test(name) ||
         labels.some(part => !/^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$/.test(part))) return '';
     return url.origin;
   }
@@ -209,9 +213,10 @@
       }
     };
   }
+  const focusTab = () => tabs.find(tab => tab.tabIndex === 0).focus();
   function open() {
     guide.showModal();
-    tabs.find(tab => tab.tabIndex === 0).focus();
+    focusTab();
   }
   trigger.href = '#connect';
   trigger.setAttribute('aria-haspopup', 'dialog');
@@ -236,11 +241,19 @@
     if (guide.open) return;
     showSetup(false);
     trigger.focus({ preventScroll: true });
+    // Drop the fragment so following #connect again opens the guide, without a new history entry.
+    if (location.hash === '#connect') history.replaceState(history.state, '', location.pathname + location.search);
   };
   select(tabs[0]);
   window.addEventListener('hashchange', () => {
     if (location.hash === '#connect') open();
     else guide.close();
   });
-  if (location.hash === '#connect') open();
+  if (location.hash === '#connect') {
+    open();
+    // Chrome moves focus to the fragment target when loading ends. Put it back.
+    addEventListener('load', () => setTimeout(() => {
+      if (guide.open && !guide.contains(document.activeElement)) focusTab();
+    }), { once: true });
+  }
 })();
