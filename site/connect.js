@@ -160,7 +160,7 @@
     if (url.protocol !== 'https:' || url.port || url.username || url.password ||
         url.search || url.hash || !/^\/(mcp\/employee\/?)?$/.test(url.pathname)) return '';
     const labels = url.hostname.split('.');
-    if (labels.length < 2 || /^(localhost|local|\d+)$/.test(labels.at(-1)) ||
+    if (labels.length < 2 || /^(localhost|local|internal|lan|arpa|test|example|invalid|onion|alt|\d+)$/.test(labels.at(-1)) ||
         labels.some(part => !/^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$/.test(part))) return '';
     return url.origin;
   }
@@ -228,7 +228,10 @@
     open();
   };
   guide.querySelector('.close').onclick = () => guide.close();
-  guide.onclick = event => { if (event.target === guide) guide.close(); };
+  // A drag that ends outside the box also clicks the dialog itself; close only when it began there too.
+  let pressedBackdrop = false;
+  guide.onpointerdown = event => { pressedBackdrop = event.target === guide; };
+  guide.onclick = event => { if (pressedBackdrop && event.target === guide) guide.close(); };
   guide.onclose = () => {
     if (guide.open) return;
     showSetup(false);
