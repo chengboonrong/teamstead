@@ -151,6 +151,8 @@
   const note = guide.querySelector('#host-note');
   const endpoint = guide.querySelector('.endpoint');
   function serverOrigin(value) {
+    // //host would borrow the page's scheme, and the parser drops an empty ? or #.
+    if (value.startsWith('/') || /[?#]/.test(value)) return '';
     let url;
     try {
       url = new URL(value.includes('://') ? value : 'https://' + value);
@@ -163,7 +165,8 @@
     const name = url.hostname;
     const labels = name.split('.');
     if (name.length > 253 || labels.length < 2 ||
-        /^(localhost|local|internal|lan|home|corp|mail|arpa|test|example|invalid|onion|alt|\d+)$/.test(labels.at(-1)) ||
+        !/^([a-z]{2,63}|xn--[a-z0-9-]{1,59})$/.test(labels.at(-1)) ||
+        /^(localhost|localdomain|local|internal|intranet|private|lan|home|corp|mail|arpa|test|example|invalid|onion|alt)$/.test(labels.at(-1)) ||
         /(^|\.)example\.(com|net|org)$/.test(name) ||
         labels.some(part => !/^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$/.test(part))) return '';
     return url.origin;

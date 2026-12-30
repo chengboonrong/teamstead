@@ -2,13 +2,15 @@
 // no packages. Chrome comes from $CHROME, PATH or the usual macOS location.
 // Run: node tests/connect-page.mjs
 import { spawn, spawnSync } from 'node:child_process';
+import { once } from 'node:events';
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
 import { extname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
 
-const site = new URL('../site/', import.meta.url).pathname;
+const site = fileURLToPath(new URL('../site/', import.meta.url));
 const types = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml' };
 const server = createServer((request, response) => {
   const path = new URL(request.url, 'http://x').pathname.replace(/\/$/, '/index.html');
@@ -30,6 +32,12 @@ assert.ok(chrome, 'Chrome not found; set CHROME');
 const profile = mkdtempSync(join(tmpdir(), 'connect-page-'));
 const browser = spawn(chrome, ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${profile}`,
   '--no-first-run', '--no-default-browser-check', 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] });
+// Never hang or leave Chrome behind, whatever fails first.
+process.on('exit', () => browser.kill('SIGKILL'));
+setTimeout(() => {
+  console.log('not ok - timed out');
+  process.exit(1);
+}, 90_000).unref();
 const endpoint = await new Promise((resolve, reject) => {
   let text = '';
   browser.stderr.on('data', chunk => {
@@ -45,6 +53,12 @@ await new Promise(resolve => socket.addEventListener('open', resolve, { once: tr
 let next = 0;
 const pending = new Map();
 const waiting = [];
+let finished = false;
+socket.addEventListener('close', () => {
+  if (finished) return;
+  console.log('not ok - Chrome closed the DevTools connection');
+  process.exit(1);
+});
 socket.addEventListener('message', ({ data }) => {
   const message = JSON.parse(data);
   if (message.id) {
@@ -158,6 +172,19 @@ try {
     'http://hr.acme.com': '',
     'hr.acme.com:8443': '',
     [`${label}.${label}.${label}.${label}.com`]: '',
+    [`${'a.'.repeat(130)}com`]: '',
+    'hr.acme.xn--p1ai': 'https://hr.acme.xn--p1ai/mcp/employee',
+    'hr.localdomain': '',
+    'localhost.localdomain': '',
+    'hr.intranet': '',
+    'hr.private': '',
+    'a.b': '',
+    'foo.1a': '',
+    'foo.a1': '',
+    '//hr.acme.com': '',
+    '///hr.acme.com': '',
+    'https://hr.acme.com/?': '',
+    'https://hr.acme.com/#': '',
   };
   await check('the address field builds a URL only for usable public hosts', async () => {
     await load('');
@@ -174,11 +201,12 @@ try {
     }
   });
 } finally {
-  socket.close();
+  finished = true;
+  const exited = once(browser, 'exit');
   browser.kill();
+  await exited;
   server.close();
-  await sleep(200);
-  rmSync(profile, { recursive: true, force: true });
+  rmSync(profile, { recursive: true, force: true, maxRetries: 3 });
 }
 if (failures.length) {
   console.log(`${failures.length} failed`);
