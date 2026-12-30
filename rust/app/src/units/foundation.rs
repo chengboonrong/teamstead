@@ -113,33 +113,36 @@ pub async fn index(State(state): State<IndexState>, request: Request) -> Respons
     }
 }
 
-/// Stricter than `browser::wants_html`, which matches the Python reference elsewhere: every
-/// Accept field, the exact `text/html` range, quoted parameters, and q=0 as a refusal
-/// (RFC 9110 sections 5.2 and 12.5.1). A malformed weight is a refusal too. Wildcards keep
-/// the plain endpoint list.
+/// One rule, stricter than `browser::wants_html` (which matches the Python reference): show the
+/// guide when at least one range in any Accept field is exactly `text/html` with a weight above
+/// zero. No q means weight 1. Other parameters such as charset are ignored. A range whose q is
+/// bare, empty, repeated or not a valid qvalue is ignored, and wildcards never count. Commas and
+/// semicolons inside quotes do not split, and only space and tab are trimmed.
 fn accepts_html(headers: &HeaderMap) -> bool {
-    let mut accepted = false;
-    for value in headers.get_all(header::ACCEPT) {
+    headers.get_all(header::ACCEPT).iter().any(|value| {
         let value = String::from_utf8_lossy(value.as_bytes());
-        for range in split_unquoted(&value, ',') {
+        split_unquoted(&value, ',').into_iter().any(|range| {
             let mut parts = split_unquoted(range, ';').into_iter();
-            if !parts
+            let html = parts
                 .next()
-                .is_some_and(|media| media.trim().eq_ignore_ascii_case("text/html"))
-            {
-                continue;
+                .is_some_and(|media| trim(media).eq_ignore_ascii_case("text/html"));
+            let weights: Vec<&str> = parts
+                .filter_map(|part| {
+                    let (name, q) = part.split_once('=').unwrap_or((part, ""));
+                    trim(name).eq_ignore_ascii_case("q").then(|| trim(q))
+                })
+                .collect();
+            html && match weights[..] {
+                [] => true,
+                [q] => positive_qvalue(q),
+                _ => false,
             }
-            let weight = parts
-                .filter_map(|part| part.split_once('='))
-                .find(|(name, _)| name.trim().eq_ignore_ascii_case("q"))
-                .is_none_or(|(_, q)| positive_qvalue(q.trim()));
-            if !weight {
-                return false;
-            }
-            accepted = true;
-        }
-    }
-    accepted
+        })
+    })
+}
+
+fn trim(text: &str) -> &str {
+    text.trim_matches([' ', '\t'])
 }
 
 /// RFC 9110 section 12.4.2: `0` or `1` with up to three decimals.
@@ -307,8 +310,18 @@ mod tests {
             (&["text/html;q=0.001"], true),
             (&["text/html;q=1.000"], true),
             (&["text/html;q=1."], true),
-            (&["text/html", "text/html;q=0"], false),
-            (&["text/html", "text/html;q=0;x=\"é\""], false),
+            (&["text/html", "text/html;q=0"], true),
+            (&["text/html;q=0;x=\"é\"", "text/html;x=\"é\""], true),
+            (&["text/html; q"], false),
+            (&["text/html;q="], false),
+            (&["text/html;q=0.5;Q=0"], false),
+            (&["text/html;q=1;q=abc"], false),
+            (&["text/html;q=1 "], false),
+            (&[" text/html"], false),
+            (&["text/html;charset=utf-8;q=1, text/html;q=0"], true),
+            (&["text/html;charset=iso-8859-1;q=0, text/html;q=1"], true),
+            (&["text/html;q=0", r#"text/html;charset="utf-8""#], true),
+            (&["\ttext/html\t;\tq=0.5"], true),
             (&["text/html"], true),
             (&["TEXT/HTML;q=0.5"], true),
             (&["application/json", "text/html"], true),
