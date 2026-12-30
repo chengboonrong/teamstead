@@ -43,6 +43,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
             let pool = db::server_pool(&settings.database_url)?;
             let routes: axum::Router = foundation::router(foundation::IndexState {
                 pool: pool.clone(),
+                mcp_url: settings.mcp_resource_url(),
                 session_cookie_name: settings.session_cookie_name,
             })
             .route_layer(axum::middleware::from_fn_with_state(pool, audit::observe));

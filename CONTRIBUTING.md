@@ -63,6 +63,7 @@ rust/app/target/debug/teamstead migrate
 sh rust/test-db.sh
 npm ci --prefix rust/conformance --ignore-scripts
 node rust/conformance/run.mjs
+node tests/connect-page.mjs
 sh rust/replay.sh
 sh rust/replay.sh drift
 docker compose down -v
@@ -77,6 +78,8 @@ docker compose down -v
   [expected-failures.yml](rust/conformance/expected-failures.yml) lists the
   checks that Teamstead is expected to fail, with the reasons. To see why a
   scenario fails, add `--scenario <name>`.
+- `tests/connect-page.mjs` checks the connect guide (`site/connect.js`) in
+  headless Chrome. Set `CHROME` if Chrome is not on `PATH`.
 - `rust/replay.sh` runs all four replays: main (`rust/app-cases`), dev mode
   (`rust/devmode`), production settings (`rust/prodmode`) and jobs
   (`rust/jobs`). Every case must pass.

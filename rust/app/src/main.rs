@@ -168,6 +168,7 @@ async fn prepare_server(
         .merge(foundation::router(foundation::IndexState {
             pool: pool.clone(),
             session_cookie_name: settings.session_cookie_name.clone(),
+            mcp_url: settings.mcp_resource_url(),
         }))
         .merge(units::browser::router(units::browser::BrowserState {
             pool: pool.clone(),

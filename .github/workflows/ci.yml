@@ -59,6 +59,9 @@ jobs:
           npm ci --ignore-scripts --no-audit --no-fund
           npm run build
           git diff --exit-code -- ../src/mcp/card.html ../../../LICENSES/card.txt
+      # Chrome comes with the runner too.
+      - name: Check the connect guide in headless Chrome
+        run: node tests/connect-page.mjs
       # The recovery drill must use production's Postgres.
       - name: Check production image pins
         run: |
