@@ -4,7 +4,7 @@ use crate::pycompat::web::html_escape as escape;
 use axum::{
     Router,
     extract::{Request, State},
-    http::{StatusCode, header},
+    http::{HeaderMap, StatusCode, header},
     response::{Html, IntoResponse, Response},
     routing::get,
 };
@@ -92,8 +92,7 @@ async fn logo() -> Response {
 
 pub async fn index(State(state): State<IndexState>, request: Request) -> Response {
     // Browsers get the interactive guide. Keep the endpoint list alone for API clients.
-    let guide =
-        page::wants_html(request.headers().get(header::ACCEPT)).then_some(state.mcp_url.as_str());
+    let guide = accepts_html(request.headers()).then_some(state.mcp_url.as_str());
     let Some(token) = session_cookie(request.headers(), &state.session_cookie_name) else {
         // Anyone on the internet can open this page, so it leaves no audit row (ADR-159).
         return start_page(None, guide);
@@ -104,6 +103,52 @@ pub async fn index(State(state): State<IndexState>, request: Request) -> Respons
         Ok(actor) => start_page(actor, guide),
         Err(_) => (StatusCode::INTERNAL_SERVER_ERROR, "Internal Server Error").into_response(),
     }
+}
+
+/// Stricter than `browser::wants_html`, which matches the Python reference elsewhere: every
+/// Accept field, the exact `text/html` range, quoted parameters, and q=0 as a refusal
+/// (RFC 9110 sections 5.2 and 12.5.1). Wildcards keep the plain endpoint list.
+fn accepts_html(headers: &HeaderMap) -> bool {
+    let mut accepted = false;
+    for value in headers.get_all(header::ACCEPT) {
+        let Ok(value) = value.to_str() else { continue };
+        for range in split_unquoted(value, ',') {
+            let mut parts = split_unquoted(range, ';').into_iter();
+            if !parts
+                .next()
+                .is_some_and(|media| media.trim().eq_ignore_ascii_case("text/html"))
+            {
+                continue;
+            }
+            let weight = parts
+                .filter_map(|part| part.split_once('='))
+                .find(|(name, _)| name.trim().eq_ignore_ascii_case("q"))
+                .map_or(Some(1.0), |(_, q)| q.trim().parse::<f32>().ok());
+            match weight {
+                Some(q) if q > 0.0 => accepted = true,
+                _ => return false,
+            }
+        }
+    }
+    accepted
+}
+
+fn split_unquoted(text: &str, separator: char) -> Vec<&str> {
+    let (mut parts, mut start, mut quoted, mut escaped) = (Vec::new(), 0, false, false);
+    for (i, c) in text.char_indices() {
+        if escaped {
+            escaped = false;
+        } else if quoted && c == '\\' {
+            escaped = true;
+        } else if c == '"' {
+            quoted = !quoted;
+        } else if c == separator && !quoted {
+            parts.push(&text[start..i]);
+            start = i + 1;
+        }
+    }
+    parts.push(&text[start..]);
+    parts
 }
 
 fn start_page(actor: Option<Actor>, mcp_url: Option<&str>) -> Response {
@@ -196,6 +241,58 @@ mod tests {
         assert!(html.contains(r#"src="/connect.js""#));
         assert!(html.contains(r#"href="/connect.css""#));
         assert!(!html.contains("other.example.test"));
+        Ok(())
+    }
+
+    #[tokio::test]
+    async fn only_an_acceptable_text_html_range_adds_the_guide()
+    -> Result<(), Box<dyn std::error::Error>> {
+        let cases: &[(&[&str], bool)] = &[
+            (&[], false),
+            (&["*/*"], false),
+            (&["text/*"], false),
+            (&["application/json"], false),
+            (&["text/html;q=0"], false),
+            (&["text/html; Q = 0.0"], false),
+            (&["application/json, text/html;q=0.000, */*;q=1"], false),
+            (&["text/htmlx"], false),
+            (&["x-text/html+y"], false),
+            (&[r#"application/json;note="text/html""#], false),
+            (&[r#"application/json;note="a, text/html, b""#], false),
+            (&[r#"application/json;note="a\", text/html, b""#], false),
+            (&["text/html;q=abc"], false),
+            (&["text/html", "text/html;q=0"], false),
+            (&["text/html"], true),
+            (&["TEXT/HTML;q=0.5"], true),
+            (&["application/json", "text/html"], true),
+            (&[r#"text/html;level="1;q=0", */*;q=0.8"#], true),
+            (
+                &["text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8"],
+                true,
+            ),
+        ];
+        let plain = include_bytes!("../../../app-cases/http/0001-index.body");
+        for (accept, guide) in cases {
+            let state = IndexState {
+                pool: PgPool::connect_lazy("postgresql://localhost/test")?,
+                session_cookie_name: "hr_session".into(),
+                mcp_url: "https://hr.example.test/mcp/employee".into(),
+            };
+            let mut request = axum::http::Request::builder();
+            for field in *accept {
+                request = request.header(header::ACCEPT, *field);
+            }
+            let response = index(State(state), request.body(axum::body::Body::empty())?).await;
+            let body = to_bytes(response.into_body(), 4096).await?;
+            if *guide {
+                assert!(
+                    body.windows(12).any(|w| w == b"id=\"connect\""),
+                    "{accept:?}"
+                );
+            } else {
+                assert_eq!(body.as_ref(), plain, "{accept:?}");
+            }
+        }
         Ok(())
     }
 

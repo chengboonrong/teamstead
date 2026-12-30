@@ -8,17 +8,6 @@ pub const STYLE: &str = include_str!("page.css");
 pub const LOGO_PATH: &str = "/logo";
 const LOGO_LIMIT: usize = 512 * 1024;
 
-/// browser_routes.py:49 `"text/html" in accept.lower()`. Python lowers the
-/// latin-1 decoded header; no non-ASCII latin-1 letter lowers to ASCII.
-pub fn wants_html(accept: Option<&axum::http::HeaderValue>) -> bool {
-    accept.is_some_and(|v| {
-        v.as_bytes()
-            .to_ascii_lowercase()
-            .windows(9)
-            .any(|w| w == b"text/html")
-    })
-}
-
 /// Pages and emails share the name and accent. Only pages use the logo.
 pub struct Brand {
     /// Plain text.
