@@ -88,8 +88,10 @@ pending decisions, so start again if a decision fails.
 
 ### Connect AI clients
 
-Each user adds `https://<host>/mcp/employee` to their client as a remote MCP
-server. Register every client in `OAUTH_CLIENTS` before users connect it.
+Open `https://<host>/#connect` and choose **Set up a custom MCP server** to
+copy the server URL, `https://<host>/mcp/employee`. Register every client in
+`OAUTH_CLIENTS` before users connect it. Once your workspace has the approved
+connector, share `https://<host>/#connect` with employees so they can sign in.
 
 A client with a client ID metadata document uses the document's URL as its
 client ID. Register that URL with every `redirect_uris` entry the document
