@@ -30,100 +30,130 @@ const chrome = [process.env.CHROME, 'google-chrome', 'chromium', 'chromium-brows
   .find(name => name && !spawnSync(name, ['--version']).error);
 assert.ok(chrome, 'Chrome not found; set CHROME');
 const profile = mkdtempSync(join(tmpdir(), 'connect-page-'));
-const browser = spawn(chrome, ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${profile}`,
-  '--no-first-run', '--no-default-browser-check', 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] });
-// Never hang or leave Chrome behind, whatever fails first.
+const browser = spawn(chrome, [
+  '--headless=new', '--remote-debugging-port=0', `--user-data-dir=${profile}`,
+  '--no-first-run', '--no-default-browser-check',
+  // Stay on loopback: no background services, and every other host fails to resolve or connect.
+  '--disable-background-networking', '--disable-component-update', '--disable-sync',
+  '--disable-default-apps', '--disable-extensions', '--disable-domain-reliability',
+  '--disable-client-side-phishing-detection', '--disable-breakpad', '--no-pings',
+  '--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1', '--proxy-server=http://127.0.0.1:9',
+  'about:blank',
+], { stdio: ['ignore', 'ignore', 'pipe'] });
+
+// Every way out (the end, a failure, a timeout, Ctrl-C, a cancelled CI job) comes through here.
+// It stops Chrome, then the server, and removes the profile, within a few seconds.
+let finished = false;
+let stopping;
+const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
+function stop(code) {
+  finished = true;
+  stopping ??= (async () => {
+    if (browser.exitCode === null && browser.signalCode === null) {
+      const exited = once(browser, 'exit');
+      browser.kill();
+      const force = setTimeout(() => browser.kill('SIGKILL'), 3_000);
+      await Promise.race([exited, sleep(6_000)]);
+      clearTimeout(force);
+    }
+    server.closeAllConnections();
+    server.close();
+    rmSync(profile, { recursive: true, force: true, maxRetries: 5 });
+  })();
+  return code === undefined ? stopping : stopping.finally(() => process.exit(code));
+}
+process.once('SIGINT', () => stop(130));
+process.once('SIGTERM', () => stop(143));
 process.on('exit', () => browser.kill('SIGKILL'));
 setTimeout(() => {
   console.log('not ok - timed out');
-  process.exit(1);
+  stop(1);
 }, 90_000).unref();
-const endpoint = await new Promise((resolve, reject) => {
-  let text = '';
-  browser.stderr.on('data', chunk => {
-    text += chunk;
-    const match = text.match(/DevTools listening on (ws:\/\/\S+)/);
-    if (match) resolve(match[1]);
-  });
-  browser.on('exit', () => reject(new Error(`Chrome exited: ${text}`)));
-});
 
-const socket = new WebSocket(endpoint);
-await new Promise(resolve => socket.addEventListener('open', resolve, { once: true }));
-let next = 0;
-const pending = new Map();
-const waiting = [];
-let finished = false;
-socket.addEventListener('close', () => {
-  if (finished) return;
-  console.log('not ok - Chrome closed the DevTools connection');
-  process.exit(1);
-});
-socket.addEventListener('message', ({ data }) => {
-  const message = JSON.parse(data);
-  if (message.id) {
-    const { resolve, reject } = pending.get(message.id);
-    pending.delete(message.id);
-    message.error ? reject(new Error(message.error.message)) : resolve(message.result);
-  } else {
-    for (const wait of waiting.filter(w => w.method === message.method)) {
-      waiting.splice(waiting.indexOf(wait), 1);
-      wait.resolve(message.params);
+async function main() {
+  const endpoint = await new Promise((resolve, reject) => {
+    let text = '';
+    browser.stderr.on('data', chunk => {
+      text += chunk;
+      const match = text.match(/DevTools listening on (ws:\/\/\S+)/);
+      if (match) resolve(match[1]);
+    });
+    browser.on('exit', () => reject(new Error(`Chrome exited: ${text}`)));
+  });
+
+  const socket = new WebSocket(endpoint);
+  await new Promise(resolve => socket.addEventListener('open', resolve, { once: true }));
+  let next = 0;
+  const pending = new Map();
+  const waiting = [];
+  socket.addEventListener('close', () => {
+    if (finished) return;
+    console.log('not ok - Chrome closed the DevTools connection');
+    stop(1);
+  });
+  socket.addEventListener('message', ({ data }) => {
+    const message = JSON.parse(data);
+    if (message.id) {
+      const { resolve, reject } = pending.get(message.id);
+      pending.delete(message.id);
+      message.error ? reject(new Error(message.error.message)) : resolve(message.result);
+    } else {
+      for (const wait of waiting.filter(w => w.method === message.method)) {
+        waiting.splice(waiting.indexOf(wait), 1);
+        wait.resolve(message.params);
+      }
+    }
+  });
+  const call = (method, params = {}, sessionId) => new Promise((resolve, reject) => {
+    pending.set(++next, { resolve, reject });
+    socket.send(JSON.stringify({ id: next, method, params, sessionId }));
+  });
+  const event = method => new Promise(resolve => waiting.push({ method, resolve }));
+
+  const { targetId } = await call('Target.createTarget', { url: 'about:blank' });
+  const { sessionId } = await call('Target.attachToTarget', { targetId, flatten: true });
+  const page = (method, params) => call(method, params, sessionId);
+  await page('Page.enable');
+  await page('Emulation.setFocusEmulationEnabled', { enabled: true });
+  async function run(expression) {
+    const { result, exceptionDetails } = await page('Runtime.evaluate',
+      { expression, awaitPromise: true, returnByValue: true });
+    if (exceptionDetails) throw new Error(exceptionDetails.exception?.description ?? expression);
+    return result.value;
+  }
+  let loads = 0;
+  async function load(path) {
+    const loaded = event('Page.loadEventFired');
+    // A new query each time makes every load a new document, even with the same fragment.
+    await page('Page.navigate', { url: `${origin}/?load=${++loads}${path}` });
+    await loaded;
+    await sleep(500); // Let Chrome finish the fragment navigation.
+  }
+  async function key(key, code = key, keyCode = 0) {
+    for (const type of ['keyDown', 'keyUp']) {
+      await page('Input.dispatchKeyEvent', { type, key, code, windowsVirtualKeyCode: keyCode });
+    }
+    await sleep(100);
+  }
+  const state = () => run(`({
+    open: document.getElementById('connect-guide').open,
+    focus: document.activeElement.id,
+    selected: document.querySelector('#connect-guide [aria-selected=true]').id,
+    hash: location.hash,
+    history: history.length,
+  })`);
+
+  const failures = [];
+  async function check(name, test) {
+    try {
+      await test();
+      console.log(`ok - ${name}`);
+    } catch (error) {
+      failures.push(name);
+      console.log(`not ok - ${name}\n  ${error.message.replaceAll('\n', '\n  ')}`);
     }
   }
-});
-const call = (method, params = {}, sessionId) => new Promise((resolve, reject) => {
-  pending.set(++next, { resolve, reject });
-  socket.send(JSON.stringify({ id: next, method, params, sessionId }));
-});
-const event = method => new Promise(resolve => waiting.push({ method, resolve }));
 
-const { targetId } = await call('Target.createTarget', { url: 'about:blank' });
-const { sessionId } = await call('Target.attachToTarget', { targetId, flatten: true });
-const page = (method, params) => call(method, params, sessionId);
-await page('Page.enable');
-await page('Emulation.setFocusEmulationEnabled', { enabled: true });
-const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
-async function run(expression) {
-  const { result, exceptionDetails } = await page('Runtime.evaluate',
-    { expression, awaitPromise: true, returnByValue: true });
-  if (exceptionDetails) throw new Error(exceptionDetails.exception?.description ?? expression);
-  return result.value;
-}
-let loads = 0;
-async function load(path) {
-  const loaded = event('Page.loadEventFired');
-  // A new query each time makes every load a new document, even with the same fragment.
-  await page('Page.navigate', { url: `${origin}/?load=${++loads}${path}` });
-  await loaded;
-  await sleep(500); // Let Chrome finish the fragment navigation.
-}
-async function key(key, code = key, keyCode = 0) {
-  for (const type of ['keyDown', 'keyUp']) {
-    await page('Input.dispatchKeyEvent', { type, key, code, windowsVirtualKeyCode: keyCode });
-  }
-  await sleep(100);
-}
-const state = () => run(`({
-  open: document.getElementById('connect-guide').open,
-  focus: document.activeElement.id,
-  selected: document.querySelector('#connect-guide [aria-selected=true]').id,
-  hash: location.hash,
-  history: history.length,
-})`);
-
-const failures = [];
-async function check(name, test) {
-  try {
-    await test();
-    console.log(`ok - ${name}`);
-  } catch (error) {
-    failures.push(name);
-    console.log(`not ok - ${name}\n  ${error.message.replaceAll('\n', '\n  ')}`);
-  }
-}
-
-try {
   await check('a cold #connect link keeps focus on the selected tab', async () => {
     await load('#connect');
     assert.deepEqual((({ open, focus }) => ({ open, focus }))(await state()), { open: true, focus: 'chatgpt' });
@@ -200,15 +230,16 @@ try {
       assert.deepEqual(shown, [url, String(!url)], input);
     }
   });
+  return failures.length;
+}
+
+let failed = 1;
+try {
+  failed = await main();
+} catch (error) {
+  console.log(`not ok - ${error.message}`);
 } finally {
-  finished = true;
-  const exited = once(browser, 'exit');
-  browser.kill();
-  await exited;
-  server.close();
-  rmSync(profile, { recursive: true, force: true, maxRetries: 3 });
+  await stop();
 }
-if (failures.length) {
-  console.log(`${failures.length} failed`);
-  process.exit(1);
-}
+if (failed) console.log(`${failed} failed`);
+process.exit(failed ? 1 : 0);
