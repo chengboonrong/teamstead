@@ -150,7 +150,7 @@ html:has(#connect-guide[open]) { overflow: hidden; }
 #connect-guide .guide-bottom a svg:last-child { width: 16px; height: 16px; }
 /* At large text sizes, make room for the app names. */
 @container (width < 18em) {
-  #connect-guide [role=tab] svg, #connect-guide .guide-bottom svg { display: none; }
+  #connect-guide .guide-bottom svg { display: none; }
   #connect-guide [role=tablist] { padding-inline: 8px; }
 }
 @media (max-width: 36rem) {

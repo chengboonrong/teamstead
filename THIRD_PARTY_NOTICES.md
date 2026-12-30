@@ -94,14 +94,6 @@ Teamstead supplies the system layout, labels and connections.
   Copyright 2024 The Funnel Project Authors (https://github.com/Dicotype/Funnel). They are under the
   SIL Open Font License 1.1 ([site/fonts/OFL.txt](site/fonts/OFL.txt)).
 
-## Chat app icons
-
-`site/connect.js` uses the [OpenAI](https://github.com/simple-icons/simple-icons/blob/13.21.0/icons/openai.svg)
-and [Claude](https://github.com/simple-icons/simple-icons/blob/13.21.0/icons/claude.svg)
-paths from Simple Icons 13.21.0 ([CC0 1.0](https://github.com/simple-icons/simple-icons/blob/13.21.0/LICENSE.md)).
-The marks are trademarks of OpenAI and Anthropic. Teamstead uses them only to name
-their apps and is not endorsed by either company.
-
 ## Linked libraries
 
 The `teamstead` binary statically links Rust crates, the Rust standard library
