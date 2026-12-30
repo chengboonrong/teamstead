@@ -4,7 +4,7 @@ use crate::pycompat::web::html_escape as escape;
 use axum::{
     Router,
     extract::{Request, State},
-    http::{HeaderMap, StatusCode, header},
+    http::{HeaderMap, HeaderValue, StatusCode, header},
     response::{Html, IntoResponse, Response},
     routing::get,
 };
@@ -28,12 +28,12 @@ pub fn router<S: Clone + Send + Sync + 'static>(state: IndexState) -> Router<S> 
         .route(page::STYLE_PATH, get(style).fallback(method_not_allowed))
         .route(
             "/connect.css",
-            get(|| async { asset("text/css; charset=utf-8", CONNECT_CSS) })
+            get(|| async { connect_asset("text/css; charset=utf-8", CONNECT_CSS) })
                 .fallback(method_not_allowed),
         )
         .route(
             "/connect.js",
-            get(|| async { asset("text/javascript; charset=utf-8", CONNECT_JS) })
+            get(|| async { connect_asset("text/javascript; charset=utf-8", CONNECT_JS) })
                 .fallback(method_not_allowed),
         )
         .route(page::LOGO_PATH, get(logo).fallback(method_not_allowed))
@@ -67,6 +67,14 @@ fn asset(content_type: &'static str, body: &'static str) -> impl IntoResponse {
             (header::CACHE_CONTROL, "max-age=300"),
         ],
         body,
+    )
+}
+
+/// `/style.css` keeps its recorded headers; the new guide files also say nosniff.
+fn connect_asset(content_type: &'static str, body: &'static str) -> impl IntoResponse {
+    (
+        [(header::X_CONTENT_TYPE_OPTIONS, "nosniff")],
+        asset(content_type, body),
     )
 }
 
@@ -107,12 +115,13 @@ pub async fn index(State(state): State<IndexState>, request: Request) -> Respons
 
 /// Stricter than `browser::wants_html`, which matches the Python reference elsewhere: every
 /// Accept field, the exact `text/html` range, quoted parameters, and q=0 as a refusal
-/// (RFC 9110 sections 5.2 and 12.5.1). Wildcards keep the plain endpoint list.
+/// (RFC 9110 sections 5.2 and 12.5.1). A malformed weight is a refusal too. Wildcards keep
+/// the plain endpoint list.
 fn accepts_html(headers: &HeaderMap) -> bool {
     let mut accepted = false;
     for value in headers.get_all(header::ACCEPT) {
-        let Ok(value) = value.to_str() else { continue };
-        for range in split_unquoted(value, ',') {
+        let value = String::from_utf8_lossy(value.as_bytes());
+        for range in split_unquoted(&value, ',') {
             let mut parts = split_unquoted(range, ';').into_iter();
             if !parts
                 .next()
@@ -123,14 +132,26 @@ fn accepts_html(headers: &HeaderMap) -> bool {
             let weight = parts
                 .filter_map(|part| part.split_once('='))
                 .find(|(name, _)| name.trim().eq_ignore_ascii_case("q"))
-                .map_or(Some(1.0), |(_, q)| q.trim().parse::<f32>().ok());
-            match weight {
-                Some(q) if q > 0.0 => accepted = true,
-                _ => return false,
+                .is_none_or(|(_, q)| positive_qvalue(q.trim()));
+            if !weight {
+                return false;
             }
+            accepted = true;
         }
     }
     accepted
+}
+
+/// RFC 9110 section 12.4.2: `0` or `1` with up to three decimals.
+fn positive_qvalue(q: &str) -> bool {
+    let (whole, fraction) = q.split_once('.').unwrap_or((q, ""));
+    fraction.len() <= 3
+        && fraction.bytes().all(|b| b.is_ascii_digit())
+        && match whole {
+            "1" => fraction.bytes().all(|b| b == b'0'),
+            "0" => fraction.bytes().any(|b| b != b'0'),
+            _ => false,
+        }
 }
 
 fn split_unquoted(text: &str, separator: char) -> Vec<&str> {
@@ -192,15 +213,32 @@ fn start_page(actor: Option<Actor>, mcp_url: Option<&str>) -> Response {
             escape(&title)
         ),
     );
-    (
+    let mut response = (
         [
             (header::CACHE_CONTROL, "no-store"),
             (header::PRAGMA, "no-cache"),
         ],
         Html(html),
     )
-        .into_response()
+        .into_response();
+    if mcp_url.is_some() {
+        // The page now runs a script. The plain variant keeps its recorded headers.
+        response
+            .headers_mut()
+            .extend(GUIDE_HEADERS.map(|(name, value)| (name, HeaderValue::from_static(value))));
+    }
+    response
 }
+
+/// The consent page's policy plus the guide's own script.
+const GUIDE_HEADERS: [(header::HeaderName, &str); 3] = [
+    (
+        header::CONTENT_SECURITY_POLICY,
+        "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; frame-ancestors 'none'; base-uri 'none'",
+    ),
+    (header::X_CONTENT_TYPE_OPTIONS, "nosniff"),
+    (header::REFERRER_POLICY, "same-origin"),
+];
 
 #[cfg(test)]
 mod tests {
@@ -261,7 +299,16 @@ mod tests {
             (&[r#"application/json;note="a, text/html, b""#], false),
             (&[r#"application/json;note="a\", text/html, b""#], false),
             (&["text/html;q=abc"], false),
+            (&["text/html;q=inf"], false),
+            (&["text/html;q=1e3"], false),
+            (&["text/html;q=0.0001"], false),
+            (&["text/html;q=1.5"], false),
+            (&["text/html;q=0."], false),
+            (&["text/html;q=0.001"], true),
+            (&["text/html;q=1.000"], true),
+            (&["text/html;q=1."], true),
             (&["text/html", "text/html;q=0"], false),
+            (&["text/html", "text/html;q=0;x=\"é\""], false),
             (&["text/html"], true),
             (&["TEXT/HTML;q=0.5"], true),
             (&["application/json", "text/html"], true),
@@ -280,19 +327,74 @@ mod tests {
             };
             let mut request = axum::http::Request::builder();
             for field in *accept {
-                request = request.header(header::ACCEPT, *field);
+                request =
+                    request.header(header::ACCEPT, HeaderValue::from_bytes(field.as_bytes())?);
             }
             let response = index(State(state), request.body(axum::body::Body::empty())?).await;
+            let headers = response.headers().clone();
             let body = to_bytes(response.into_body(), 4096).await?;
             if *guide {
                 assert!(
                     body.windows(12).any(|w| w == b"id=\"connect\""),
                     "{accept:?}"
                 );
+                for (name, value) in GUIDE_HEADERS {
+                    assert_eq!(headers[&name], value, "{accept:?}");
+                }
             } else {
                 assert_eq!(body.as_ref(), plain, "{accept:?}");
+                let mut names: Vec<_> = headers.keys().map(|name| name.as_str()).collect();
+                names.sort_unstable();
+                assert_eq!(
+                    names,
+                    ["cache-control", "content-type", "pragma"],
+                    "{accept:?}"
+                );
             }
         }
+        Ok(())
+    }
+
+    #[tokio::test]
+    async fn guide_files_are_public_assets() -> Result<(), Box<dyn std::error::Error>> {
+        let state = IndexState {
+            pool: PgPool::connect_lazy("postgresql://localhost/test")?,
+            session_cookie_name: "hr_session".into(),
+            mcp_url: "https://hr.example.test/mcp/employee".into(),
+        };
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await?;
+        let address = listener.local_addr()?;
+        let server = tokio::spawn(async move { axum::serve(listener, router::<()>(state)).await });
+        let client = reqwest::Client::builder().no_proxy().build()?;
+        for (path, kind, body) in [
+            ("/connect.js", "text/javascript; charset=utf-8", CONNECT_JS),
+            ("/connect.css", "text/css; charset=utf-8", CONNECT_CSS),
+        ] {
+            let url = format!("http://{address}{path}");
+            let response = client.get(&url).send().await?;
+            assert_eq!(response.status(), StatusCode::OK, "{path}");
+            assert_eq!(response.headers()[header::CONTENT_TYPE], kind, "{path}");
+            assert_eq!(
+                response.headers()[header::CACHE_CONTROL],
+                "max-age=300",
+                "{path}"
+            );
+            assert_eq!(
+                response.headers()[header::X_CONTENT_TYPE_OPTIONS],
+                "nosniff",
+                "{path}"
+            );
+            assert_eq!(response.text().await?, body, "{path}");
+            let post = client.post(&url).send().await?;
+            assert_eq!(post.status(), StatusCode::METHOD_NOT_ALLOWED, "{path}");
+        }
+        // The shared stylesheet keeps the headers its recorded case expects.
+        let style = client
+            .get(format!("http://{address}{}", page::STYLE_PATH))
+            .send()
+            .await?;
+        assert!(!style.headers().contains_key(header::X_CONTENT_TYPE_OPTIONS));
+        server.abort();
         Ok(())
     }
 
