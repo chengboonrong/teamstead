@@ -9,6 +9,7 @@ mod tests;
 
 use crate::domain::requests::MyLeaveRequestItem;
 use crate::page::label;
+pub use crate::page::wants_html;
 use crate::pycompat::web::{html_escape, quote_path, redirect_location};
 use aws_lc_rs::hmac;
 use axum::{
@@ -29,17 +30,6 @@ pub const BROWSER_SECURITY_HEADERS: [(&str, &str); 4] = [
 
 pub const UPLOADED_MESSAGE: &str =
     "Document uploaded. Your leave request is now pending manager approval.";
-
-/// browser_routes.py:49 `"text/html" in accept.lower()`. Python lowers the
-/// latin-1 decoded header; no non-ASCII latin-1 letter lowers to ASCII.
-pub fn wants_html(accept: Option<&HeaderValue>) -> bool {
-    accept.is_some_and(|v| {
-        v.as_bytes()
-            .to_ascii_lowercase()
-            .windows(9)
-            .any(|w| w == b"text/html")
-    })
-}
 
 /// browser_routes.py:54 `_csrf_token`: HMAC-SHA256 hex of `cookie:request_id`.
 pub fn csrf_token(secret: &str, session_cookie: &str, request_id: &str) -> String {

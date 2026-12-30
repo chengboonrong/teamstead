@@ -11,6 +11,7 @@ ARG TARGETARCH
 ARG TARGETPLATFORM
 RUN xx-apk add --no-cache musl-dev gcc && xx-cargo --setup-target-triple
 COPY rust/app/ rust/app/
+COPY site/connect.css site/connect.js site/
 WORKDIR /build/rust/app
 ENV CARGO_PROFILE_RELEASE_STRIP=symbols
 # Every checkout on a machine shares this target cache, and Cargo compares file times, not
